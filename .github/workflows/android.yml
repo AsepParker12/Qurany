@@ -1,4 +1,4 @@
-name: Android APK (Beranda baru)
+name: Android APK (Tahap 3 Tajwid)
 
 on:
   push:
@@ -65,23 +65,23 @@ jobs:
         run: gradle assembleDebug --stacktrace
 
       - name: Siapkan APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk qurany-0.3.0-debug.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk qurany-0.4.0-debug.apk
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: qurany-0.3.0-debug
-          path: qurany-0.3.0-debug.apk
+          name: qurany-0.4.0-debug
+          path: qurany-0.4.0-debug.apk
 
-      - name: Terbitkan ke Release v0.3.0-debug
+      - name: Terbitkan ke Release v0.4.0-debug
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view v0.3.0-debug >/dev/null 2>&1; then
-            gh release upload v0.3.0-debug qurany-0.3.0-debug.apk --clobber
+          if gh release view v0.4.0-debug >/dev/null 2>&1; then
+            gh release upload v0.4.0-debug qurany-0.4.0-debug.apk --clobber
           else
-            gh release create v0.3.0-debug qurany-0.3.0-debug.apk \
+            gh release create v0.4.0-debug qurany-0.4.0-debug.apk \
               --prerelease \
-              --title "Qurany 0.3.0 Beranda baru (APK debug)" \
-              --notes "APK debug 0.3.0: Beranda baru Liquid Glass Pale Khaki, logo simple, salat berikutnya, menu Salat, Content Sync, SQLite, dan halaman baca."
+              --title "Qurany 0.4.0 Tahap 3 Tajwid berwarna (APK debug)" \
+              --notes "APK debug 0.4.0 tahap 3: tajwid berwarna dari data quran_core Quran Foundation, legenda mengikuti data, ketuk bagian berwarna untuk penjelasan, saklar tajwid di halaman baca dan Pengaturan."
           fi
