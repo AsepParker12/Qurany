@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="200" viewBox="0 0 640 200">
+  <rect width="640" height="200" fill="#ffffff"/>
+  <text x="320" y="132" text-anchor="middle"
+        font-family="'Plus Jakarta Sans', Arial, sans-serif"
+        font-size="104" font-weight="800" letter-spacing="-3">
+    <tspan fill="#111111">quran</tspan><tspan fill="#c9a227">y</tspan>
+  </text>
+</svg>
