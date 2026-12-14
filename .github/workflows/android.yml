@@ -1,0 +1,87 @@
+name: Android APK (Tahap 1)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm run test
+
+      - name: Build web
+        run: npm run build
+
+      - name: Capacitor sync
+        run: npx cap sync android
+
+      - name: Setup JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK 37
+        run: sdkmanager "platforms;android-37" "build-tools;37.0.0"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.8.2"
+
+      - name: Build APK debug
+        working-directory: android
+        run: gradle assembleDebug --stacktrace
+
+      - name: Siapkan APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk qurany-stage1-debug.apk
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: qurany-stage1-debug
+          path: qurany-stage1-debug.apk
+
+      - name: Terbitkan ke Release stage-1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view stage-1 >/dev/null 2>&1; then
+            gh release upload stage-1 qurany-stage1-debug.apk --clobber
+          else
+            gh release create stage-1 qurany-stage1-debug.apk \
+              --prerelease \
+              --title "Qurany Tahap 1 (APK debug)" \
+              --notes "APK debug Tahap 1: fondasi Liquid Glass, Beranda, dan Pengaturan. Data Al-Qur'an belum dimuat, menyusul di tahap berikutnya."
+          fi
