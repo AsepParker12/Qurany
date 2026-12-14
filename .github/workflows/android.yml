@@ -1,4 +1,4 @@
-name: Android APK (Tahap 2)
+name: Android APK (Beranda baru)
 
 on:
   push:
@@ -65,23 +65,23 @@ jobs:
         run: gradle assembleDebug --stacktrace
 
       - name: Siapkan APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk qurany-stage2-debug.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk qurany-0.3.0-debug.apk
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: qurany-stage2-debug
-          path: qurany-stage2-debug.apk
+          name: qurany-0.3.0-debug
+          path: qurany-0.3.0-debug.apk
 
-      - name: Terbitkan ke Release stage-2
+      - name: Terbitkan ke Release v0.3.0-debug
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view stage-2 >/dev/null 2>&1; then
-            gh release upload stage-2 qurany-stage2-debug.apk --clobber
+          if gh release view v0.3.0-debug >/dev/null 2>&1; then
+            gh release upload v0.3.0-debug qurany-0.3.0-debug.apk --clobber
           else
-            gh release create stage-2 qurany-stage2-debug.apk \
+            gh release create v0.3.0-debug qurany-0.3.0-debug.apk \
               --prerelease \
-              --title "Qurany Tahap 2 (APK debug)" \
-              --notes "APK debug Tahap 2: palet Pale Khaki, Content Sync, SQLite, dan halaman baca. Data Al-Quran diunduh dari Quran Foundation lewat proxy setelah alamat proxy diisi di Pengaturan."
+              --title "Qurany 0.3.0 Beranda baru (APK debug)" \
+              --notes "APK debug 0.3.0: Beranda baru Liquid Glass Pale Khaki, logo simple, salat berikutnya, menu Salat, Content Sync, SQLite, dan halaman baca."
           fi
