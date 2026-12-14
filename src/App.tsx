@@ -1,5 +1,9 @@
 import { App as CapacitorApp } from "@capacitor/app";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Quran, { type ReaderTarget } from "./features/Quran";
+import { getChapters, getLastRead, type LastRead } from "./lib/db";
+import { testProxy } from "./lib/sync";
+import type { Chapter } from "./lib/quran";
 import {
   DEFAULT_SETTINGS,
   formatClock,
@@ -12,9 +16,10 @@ import {
   type ThemeMode,
 } from "./lib/settings";
 
-type Tab = "home" | "settings";
+type Tab = "home" | "quran" | "settings";
+const TABS: Tab[] = ["home", "quran", "settings"];
 
-const APP_VERSION = "0.1.0 (Tahap 1)";
+const APP_VERSION = "0.2.0 (Tahap 2)";
 
 function Wordmark() {
   return (
@@ -29,6 +34,17 @@ function HomeIcon() {
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path
         d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+function BookIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M12 5.2C10.6 3.9 8.6 3.2 6 3.2c-.7 0-1.4.1-2 .2v15.4c.6-.1 1.3-.2 2-.2 2.6 0 4.6.7 6 2 1.4-1.3 3.4-2 6-2 .7 0 1.4.1 2 .2V3.4c-.6-.1-1.3-.2-2-.2-2.6 0-4.6.7-6 2Zm0 13.1c-1.2-1-3-1.6-5-1.6-.3 0-.7 0-1 .1V5.4c.3 0 .7-.1 1-.1 2 0 3.8.6 5 1.6v11.4Zm6-1.6c-2 0-3.8.6-5 1.6V6.9c1.2-1 3-1.6 5-1.6.3 0 .7 0 1 .1v11.4c-.3-.1-.7-.1-1-.1Z"
         fill="currentColor"
       />
     </svg>
@@ -82,18 +98,40 @@ export default function App() {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [now, setNow] = useState(() => new Date());
   const [scrolled, setScrolled] = useState(false);
+  const [proxyDraft, setProxyDraft] = useState("");
+  const [proxyMessage, setProxyMessage] = useState<string | null>(null);
+  const [testingProxy, setTestingProxy] = useState(false);
+  const [lastRead, setLastRead] = useState<LastRead | null>(null);
+  const [chapters, setChapters] = useState<Chapter[]>([]);
+  const [openTarget, setOpenTarget] = useState<ReaderTarget | null>(null);
   const tabRef = useRef<Tab>("home");
   tabRef.current = tab;
+
+  const refreshLastRead = useCallback(async () => {
+    try {
+      const [nextLastRead, nextChapters] = await Promise.all([
+        getLastRead(),
+        getChapters(),
+      ]);
+      setLastRead(nextLastRead);
+      setChapters(nextChapters);
+    } catch {
+      setLastRead(null);
+    }
+  }, []);
 
   useEffect(() => {
     let active = true;
     loadSettings().then((loaded) => {
-      if (active) setSettings(loaded);
+      if (!active) return;
+      setSettings(loaded);
+      setProxyDraft(loaded.proxyUrl);
     });
+    void refreshLastRead();
     return () => {
       active = false;
     };
-  }, []);
+  }, [refreshLastRead]);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
@@ -146,6 +184,37 @@ export default function App() {
     { value: "system", label: "Sistem" },
   ];
   const themeIndex = themeOptions.findIndex((option) => option.value === settings.theme);
+  const tabIndex = TABS.indexOf(tab);
+  const lastReadChapter = lastRead
+    ? chapters.find((chapter) => chapter.chapter_number === lastRead.chapter_id)
+    : null;
+
+  const saveProxy = async () => {
+    const url = proxyDraft.trim().replace(/\/+$/, "");
+    update({ proxyUrl: url });
+    if (!url) {
+      setProxyMessage("Alamat proxy dikosongkan. Sync tidak bisa jalan sampai alamat diisi lagi.");
+      return;
+    }
+    setTestingProxy(true);
+    setProxyMessage(null);
+    try {
+      const environment = await testProxy(url);
+      setProxyMessage(
+        environment === "prelive"
+          ? "Proxy terhubung, tetapi lingkungannya prelive. Data prelive hanya surah 1 dan 2, ganti QF_ENV di Worker menjadi production untuk data lengkap."
+          : "Proxy terhubung dan secret-nya sudah terpasang. Buka tab Al-Qur'an lalu tekan Unduh data sekarang.",
+      );
+    } catch (err) {
+      setProxyMessage(
+        err instanceof Error
+          ? err.message
+          : "Proxy tidak menjawab. Cek alamatnya, lalu coba lagi.",
+      );
+    } finally {
+      setTestingProxy(false);
+    }
+  };
 
   return (
     <div className="app">
@@ -177,31 +246,94 @@ export default function App() {
               <p className="date">{formatDateID(now)}</p>
             </div>
 
-            <div className="card">
-              <h2 className="card-title">Tahap 1, fondasi</h2>
-              <p className="card-text">
-                Ini fondasi Qurany: tampilan Liquid Glass, navigasi, dan pengaturan
-                sudah berfungsi. Data Al-Qur'an belum dimuat di tahap ini. Teks ayat,
-                terjemahan, dan tajwid akan diambil apa adanya dari Quran Foundation
-                lewat Content Sync pada tahap berikutnya, tanpa diubah sedikit pun.
-              </p>
-            </div>
+            {lastRead ? (
+              <button
+                type="button"
+                className="card continue-card"
+                onClick={() => {
+                  setOpenTarget({
+                    chapter: lastRead.chapter_id,
+                    verse: lastRead.verse_number,
+                  });
+                  setTab("quran");
+                }}
+              >
+                <span className="card-title">Lanjut membaca</span>
+                <span className="card-text">
+                  {lastReadChapter?.name_simple ?? `Surah ${lastRead.chapter_id}`}, ayat{" "}
+                  {lastRead.verse_number}
+                </span>
+              </button>
+            ) : (
+              <div className="card">
+                <h2 className="card-title">Mulai membaca</h2>
+                <p className="card-text">
+                  Buka tab Al-Qur'an. Kalau data belum diunduh, di sana ada tombol
+                  unduhnya, syaratnya proxy Quran Foundation sudah terpasang dan
+                  alamatnya diisi di Pengaturan.
+                </p>
+                <button
+                  type="button"
+                  className="primary-button"
+                  onClick={() => setTab("quran")}
+                >
+                  Buka Al-Qur'an
+                </button>
+              </div>
+            )}
 
             <div className="card">
-              <h2 className="card-title">Yang menyusul</h2>
-              <ul className="stage-list">
-                <li>Halaman baca Al-Qur'an dan terjemahan Bahasa Indonesia</li>
-                <li>Tajwid berwarna sesuai data sumber</li>
-                <li>Audio murottal, jadwal salat, kiblat, dan alarm azan</li>
-              </ul>
+              <h2 className="card-title">Sumber teks</h2>
               <p className="card-text">
-                Menu fitur itu belum ditampilkan supaya tidak ada tombol kosong.
+                Teks ayat, terjemahan Kementerian Agama, dan batas juz diambil apa
+                adanya dari Quran Foundation lewat Content Sync, lalu disimpan di HP.
+                Qurany tidak mengubah huruf, arti, bacaan, atau tajwidnya.
               </p>
             </div>
           </section>
+        ) : tab === "quran" ? (
+          <Quran
+            proxyUrl={settings.proxyUrl}
+            arabicFontSize={settings.arabicFontSize}
+            translationFontSize={settings.translationFontSize}
+            onFontSize={(arabicFontSize, translationFontSize) =>
+              update({ arabicFontSize, translationFontSize })
+            }
+            openTarget={openTarget}
+            onOpenTargetDone={() => setOpenTarget(null)}
+            onLastReadChange={() => void refreshLastRead()}
+          />
         ) : (
           <section className="page" aria-label="Pengaturan">
             <h1 className="page-title">Pengaturan</h1>
+
+            <div className="card">
+              <h2 className="card-title">Sumber data</h2>
+              <p className="card-text">
+                Alamat proxy Cloudflare Worker kamu, contohnya
+                https://qurany-proxy.subdomain.workers.dev. Client secret Quran
+                Foundation tinggal di Worker itu, jangan pernah ditempel di sini.
+              </p>
+              <input
+                className="text-input"
+                value={proxyDraft}
+                onChange={(event) => setProxyDraft(event.target.value)}
+                placeholder="https://qurany-proxy.subdomain.workers.dev"
+                inputMode="url"
+                autoCapitalize="none"
+                autoCorrect="off"
+                aria-label="Alamat proxy"
+              />
+              <button
+                type="button"
+                className="primary-button"
+                disabled={testingProxy}
+                onClick={() => void saveProxy()}
+              >
+                {testingProxy ? "Mengecek proxy..." : "Simpan dan tes koneksi"}
+              </button>
+              {proxyMessage ? <p className="card-text">{proxyMessage}</p> : null}
+            </div>
 
             <div className="card">
               <h2 className="card-title">Tema</h2>
@@ -249,20 +381,20 @@ export default function App() {
               <h2 className="card-title">Tentang</h2>
               <p className="card-text">Qurany versi {APP_VERSION}</p>
               <p className="card-text">
-                Sumber data yang akan dipakai: Quran Foundation (teks Al-Qur'an,
-                terjemahan, tajwid, audio), Qur'an Kementerian Agama Republik
-                Indonesia (rujukan verifikasi), dan Aladhan (jadwal salat, tanggal
-                Hijriah, kiblat).
+                Teks Al-Qur'an, terjemahan, dan data audio dari Quran Foundation.
+                Qur'an Kementerian Agama Republik Indonesia dipakai sebagai rujukan
+                verifikasi. Jadwal salat, tanggal Hijriah, dan kiblat nanti dari
+                Aladhan.
               </p>
             </div>
           </section>
         )}
       </main>
 
-      <nav className="bottom-nav glass" aria-label="Navigasi utama">
+      <nav className="bottom-nav bottom-nav-3 glass" aria-label="Navigasi utama">
         <span
           className="nav-indicator"
-          style={{ transform: `translateX(${tab === "home" ? 0 : 100}%)` }}
+          style={{ transform: `translateX(${tabIndex * 100}%)` }}
           aria-hidden="true"
         />
         <button
@@ -273,6 +405,15 @@ export default function App() {
         >
           <HomeIcon />
           <span>Beranda</span>
+        </button>
+        <button
+          type="button"
+          className={`nav-item${tab === "quran" ? " nav-active" : ""}`}
+          aria-current={tab === "quran" ? "page" : undefined}
+          onClick={() => setTab("quran")}
+        >
+          <BookIcon />
+          <span>Al-Qur'an</span>
         </button>
         <button
           type="button"

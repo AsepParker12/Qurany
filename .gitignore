@@ -18,3 +18,7 @@ android/gradle/wrapper/gradle-wrapper.jar
 .env.*
 !.env.example
 *.tsbuildinfo
+public/assets/sql-wasm.wasm
+worker/node_modules/
+worker/.wrangler/
+worker/.dev.vars

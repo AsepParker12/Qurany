@@ -7,12 +7,18 @@ export interface Settings {
   theme: ThemeMode;
   reduceTransparency: boolean;
   reduceMotion: boolean;
+  proxyUrl: string;
+  arabicFontSize: number;
+  translationFontSize: number;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: "system",
   reduceTransparency: false,
   reduceMotion: false,
+  proxyUrl: "",
+  arabicFontSize: 32,
+  translationFontSize: 16,
 };
 
 const KEY = "qurany.settings.v1";
@@ -58,6 +64,15 @@ function parseSettings(raw: string | null): Settings {
           : DEFAULT_SETTINGS.theme,
       reduceTransparency: parsed.reduceTransparency === true,
       reduceMotion: parsed.reduceMotion === true,
+      proxyUrl: typeof parsed.proxyUrl === "string" ? parsed.proxyUrl : "",
+      arabicFontSize:
+        typeof parsed.arabicFontSize === "number"
+          ? Math.min(48, Math.max(24, parsed.arabicFontSize))
+          : DEFAULT_SETTINGS.arabicFontSize,
+      translationFontSize:
+        typeof parsed.translationFontSize === "number"
+          ? Math.min(22, Math.max(13, parsed.translationFontSize))
+          : DEFAULT_SETTINGS.translationFontSize,
     };
   } catch {
     return DEFAULT_SETTINGS;
