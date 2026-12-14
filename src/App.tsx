@@ -364,8 +364,8 @@ export default function App() {
                     : (prayerError ?? "Jadwal belum tersedia. Ketuk untuk mengatur kota.")}
                 </span>
               )}
-              <span className="next-prayer-link">
-                Jadwal lengkap <ChevronIcon />
+              <span className="next-prayer-chevron" aria-hidden="true">
+                <ChevronIcon />
               </span>
             </button>
 

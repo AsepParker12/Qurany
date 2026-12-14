@@ -848,11 +848,13 @@ button {
   position: relative;
   width: 100%;
   text-align: left;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 22px;
-  border-radius: 30px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  row-gap: 2px;
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: 24px;
   color: #f8f3e8;
   background:
     linear-gradient(150deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 42%),
@@ -870,7 +872,7 @@ button.next-prayer-card:active {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 13px;
+  font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -878,12 +880,12 @@ button.next-prayer-card:active {
 }
 
 .next-prayer-label svg {
-  width: 17px;
-  height: 17px;
+  width: 14px;
+  height: 14px;
 }
 
 .next-prayer-main {
-  font-size: 38px;
+  font-size: 25px;
   font-weight: 800;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
@@ -891,23 +893,23 @@ button.next-prayer-card:active {
 }
 
 .next-prayer-count {
-  font-size: 16px;
+  font-size: 13.5px;
   font-weight: 700;
   color: #e8e0d1;
 }
 
-.next-prayer-link {
-  margin-top: 10px;
+.next-prayer-chevron {
+  grid-column: 2;
+  grid-row: 1 / span 3;
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  align-self: flex-start;
-  padding: 8px 14px;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
   border-radius: 999px;
-  background: rgba(248, 243, 232, 0.18);
-  border: 1px solid rgba(255, 252, 245, 0.35);
-  font-size: 13.5px;
-  font-weight: 800;
+  background: rgba(248, 243, 232, 0.16);
+  border: 1px solid rgba(255, 252, 245, 0.3);
+  color: #e8e0d1;
 }
 
 .chevron {
@@ -917,7 +919,7 @@ button.next-prayer-card:active {
   color: var(--muted);
 }
 
-.next-prayer-link .chevron {
+.next-prayer-chevron .chevron {
   width: 15px;
   height: 15px;
   color: inherit;
