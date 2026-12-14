@@ -50,6 +50,7 @@ CREATE TABLE IF NOT EXISTS words (
   char_type_name TEXT,
   text_tajweed TEXT
 );
+CREATE INDEX IF NOT EXISTS idx_words_chapter ON words (chapter_id, verse_key, position);
 CREATE TABLE IF NOT EXISTS translation_texts (
   resource_id INTEGER NOT NULL,
   verse_key TEXT NOT NULL,
@@ -327,4 +328,44 @@ export async function getHistory(limit = 20): Promise<HistoryEntry[]> {
     "SELECT chapter_id, verse_number, opened_at FROM history ORDER BY opened_at DESC LIMIT ?",
     [limit],
   );
+}
+
+export interface TajweedWord {
+  verse_key: string;
+  position: number;
+  char_type_name: string | null;
+  text_tajweed: string | null;
+}
+
+/**
+ * Kata per kata satu surah beserta teks tajwidnya dari quran_core:1.
+ * Urutan mengikuti nomor ayat lalu posisi kata di ayat itu. Baris penanda
+ * akhir ayat (char_type_name "end") ikut, posisinya paling akhir.
+ */
+export async function getTajweedWords(
+  chapterId: number,
+): Promise<Map<string, TajweedWord[]>> {
+  const rows = await query<Record<string, unknown>>(
+    `SELECT w.verse_key, w.position, w.char_type_name, w.text_tajweed
+       FROM words w
+       JOIN verses v ON v.verse_key = w.verse_key
+      WHERE w.chapter_id = ?
+      ORDER BY v.verse_number, w.position`,
+    [chapterId],
+  );
+  const byVerse = new Map<string, TajweedWord[]>();
+  for (const row of rows) {
+    const verseKey = String(row.verse_key ?? "");
+    if (!verseKey) continue;
+    const word: TajweedWord = {
+      verse_key: verseKey,
+      position: Number(row.position ?? 0),
+      char_type_name: row.char_type_name ? String(row.char_type_name) : null,
+      text_tajweed: row.text_tajweed ? String(row.text_tajweed) : null,
+    };
+    const list = byVerse.get(verseKey);
+    if (list) list.push(word);
+    else byVerse.set(verseKey, [word]);
+  }
+  return byVerse;
 }

@@ -12,6 +12,7 @@ export interface Settings {
   translationFontSize: number;
   prayerCity: string;
   prayerCountry: string;
+  tajweedEnabled: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -23,6 +24,7 @@ export const DEFAULT_SETTINGS: Settings = {
   translationFontSize: 16,
   prayerCity: "Binjai",
   prayerCountry: "Indonesia",
+  tajweedEnabled: true,
 };
 
 const KEY = "qurany.settings.v1";
@@ -85,6 +87,7 @@ function parseSettings(raw: string | null): Settings {
         typeof parsed.prayerCountry === "string" && parsed.prayerCountry.trim()
           ? parsed.prayerCountry
           : DEFAULT_SETTINGS.prayerCountry,
+      tajweedEnabled: parsed.tajweedEnabled !== false,
     };
   } catch {
     return DEFAULT_SETTINGS;

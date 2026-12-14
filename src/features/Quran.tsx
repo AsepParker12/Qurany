@@ -7,12 +7,14 @@ import {
   getJuzBounds,
   getLastRead,
   getSyncState,
+  getTajweedWords,
   getVerses,
   setLastRead,
   toggleBookmark,
   type HistoryEntry,
   type JuzBound,
   type LastRead,
+  type TajweedWord,
 } from "../lib/db";
 import {
   countsComplete,
@@ -23,6 +25,13 @@ import {
   type Verse,
 } from "../lib/quran";
 import { runSync, type SyncProgress } from "../lib/sync";
+import {
+  buildLegend,
+  IZHAR_NOTE,
+  parseTajweed,
+  TAJWEED_RULE_INFO,
+  type TajweedLegendEntry,
+} from "../lib/tajweed";
 
 export interface ReaderTarget {
   chapter: number;
@@ -34,6 +43,8 @@ interface QuranProps {
   arabicFontSize: number;
   translationFontSize: number;
   onFontSize: (arabic: number, translation: number) => void;
+  tajweedEnabled: boolean;
+  onTajweedChange: (enabled: boolean) => void;
   openTarget: ReaderTarget | null;
   onOpenTargetDone: () => void;
   onLastReadChange: () => void;
@@ -50,6 +61,8 @@ export default function Quran({
   arabicFontSize,
   translationFontSize,
   onFontSize,
+  tajweedEnabled,
+  onTajweedChange,
   openTarget,
   onOpenTargetDone,
   onLastReadChange,
@@ -186,6 +199,8 @@ export default function Quran({
         arabicFontSize={arabicFontSize}
         translationFontSize={translationFontSize}
         onFontSize={onFontSize}
+        tajweedEnabled={tajweedEnabled}
+        onTajweedChange={onTajweedChange}
         onBack={() => setView({ kind: "list" })}
         onNavigate={(chapterNumber) =>
           setView({ kind: "reader", chapter: chapterNumber, verse: 1 })
@@ -453,6 +468,8 @@ function Reader({
   arabicFontSize,
   translationFontSize,
   onFontSize,
+  tajweedEnabled,
+  onTajweedChange,
   onBack,
   onNavigate,
   onLastReadChange,
@@ -464,6 +481,8 @@ function Reader({
   arabicFontSize: number;
   translationFontSize: number;
   onFontSize: (arabic: number, translation: number) => void;
+  tajweedEnabled: boolean;
+  onTajweedChange: (enabled: boolean) => void;
   onBack: () => void;
   onNavigate: (chapter: number) => void;
   onLastReadChange: () => void;
@@ -475,6 +494,13 @@ function Reader({
   const [bookmarks, setBookmarks] = useState<Set<string>>(new Set());
   const [jump, setJump] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
+  const [tajweedWords, setTajweedWords] = useState<Map<string, TajweedWord[]>>(
+    new Map(),
+  );
+  const [legendOpen, setLegendOpen] = useState(false);
+  const [selectedRule, setSelectedRule] = useState<TajweedLegendEntry | null>(
+    null,
+  );
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const scrolledRef = useRef(false);
 
@@ -483,11 +509,18 @@ function Reader({
     setLoading(true);
     setVisibleCount(Math.max(PAGE_SIZE, initialVerse + 10));
     scrolledRef.current = false;
-    Promise.all([getVerses(chapterNumber, translationId), getBookmarks()])
-      .then(([nextVerses, nextBookmarks]) => {
+    Promise.all([
+      getVerses(chapterNumber, translationId),
+      getBookmarks(),
+      getTajweedWords(chapterNumber).catch(
+        () => new Map<string, TajweedWord[]>(),
+      ),
+    ])
+      .then(([nextVerses, nextBookmarks, nextWords]) => {
         if (!active) return;
         setVerses(nextVerses);
         setBookmarks(nextBookmarks);
+        setTajweedWords(nextWords);
       })
       .catch((err: unknown) => {
         if (active) {
@@ -527,6 +560,28 @@ function Reader({
     () => verses.slice(0, visibleCount),
     [verses, visibleCount],
   );
+
+  const legend = useMemo(
+    () => buildLegend([...tajweedWords.values()].flat()),
+    [tajweedWords],
+  );
+  const hasTajweedData = legend.length > 0;
+
+  const explainRule = (rule: string) => {
+    const fromLegend = legend.find((entry) => entry.rule === rule);
+    if (fromLegend) {
+      setSelectedRule(fromLegend);
+      return;
+    }
+    const info = TAJWEED_RULE_INFO[rule];
+    setSelectedRule({
+      rule,
+      name: info?.name ?? rule,
+      explanation:
+        info?.explanation ??
+        "Tanda ini datang dari data tajwid Quran Foundation. Penjelasan Indonesianya belum ada di Qurany, jadi namanya ditampilkan apa adanya dari data.",
+    });
+  };
 
   const markRead = async (verse: Verse) => {
     await setLastRead(verse.chapter_id, verse.verse_number);
@@ -634,6 +689,78 @@ function Reader({
             Lompat
           </button>
         </div>
+        <div className="tajweed-controls">
+          <button
+            type="button"
+            className="secondary-button"
+            aria-pressed={tajweedEnabled}
+            onClick={() => onTajweedChange(!tajweedEnabled)}
+          >
+            Tajwid berwarna: {tajweedEnabled ? "nyala" : "mati"}
+          </button>
+          {tajweedEnabled && hasTajweedData ? (
+            <button
+              type="button"
+              className="secondary-button"
+              aria-expanded={legendOpen}
+              onClick={() => setLegendOpen((open) => !open)}
+            >
+              {legendOpen ? "Tutup legenda" : "Legenda warna"}
+            </button>
+          ) : null}
+        </div>
+        {tajweedEnabled && !loading && verses.length > 0 && !hasTajweedData ? (
+          <p className="card-text">
+            Data tajwid surah ini belum ada di HP, jadi ayatnya tampil tanpa
+            warna. Sync ulang dari daftar surah supaya data kata per kata dari
+            Quran Foundation ikut terunduh.
+          </p>
+        ) : null}
+        {tajweedEnabled && legendOpen && hasTajweedData ? (
+          <div className="tajweed-legend">
+            <p className="card-text">
+              Warna di bawah ini hanya hukum yang benar-benar ditandai di data
+              surah ini. Ketuk bagian berwarna pada ayat untuk penjelasannya.
+            </p>
+            <ul className="legend-list">
+              {legend.map((entry) => (
+                <li key={entry.rule}>
+                  <button
+                    type="button"
+                    className="legend-item"
+                    onClick={() => setSelectedRule(entry)}
+                  >
+                    <span
+                      className={`legend-swatch tj-${entry.rule}`}
+                      aria-hidden="true"
+                    />
+                    <span>{entry.name}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p className="card-text">{IZHAR_NOTE}</p>
+          </div>
+        ) : null}
+        {selectedRule ? (
+          <div className="tajweed-explain" role="status">
+            <p className="card-title">
+              <span
+                className={`legend-swatch tj-${selectedRule.rule}`}
+                aria-hidden="true"
+              />{" "}
+              {selectedRule.name}
+            </p>
+            <p className="card-text">{selectedRule.explanation}</p>
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => setSelectedRule(null)}
+            >
+              Tutup penjelasan
+            </button>
+          </div>
+        ) : null}
         {notice ? <p className="card-text">{notice}</p> : null}
       </div>
 
@@ -676,7 +803,18 @@ function Reader({
                 dir="rtl"
                 style={{ fontSize: arabicFontSize }}
               >
-                {verse.text_uthmani}
+                {tajweedEnabled &&
+                tajweedWords.get(verse.verse_key)?.length &&
+                tajweedWords
+                  .get(verse.verse_key)
+                  ?.every((word) => word.text_tajweed) ? (
+                  <TajweedText
+                    words={tajweedWords.get(verse.verse_key) ?? []}
+                    onRuleTap={explainRule}
+                  />
+                ) : (
+                  verse.text_uthmani
+                )}
               </p>
               {verse.translation ? (
                 <p
@@ -772,5 +910,53 @@ function Reader({
         </button>
       </div>
     </section>
+  );
+}
+
+/**
+ * Render kata per kata dari data tajwid. Segmen berwarna adalah span inline
+ * biasa, bukan tombol dan bukan inline-block, supaya sambungan huruf Arab
+ * dan posisi harakat tidak putus. Spasi antar kata sama seperti teks ayat.
+ */
+function TajweedText({
+  words,
+  onRuleTap,
+}: {
+  words: TajweedWord[];
+  onRuleTap: (rule: string) => void;
+}) {
+  return (
+    <>
+      {words.map((word, wordIndex) => (
+        <span key={`${word.verse_key}-${word.position}-${wordIndex}`}>
+          {wordIndex > 0 ? " " : null}
+          {word.text_tajweed
+            ? parseTajweed(word.text_tajweed).map((segment, segmentIndex) =>
+                segment.rule ? (
+                  <span
+                    key={segmentIndex}
+                    className={`tj tj-${segment.rule}`}
+                    role={segment.rule === "end" ? undefined : "button"}
+                    aria-label={
+                      segment.rule === "end"
+                        ? undefined
+                        : (TAJWEED_RULE_INFO[segment.rule]?.name ?? segment.rule)
+                    }
+                    onClick={
+                      segment.rule === "end"
+                        ? undefined
+                        : () => onRuleTap(segment.rule as string)
+                    }
+                  >
+                    {segment.text}
+                  </span>
+                ) : (
+                  <span key={segmentIndex}>{segment.text}</span>
+                ),
+              )
+            : null}
+        </span>
+      ))}
+    </>
   );
 }

@@ -24,7 +24,7 @@ import {
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.3.0 (Beranda baru)";
+const APP_VERSION = "0.4.0 (Tajwid berwarna)";
 
 function LogoMark() {
   return (
@@ -437,6 +437,8 @@ export default function App() {
             onFontSize={(arabicFontSize, translationFontSize) =>
               update({ arabicFontSize, translationFontSize })
             }
+            tajweedEnabled={settings.tajweedEnabled}
+            onTajweedChange={(tajweedEnabled) => update({ tajweedEnabled })}
             openTarget={openTarget}
             onOpenTargetDone={() => setOpenTarget(null)}
             onLastReadChange={() => void refreshLastRead()}
@@ -576,6 +578,16 @@ export default function App() {
                 ))}
               </div>
               <p className="card-text">Sistem mengikuti tema terang atau gelap HP kamu.</p>
+            </div>
+
+            <div className="card">
+              <h2 className="card-title">Bacaan</h2>
+              <Toggle
+                label="Tajwid berwarna"
+                description="Hukum tajwid di halaman baca diberi warna sesuai tanda dari data Quran Foundation. Ketuk bagian berwarna untuk penjelasannya."
+                checked={settings.tajweedEnabled}
+                onChange={(value) => update({ tajweedEnabled: value })}
+              />
             </div>
 
             <div className="card">

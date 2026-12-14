@@ -14,7 +14,7 @@ Paletnya Pale Khaki: `#948473`, `#BEAB8F`, `#CEB890`, `#DDCEB3`, dan
 cokelat tua pekat. Tema gelap memakai cokelat taupe gelap dari palet yang
 sama. Hijau emerald dan forest dari tahap 1 sudah diganti atas pilihan Yaff.
 
-## Status: Tahap 2, Content Sync dan halaman baca
+## Status: Tahap 3, tajwid berwarna
 
 Yang sudah berfungsi:
 
@@ -29,8 +29,20 @@ Yang sudah berfungsi:
 - Sync data lewat Content Sync API Quran Foundation melalui proxy Cloudflare
   Worker di folder `worker/`. Data disimpan di SQLite perangkat dan dibaca
   offline sesudahnya. Sync ulang berjalan setidaknya tiap 7 hari saat online.
-- Pengaturan: alamat proxy, tema Terang, Gelap, atau Sistem, Kurangi
-  Transparansi, Kurangi Animasi. Semua tersimpan di perangkat.
+- Tajwid berwarna di halaman baca, hanya dari tanda `text_uthmani_tajweed`
+  per kata pada data `quran_core:1` hasil Content Sync. Qurany tidak
+  menentukan hukum tajwid sendiri dan tidak menambah kategori: warna hanya
+  untuk tanda yang ada di data, legenda mengikuti hukum yang muncul di surah
+  yang dibuka, dan hukum yang tidak ditandai data seperti izhar halqi dan
+  izhar syafawi tidak diwarnai, hanya dijelaskan di legenda. Ketuk bagian
+  berwarna untuk penjelasan hukumnya. Saklarnya ada di halaman baca dan di
+  Pengaturan, pilihan tersimpan di perangkat. Sebelum data tersync, ayat
+  tampil tanpa warna dan keadaannya dijelaskan apa adanya.
+- Beranda ringkas: logo simple, tanggal kecil di kiri, salat berikutnya dan
+  hitung mundurnya, jadwal lengkap di menu Salat dari Aladhan metode
+  Kementerian Agama RI.
+- Pengaturan: alamat proxy, tema Terang, Gelap, atau Sistem, tajwid berwarna,
+  Kurangi Transparansi, Kurangi Animasi. Semua tersimpan di perangkat.
 - Bottom navigation kapsul melayang dan header kaca yang mengecil saat scroll.
 - GitHub Actions membangun APK debug dan menerbitkannya ke Release.
 
@@ -41,8 +53,8 @@ contoh dan tidak ada data palsu di aplikasi.
 Yang belum ada, dan memang belum ditampilkan supaya tidak ada tombol kosong:
 mode mushaf per halaman (data layout `mushafs:4` sudah disync, font Utsmani
 Hafs dipasang sesudah akun Developer Console aktif, sesuai syarat Quran
-Foundation), tajwid berwarna, audio murottal, jadwal salat, kiblat, alarm
-azan, dan fitur ibadah. Semuanya menyusul per tahap.
+Foundation), audio murottal, kiblat, alarm azan, dan fitur ibadah.
+Semuanya menyusul per tahap.
 
 ## Sumber data
 
