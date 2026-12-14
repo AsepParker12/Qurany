@@ -5,8 +5,13 @@ import { getChapters, getLastRead, type LastRead } from "./lib/db";
 import { testProxy } from "./lib/sync";
 import type { Chapter } from "./lib/quran";
 import {
+  countdownLabel,
+  fetchPrayerDay,
+  nextPrayer,
+  type PrayerDay,
+} from "./lib/prayer";
+import {
   DEFAULT_SETTINGS,
-  formatClock,
   formatDateID,
   greetingForHour,
   loadSettings,
@@ -16,16 +21,44 @@ import {
   type ThemeMode,
 } from "./lib/settings";
 
-type Tab = "home" | "quran" | "settings";
-const TABS: Tab[] = ["home", "quran", "settings"];
+type Tab = "home" | "quran" | "salat" | "settings";
+const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.2.0 (Tahap 2)";
+const APP_VERSION = "0.3.0 (Beranda baru)";
+
+function LogoMark() {
+  return (
+    <span className="logo-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        <circle cx="10.5" cy="10.5" r="6.2" fill="none" stroke="currentColor" strokeWidth="3" />
+        <path d="M16.7 4.5v13a2.5 2.5 0 0 1-5 0" fill="none" stroke="var(--gold)" strokeWidth="3" strokeLinecap="round" />
+      </svg>
+    </span>
+  );
+}
 
 function Wordmark() {
   return (
     <span className="wordmark" aria-label="qurany">
       quran<span className="wordmark-y">y</span>
     </span>
+  );
+}
+
+function ClockIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="2.2" />
+      <path d="M12 7.5V12l3.2 2" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function ChevronIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="chevron">
+      <path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 
@@ -104,6 +137,11 @@ export default function App() {
   const [lastRead, setLastRead] = useState<LastRead | null>(null);
   const [chapters, setChapters] = useState<Chapter[]>([]);
   const [openTarget, setOpenTarget] = useState<ReaderTarget | null>(null);
+  const [prayerDay, setPrayerDay] = useState<PrayerDay | null>(null);
+  const [prayerError, setPrayerError] = useState<string | null>(null);
+  const [prayerLoading, setPrayerLoading] = useState(true);
+  const [cityDraft, setCityDraft] = useState("");
+  const [countryDraft, setCountryDraft] = useState("");
   const tabRef = useRef<Tab>("home");
   tabRef.current = tab;
 
@@ -126,6 +164,8 @@ export default function App() {
       if (!active) return;
       setSettings(loaded);
       setProxyDraft(loaded.proxyUrl);
+      setCityDraft(loaded.prayerCity);
+      setCountryDraft(loaded.prayerCountry);
     });
     void refreshLastRead();
     return () => {
@@ -153,6 +193,29 @@ export default function App() {
     const timer = window.setInterval(() => setNow(new Date()), 1000);
     return () => window.clearInterval(timer);
   }, []);
+
+  const loadPrayer = useCallback(
+    async (city: string, country: string, force = false) => {
+      setPrayerLoading(true);
+      try {
+        const day = await fetchPrayerDay(city, country, new Date(), force);
+        setPrayerDay(day);
+        setPrayerError(null);
+      } catch (err) {
+        setPrayerDay(null);
+        setPrayerError(
+          err instanceof Error ? err.message : "Jadwal salat gagal dimuat.",
+        );
+      } finally {
+        setPrayerLoading(false);
+      }
+    },
+    [],
+  );
+
+  useEffect(() => {
+    void loadPrayer(settings.prayerCity, settings.prayerCountry);
+  }, [loadPrayer, settings.prayerCity, settings.prayerCountry]);
 
   useEffect(() => {
     let remove: (() => Promise<void>) | undefined;
@@ -188,6 +251,37 @@ export default function App() {
   const lastReadChapter = lastRead
     ? chapters.find((chapter) => chapter.chapter_number === lastRead.chapter_id)
     : null;
+
+  const upcoming = prayerDay ? nextPrayer(prayerDay, now) : null;
+  const versesBefore = lastRead
+    ? chapters
+        .filter((chapter) => chapter.chapter_number < lastRead.chapter_id)
+        .reduce((sum, chapter) => sum + chapter.verses_count, 0)
+    : 0;
+  const readProgress =
+    lastRead && chapters.length > 0
+      ? Math.min(100, Math.max(1, Math.round(((versesBefore + lastRead.verse_number) / 6236) * 100)))
+      : 0;
+
+  const openLastRead = () => {
+    if (!lastRead) {
+      setTab("quran");
+      return;
+    }
+    setOpenTarget({ chapter: lastRead.chapter_id, verse: lastRead.verse_number });
+    setTab("quran");
+  };
+
+  const saveCity = () => {
+    const city = cityDraft.trim();
+    const country = countryDraft.trim() || "Indonesia";
+    if (!city) {
+      setPrayerError("Isi nama kota dulu, contohnya Binjai.");
+      return;
+    }
+    update({ prayerCity: city, prayerCountry: country });
+    void loadPrayer(city, country, true);
+  };
 
   const saveProxy = async () => {
     const url = proxyDraft.trim().replace(/\/+$/, "");
@@ -225,8 +319,8 @@ export default function App() {
       </div>
 
       <header className={`header glass${scrolled ? " header-shrunk" : ""}`}>
+        <LogoMark />
         <Wordmark />
-        <span className="header-tag">Closer to the Quran, Every Day.</span>
       </header>
 
       <main
@@ -235,60 +329,104 @@ export default function App() {
       >
         {tab === "home" ? (
           <section className="page" aria-label="Beranda">
-            <p className="greeting">{greetingForHour(now.getHours())}</p>
-            <h1 className="home-title">
-              <Wordmark />
-            </h1>
-            <p className="tagline">Closer to the Quran, Every Day.</p>
-
-            <div className="card clock-card">
-              <p className="clock">{formatClock(now)}</p>
-              <p className="date">{formatDateID(now)}</p>
+            <div className="home-head">
+              <p className="home-date">
+                {formatDateID(now)}
+                {prayerDay?.hijriLabel ? ` · ${prayerDay.hijriLabel}` : ""}
+              </p>
+              <p className="greeting">{greetingForHour(now.getHours())}</p>
             </div>
 
-            {lastRead ? (
-              <button
-                type="button"
-                className="card continue-card"
-                onClick={() => {
-                  setOpenTarget({
-                    chapter: lastRead.chapter_id,
-                    verse: lastRead.verse_number,
-                  });
-                  setTab("quran");
-                }}
-              >
-                <span className="card-title">Lanjut membaca</span>
-                <span className="card-text">
-                  {lastReadChapter?.name_simple ?? `Surah ${lastRead.chapter_id}`}, ayat{" "}
-                  {lastRead.verse_number}
+            <button
+              type="button"
+              className="next-prayer-card"
+              onClick={() => setTab("salat")}
+              aria-label="Buka jadwal salat lengkap"
+            >
+              <span className="next-prayer-label">
+                <ClockIcon /> Salat berikutnya
+                {prayerDay ? ` · ${prayerDay.city}` : ""}
+              </span>
+              {upcoming ? (
+                <>
+                  <span className="next-prayer-main">
+                    {upcoming.label} {upcoming.time.replace(":", ".")}
+                  </span>
+                  <span className="next-prayer-count">
+                    {countdownLabel(upcoming, now)}
+                    {upcoming.tomorrow ? ", besok" : ""}
+                  </span>
+                </>
+              ) : (
+                <span className="next-prayer-count">
+                  {prayerLoading
+                    ? "Memuat jadwal dari Aladhan..."
+                    : (prayerError ?? "Jadwal belum tersedia. Ketuk untuk mengatur kota.")}
                 </span>
+              )}
+              <span className="next-prayer-link">
+                Jadwal lengkap <ChevronIcon />
+              </span>
+            </button>
+
+            {lastRead ? (
+              <button type="button" className="card continue-card" onClick={openLastRead}>
+                <span className="progress-ring" aria-hidden="true">
+                  <svg viewBox="0 0 44 44">
+                    <circle className="ring-track" cx="22" cy="22" r="18" />
+                    <circle
+                      className="ring-value"
+                      cx="22"
+                      cy="22"
+                      r="18"
+                      strokeDasharray={`${(readProgress / 100) * 113.1} 113.1`}
+                    />
+                  </svg>
+                  <span>{readProgress}%</span>
+                </span>
+                <span className="continue-main">
+                  <span className="continue-label">Lanjut membaca</span>
+                  <span className="continue-title">
+                    {lastReadChapter?.name_simple ?? `Surah ${lastRead.chapter_id}`}
+                  </span>
+                  <span className="continue-sub">
+                    Ayat {lastRead.verse_number}
+                    {lastReadChapter ? ` dari ${lastReadChapter.verses_count}` : ""}
+                  </span>
+                </span>
+                <ChevronIcon />
               </button>
             ) : (
-              <div className="card">
+              <div className="card continue-empty">
                 <h2 className="card-title">Mulai membaca</h2>
                 <p className="card-text">
-                  Buka tab Al-Qur'an. Kalau data belum diunduh, di sana ada tombol
-                  unduhnya, syaratnya proxy Quran Foundation sudah terpasang dan
-                  alamatnya diisi di Pengaturan.
+                  Belum ada bacaan terakhir. Buka Al-Qur'an, unduh datanya sekali,
+                  setelah itu bisa dibaca offline.
                 </p>
-                <button
-                  type="button"
-                  className="primary-button"
-                  onClick={() => setTab("quran")}
-                >
+                <button type="button" className="primary-button" onClick={() => setTab("quran")}>
                   Buka Al-Qur'an
                 </button>
               </div>
             )}
 
-            <div className="card">
-              <h2 className="card-title">Sumber teks</h2>
-              <p className="card-text">
-                Teks ayat, terjemahan Kementerian Agama, dan batas juz diambil apa
-                adanya dari Quran Foundation lewat Content Sync, lalu disimpan di HP.
-                Qurany tidak mengubah huruf, arti, bacaan, atau tajwidnya.
-              </p>
+            <h2 className="section-title">Akses cepat</h2>
+            <div className="quick-grid">
+              <button type="button" className="quick-item" onClick={() => setTab("quran")}>
+                <span className="quick-icon"><BookIcon /></span>
+                <span>Al-Qur'an</span>
+              </button>
+              <button type="button" className="quick-item" onClick={() => setTab("salat")}>
+                <span className="quick-icon"><ClockIcon /></span>
+                <span>Jadwal Salat</span>
+              </button>
+              <button type="button" className="quick-item" onClick={openLastRead}>
+                <span className="quick-icon"><BookIcon /></span>
+                <span>{lastRead ? "Lanjut Baca" : "Mulai Baca"}</span>
+              </button>
+              <button type="button" className="quick-item" onClick={() => setTab("settings")}>
+                <span className="quick-icon"><SettingsIcon /></span>
+                <span>Pengaturan</span>
+              </button>
             </div>
           </section>
         ) : tab === "quran" ? (
@@ -303,6 +441,85 @@ export default function App() {
             onOpenTargetDone={() => setOpenTarget(null)}
             onLastReadChange={() => void refreshLastRead()}
           />
+        ) : tab === "salat" ? (
+          <section className="page" aria-label="Jadwal salat">
+            <div className="home-head">
+              <p className="home-date">
+                {formatDateID(now)}
+                {prayerDay?.hijriLabel ? ` · ${prayerDay.hijriLabel}` : ""}
+              </p>
+              <h1 className="page-title salat-title">Jadwal Salat</h1>
+            </div>
+
+            {upcoming ? (
+              <div className="next-prayer-card next-prayer-static">
+                <span className="next-prayer-label">
+                  <ClockIcon /> Berikutnya{prayerDay ? ` · ${prayerDay.city}` : ""}
+                </span>
+                <span className="next-prayer-main">
+                  {upcoming.label} {upcoming.time.replace(":", ".")}
+                </span>
+                <span className="next-prayer-count">
+                  {countdownLabel(upcoming, now)}
+                  {upcoming.tomorrow ? ", besok" : ""}
+                </span>
+              </div>
+            ) : null}
+
+            <div className="card prayer-list-card">
+              {prayerLoading ? (
+                <p className="card-text">Memuat jadwal dari Aladhan...</p>
+              ) : prayerError ? (
+                <>
+                  <p className="card-text">{prayerError}</p>
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    onClick={() => void loadPrayer(settings.prayerCity, settings.prayerCountry, true)}
+                  >
+                    Coba lagi
+                  </button>
+                </>
+              ) : prayerDay ? (
+                prayerDay.times.map((time) => {
+                  const isNext = upcoming?.label === time.label && !upcoming.tomorrow;
+                  return (
+                    <div key={time.key} className={`prayer-row${isNext ? " prayer-row-next" : ""}`}>
+                      <span>{time.label}</span>
+                      <span className="prayer-time">{time.time.replace(":", ".")}</span>
+                    </div>
+                  );
+                })
+              ) : null}
+            </div>
+
+            <div className="card">
+              <h2 className="card-title">Kota</h2>
+              <p className="card-text">
+                Jadwal dihitung Aladhan dengan metode Kementerian Agama Republik
+                Indonesia. Ganti kota kalau kamu lagi di tempat lain.
+              </p>
+              <input
+                className="text-input"
+                value={cityDraft}
+                onChange={(event) => setCityDraft(event.target.value)}
+                placeholder="Nama kota, contohnya Binjai"
+                autoCapitalize="words"
+                aria-label="Nama kota"
+              />
+              <input
+                className="text-input city-country"
+                value={countryDraft}
+                onChange={(event) => setCountryDraft(event.target.value)}
+                placeholder="Negara"
+                autoCapitalize="words"
+                aria-label="Negara"
+              />
+              <button type="button" className="primary-button" onClick={saveCity}>
+                Simpan kota
+              </button>
+            </div>
+          </section>
         ) : (
           <section className="page" aria-label="Pengaturan">
             <h1 className="page-title">Pengaturan</h1>
@@ -383,15 +600,15 @@ export default function App() {
               <p className="card-text">
                 Teks Al-Qur'an, terjemahan, dan data audio dari Quran Foundation.
                 Qur'an Kementerian Agama Republik Indonesia dipakai sebagai rujukan
-                verifikasi. Jadwal salat, tanggal Hijriah, dan kiblat nanti dari
-                Aladhan.
+                verifikasi. Jadwal salat dan tanggal Hijriah dari Aladhan, metode
+                Kementerian Agama Republik Indonesia.
               </p>
             </div>
           </section>
         )}
       </main>
 
-      <nav className="bottom-nav bottom-nav-3 glass" aria-label="Navigasi utama">
+      <nav className="bottom-nav bottom-nav-4 glass" aria-label="Navigasi utama">
         <span
           className="nav-indicator"
           style={{ transform: `translateX(${tabIndex * 100}%)` }}
@@ -414,6 +631,15 @@ export default function App() {
         >
           <BookIcon />
           <span>Al-Qur'an</span>
+        </button>
+        <button
+          type="button"
+          className={`nav-item${tab === "salat" ? " nav-active" : ""}`}
+          aria-current={tab === "salat" ? "page" : undefined}
+          onClick={() => setTab("salat")}
+        >
+          <ClockIcon />
+          <span>Salat</span>
         </button>
         <button
           type="button"

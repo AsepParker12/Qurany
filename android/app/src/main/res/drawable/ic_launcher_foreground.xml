@@ -6,7 +6,7 @@
     android:viewportHeight="108">
     <!-- Huruf q: lingkaran emas dengan batang turun -->
     <path
-        android:fillColor="#C9A227"
+        android:fillColor="#4A3B2A"
         android:fillType="evenOdd"
         android:pathData="M47,26a24,24 0 1,0 0.01,0zM47,37a13,13 0 1,1 -0.01,0z" />
     <path

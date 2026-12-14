@@ -10,6 +10,8 @@ export interface Settings {
   proxyUrl: string;
   arabicFontSize: number;
   translationFontSize: number;
+  prayerCity: string;
+  prayerCountry: string;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -19,6 +21,8 @@ export const DEFAULT_SETTINGS: Settings = {
   proxyUrl: "",
   arabicFontSize: 32,
   translationFontSize: 16,
+  prayerCity: "Binjai",
+  prayerCountry: "Indonesia",
 };
 
 const KEY = "qurany.settings.v1";
@@ -73,6 +77,14 @@ function parseSettings(raw: string | null): Settings {
         typeof parsed.translationFontSize === "number"
           ? Math.min(22, Math.max(13, parsed.translationFontSize))
           : DEFAULT_SETTINGS.translationFontSize,
+      prayerCity:
+        typeof parsed.prayerCity === "string" && parsed.prayerCity.trim()
+          ? parsed.prayerCity
+          : DEFAULT_SETTINGS.prayerCity,
+      prayerCountry:
+        typeof parsed.prayerCountry === "string" && parsed.prayerCountry.trim()
+          ? parsed.prayerCountry
+          : DEFAULT_SETTINGS.prayerCountry,
     };
   } catch {
     return DEFAULT_SETTINGS;
