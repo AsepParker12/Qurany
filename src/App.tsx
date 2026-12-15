@@ -21,6 +21,7 @@ import {
   fetchPrayerRange,
   nextPrayer,
   reverseGeocodeCity,
+  timezoneLabel,
   type PrayerDay,
 } from "./lib/prayer";
 import {
@@ -50,7 +51,7 @@ import {
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.15.0";
+const APP_VERSION = "0.16.0";
 
 function LogoMark() {
   return (
@@ -475,6 +476,8 @@ export default function App() {
     down: 0,
     up: 0,
   });
+  // Keyboard terbuka: navigasi tidak boleh ciut atau bergerak.
+  const keyboardOpenRef = useRef(false);
 
   // Pindah menu: navigasi selalu penuh dan diam. Reset jalan sebelum
   // cat pertama (useLayoutEffect), bukan sesudahnya, supaya state
@@ -506,6 +509,7 @@ export default function App() {
   // beneran cukup jauh dan halaman sudah turun, buka lagi sesudah
   // geser naik. Sentuhan kecil atau layout berubah tidak cukup.
   const noteUserScroll = (scrollDelta: number) => {
+    if (keyboardOpenRef.current) return;
     const gesture = gestureRef.current;
     const top = contentRef.current?.scrollTop ?? 0;
     if (scrollDelta > 0) {
@@ -518,6 +522,43 @@ export default function App() {
       if (gesture.up > 24) setNavCollapsedBoth(false);
     }
   };
+
+  // Keyboard menimpa isi (adjustNothing + overlays-content), jadi
+  // navigasi diam di bawah tertutup keyboard. Tugas di sini cuma
+  // dua: cegah navigasi ciut selama ngetik, dan geser kolom ketik
+  // masuk ke area yang tidak tertutup keyboard. Sesudah keyboard
+  // tutup tidak ada yang diubah, navigasi kembali normal diam.
+  useEffect(() => {
+    let timer: number | undefined;
+    const isField = (target: EventTarget | null) =>
+      target instanceof HTMLElement &&
+      (target.tagName === "INPUT" || target.tagName === "TEXTAREA");
+    const onFocusIn = (event: FocusEvent) => {
+      if (!isField(event.target)) return;
+      keyboardOpenRef.current = true;
+      gestureRef.current = { touching: false, lastY: 0, down: 0, up: 0 };
+      setNavCollapsedBoth(false);
+      const field = event.target as HTMLElement;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        field.scrollIntoView({ block: "center", behavior: "smooth" });
+      }, 300);
+    };
+    const onFocusOut = (event: FocusEvent) => {
+      if (!isField(event.target)) return;
+      window.clearTimeout(timer);
+      // Pindah antar kolom ketik bukan keyboard tutup.
+      if (!isField(event.relatedTarget)) keyboardOpenRef.current = false;
+    };
+    document.addEventListener("focusin", onFocusIn);
+    document.addEventListener("focusout", onFocusOut);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("focusin", onFocusIn);
+      document.removeEventListener("focusout", onFocusOut);
+    };
+    // setNavCollapsedBoth stabil lewat ref, cukup pasang sekali.
+  }, []);
 
   const handleContentScroll = (event: UIEvent<HTMLElement>) => {
     const top = event.currentTarget.scrollTop;
@@ -744,7 +785,7 @@ export default function App() {
             >
               <span className="next-prayer-label">
                 <ClockIcon /> Salat berikutnya
-                {prayerDay ? ` · ${prayerDay.city}` : ""}
+                {prayerDay ? ` · ${prayerDay.city}${timezoneLabel(prayerDay.timezone, now) ? ` · ${timezoneLabel(prayerDay.timezone, now)}` : ""}` : ""}
               </span>
               {upcoming ? (
                 <>
@@ -864,7 +905,7 @@ export default function App() {
             {upcoming ? (
               <div className="next-prayer-card next-prayer-static">
                 <span className="next-prayer-label">
-                  <ClockIcon /> Berikutnya{prayerDay ? ` · ${prayerDay.city}` : ""}
+                  <ClockIcon /> Berikutnya{prayerDay ? ` · ${prayerDay.city}${timezoneLabel(prayerDay.timezone, now) ? ` · ${timezoneLabel(prayerDay.timezone, now)}` : ""}` : ""}
                 </span>
                 <span className="next-prayer-main">
                   {upcoming.label} {upcoming.time.replace(":", ".")}
@@ -1078,7 +1119,7 @@ export default function App() {
                 className="text-input"
                 value={cityDraft}
                 onChange={(event) => setCityDraft(event.target.value)}
-                placeholder="Nama wilayah"
+                placeholder="Kota, misalnya Mekkah"
                 autoCapitalize="words"
                 aria-label="Nama wilayah"
               />
@@ -1086,7 +1127,7 @@ export default function App() {
                 className="text-input city-country"
                 value={countryDraft}
                 onChange={(event) => setCountryDraft(event.target.value)}
-                placeholder="Negara"
+                placeholder="Negara, misalnya Arab Saudi"
                 autoCapitalize="words"
                 aria-label="Negara"
               />

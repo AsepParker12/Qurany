@@ -12,8 +12,12 @@ describe("locationErrorMessage", () => {
     expect(locationErrorMessage("LOCATION_OFF")).toContain("Lokasi HP mati");
   });
 
+  it("timeout dan provider mati menyebut sebabnya", () => {
+    expect(locationErrorMessage("TIMEOUT")).toContain("30 detik");
+    expect(locationErrorMessage("NO_PROVIDER")).toContain("provider");
+  });
+
   it("kode lain atau kosong jadi pesan umum", () => {
-    expect(locationErrorMessage("TIMEOUT")).toContain("tidak terbaca");
     expect(locationErrorMessage(undefined)).toContain("tidak terbaca");
   });
 });

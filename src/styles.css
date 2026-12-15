@@ -2030,7 +2030,13 @@ textarea {
    width, padding, atau font-size yang memicu layout tiap frame. */
 
 /* Keyboard muncul, navigasi tetap di bawah tertutup keyboard, tidak
-   naik. Tinggi aplikasi memakai viewport besar, manifest adjustPan. */
+   naik. Akar navigasi naik pas ngetik: manifest adjustPan menggeser
+   seluruh jendela ke atas supaya kolom ketik kelihatan, navigasi
+   absolute di bawah .app ikut terangkat di atas keyboard. Sekarang
+   adjustNothing dan interactive-widget overlays-content: keyboard
+   menimpa isi, viewport tata letak tidak berubah, navigasi diam di
+   bawah tertutup keyboard. Kolom ketik digeser masuk lewat
+   focusin di App.tsx. */
 .app {
   height: 100dvh;
   height: 100lvh;

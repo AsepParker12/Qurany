@@ -27,6 +27,10 @@ export function locationErrorMessage(code: string | undefined): string {
       return "Izin lokasi ditolak. Isi wilayah manual di bawah.";
     case "LOCATION_OFF":
       return "Lokasi HP mati. Nyalakan lokasi, atau isi manual.";
+    case "NO_PROVIDER":
+      return "Tidak ada provider lokasi yang menyala. Nyalakan lokasi, atau isi manual.";
+    case "TIMEOUT":
+      return "Lokasi tidak terbaca dalam 30 detik. Coba di luar ruangan, atau isi manual.";
     default:
       return "Lokasi tidak terbaca. Coba lagi, atau isi manual.";
   }
@@ -48,7 +52,17 @@ export const locationNative = {
   async getCurrentPosition(): Promise<CurrentPosition> {
     if (Capacitor.isNativePlatform()) {
       try {
-        return await nativePlugin.getCurrentPosition();
+        // Penjaga terakhir: tombol tidak boleh menggantung selamanya
+        // kalau plugin native tidak menjawab.
+        return await Promise.race([
+          nativePlugin.getCurrentPosition(),
+          new Promise<CurrentPosition>((_resolve, reject) =>
+            window.setTimeout(
+              () => reject(Object.assign(new Error("timeout"), { code: "TIMEOUT" })),
+              40000,
+            ),
+          ),
+        ]);
       } catch (err) {
         throw new Error(locationErrorMessage(errorCode(err)), { cause: err });
       }

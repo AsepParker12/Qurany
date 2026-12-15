@@ -17,6 +17,8 @@ export interface PrayerDay {
   // Koordinat wilayah dari meta Aladhan, untuk arah kiblat.
   latitude: number | null;
   longitude: number | null;
+  // Zona waktu wilayah dari meta Aladhan, misalnya Asia/Jakarta.
+  timezone: string | null;
 }
 
 const ORDER: { key: string; label: string }[] = [
@@ -50,7 +52,7 @@ interface AladhanResponse {
   code?: number;
   data?: {
     timings?: Record<string, string>;
-    meta?: { latitude?: number; longitude?: number };
+    meta?: { latitude?: number; longitude?: number; timezone?: string };
     date?: {
       hijri?: {
         day?: string;
@@ -106,6 +108,10 @@ export function parsePrayerDay(
     times,
     latitude,
     longitude,
+    timezone:
+      typeof payload.data?.meta?.timezone === "string"
+        ? payload.data.meta.timezone
+        : null,
   };
 }
 
@@ -127,7 +133,8 @@ function readCache(city: string, country: string, date: Date): PrayerDay | null 
       Array.isArray(parsed.times) &&
       parsed.times.some((time) => time.key === "Imsak") &&
       typeof parsed.latitude === "number" &&
-      typeof parsed.longitude === "number"
+      typeof parsed.longitude === "number" &&
+      typeof parsed.timezone === "string"
     ) {
       return parsed;
     }
@@ -135,6 +142,99 @@ function readCache(city: string, country: string, date: Date): PrayerDay | null 
     return null;
   }
   return null;
+}
+
+
+// Keterangan zona waktu singkat ikut wilayah: Indonesia WIB, WITA,
+// WIT, daerah lain UTC+ sekian, misalnya Mekkah UTC+3.
+const INDONESIA_ZONES: Record<string, string> = {
+  "Asia/Jakarta": "WIB",
+  "Asia/Pontianak": "WIB",
+  "Asia/Makassar": "WITA",
+  "Asia/Jayapura": "WIT",
+};
+
+function zoneOffsetMinutes(timezone: string, date: Date): number {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: timezone,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  }).formatToParts(date);
+  const get = (type: string) =>
+    Number(parts.find((part) => part.type === type)?.value ?? 0);
+  const asUtc = Date.UTC(
+    get("year"),
+    get("month") - 1,
+    get("day"),
+    get("hour") % 24,
+    get("minute"),
+    get("second"),
+  );
+  return Math.round((asUtc - date.getTime()) / 60000);
+}
+
+export function timezoneLabel(
+  timezone: string | null,
+  date: Date = new Date(),
+): string | null {
+  if (!timezone) return null;
+  const indonesia = INDONESIA_ZONES[timezone];
+  if (indonesia) return indonesia;
+  try {
+    const offsetMinutes = zoneOffsetMinutes(timezone, date);
+    const sign = offsetMinutes < 0 ? "-" : "+";
+    const abs = Math.abs(offsetMinutes);
+    const hours = Math.floor(abs / 60);
+    const minutes = abs % 60;
+    return minutes === 0
+      ? `UTC${sign}${hours}`
+      : `UTC${sign}${hours}:${String(minutes).padStart(2, "0")}`;
+  } catch {
+    return null;
+  }
+}
+
+
+// Jam jadwal adalah jam daerah wilayah itu, bukan jam HP. Wilayah
+// luar negeri dari HP di Indonesia: Subuh Mekkah 05.00 UTC+3 adalah
+// 09.00 WIB, hitung mundur dan alarm harus memakai saat itu.
+// Tanpa zona waktu, jam dibaca sebagai jam HP seperti sebelumnya.
+export function prayerInstant(
+  dateKey: string,
+  time: string,
+  timezone: string | null,
+): Date {
+  const [year, month, day] = dateKey.split("-").map(Number);
+  const [hour, minute] = time.split(":").map(Number);
+  if (!timezone) return new Date(year, month - 1, day, hour, minute, 0, 0);
+  try {
+    const guessUtc = Date.UTC(year, month - 1, day, hour, minute);
+    let instant = guessUtc - zoneOffsetMinutes(timezone, new Date(guessUtc)) * 60000;
+    // Sekali lagi di saat hasil, untuk daerah yang ganti jam musim.
+    instant = guessUtc - zoneOffsetMinutes(timezone, new Date(instant)) * 60000;
+    return new Date(instant);
+  } catch {
+    return new Date(year, month - 1, day, hour, minute, 0, 0);
+  }
+}
+
+function regionDateKey(timezone: string | null, date: Date): string {
+  if (!timezone) return dateKeyOf(date);
+  try {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: timezone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(date);
+  } catch {
+    return dateKeyOf(date);
+  }
 }
 
 export async function fetchPrayerDay(
@@ -189,21 +289,32 @@ export interface NextPrayer {
 
 export function nextPrayer(day: PrayerDay, now: Date): NextPrayer | null {
   const obligatory = day.times.filter((time) => OBLIGATORY.has(time.key));
-  for (const time of obligatory) {
-    const [hour, minute] = time.time.split(":").map(Number);
-    const at = new Date(now);
-    at.setHours(hour, minute, 0, 0);
-    if (at.getTime() > now.getTime()) {
-      return { label: time.label, time: time.time, at, tomorrow: false };
+  if (obligatory.length === 0) return null;
+  // Tanggal di daerah wilayah bisa beda sehari dari tanggal HP,
+  // jadi calonnya dicoba beberapa tanggal di sekitar hari ini.
+  const regionToday = regionDateKey(day.timezone, now);
+  const candidates: { time: PrayerTime; at: Date; dateKey: string }[] = [];
+  for (const offset of [-1, 0, 1, 2]) {
+    const date = new Date(now);
+    date.setDate(date.getDate() + offset);
+    const key = dateKeyOf(date);
+    for (const time of obligatory) {
+      candidates.push({
+        time,
+        at: prayerInstant(key, time.time, day.timezone),
+        dateKey: key,
+      });
     }
   }
-  const first = obligatory[0];
-  if (!first) return null;
-  const [hour, minute] = first.time.split(":").map(Number);
-  const at = new Date(now);
-  at.setDate(at.getDate() + 1);
-  at.setHours(hour, minute, 0, 0);
-  return { label: first.label, time: first.time, at, tomorrow: true };
+  candidates.sort((a, b) => a.at.getTime() - b.at.getTime());
+  const next = candidates.find((c) => c.at.getTime() > now.getTime());
+  if (!next) return null;
+  return {
+    label: next.time.label,
+    time: next.time.time,
+    at: next.at,
+    tomorrow: next.dateKey > regionToday,
+  };
 }
 
 export function countdownLabel(next: NextPrayer, now: Date): string {

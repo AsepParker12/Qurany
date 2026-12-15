@@ -4,7 +4,7 @@
 // berkala supaya jadwal berikutnya ikut terpasang.
 
 import { Capacitor, registerPlugin } from "@capacitor/core";
-import type { PrayerDay } from "./prayer";
+import { prayerInstant, type PrayerDay } from "./prayer";
 
 export const ADHAN_DAYS_AHEAD = 7;
 
@@ -46,11 +46,11 @@ export function buildAdhanAlarms(
 ): AdhanAlarm[] {
   const alarms: AdhanAlarm[] = [];
   for (const day of days) {
-    const [year, month, date] = day.dateKey.split("-").map(Number);
     for (const time of day.times) {
       if (!OBLIGATORY_KEYS.includes(time.key)) continue;
-      const [hour, minute] = time.time.split(":").map(Number);
-      const at = new Date(year, month - 1, date, hour, minute, 0, 0);
+      // Jam daerah wilayah, bukan jam HP, supaya alarm wilayah
+      // luar negeri bunyi pada saat yang benar.
+      const at = prayerInstant(day.dateKey, time.time, day.timezone);
       if (at.getTime() <= now.getTime()) continue;
       alarms.push({
         id: alarmId(day.dateKey, time.key),

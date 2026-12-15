@@ -69,6 +69,30 @@ export function smoothHeading(
   return normalizeDegrees(previous + delta * factor);
 }
 
+export type CompassState =
+  | "waiting"
+  | "live"
+  | "unsupported"
+  | "none"
+  | "denied";
+
+// Keterangan singkat dukungan kompas, tanpa bacaan berlebih.
+// Sudut kiblat tetap tampil di atasnya apa pun keadaan sensornya.
+export function compassSupportLabel(state: CompassState): string {
+  switch (state) {
+    case "live":
+      return "Kompas aktif.";
+    case "unsupported":
+      return "HP ini tidak mendukung kompas. Sudut kiblat tetap tampil di atas.";
+    case "denied":
+      return "Izin kompas ditolak. Sudut kiblat tetap tampil di atas.";
+    case "none":
+      return "Kompas tidak terbaca. Sudut kiblat tetap tampil di atas.";
+    default:
+      return "Membaca sensor...";
+  }
+}
+
 export function turnLabel(bearing: number, heading: number): string {
   const diff = relativeAngle(bearing, heading);
   const abs = Math.round(Math.abs(diff));

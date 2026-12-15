@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  compassSupportLabel,
   directionLabel,
   distanceToKaabaKm,
   qiblaBearing,
@@ -51,5 +52,17 @@ describe("sudut relatif dan penghalus", () => {
     expect(turnLabel(293, 290)).toBe("Sudah menghadap kiblat");
     expect(turnLabel(293, 260)).toBe("Belok kanan 33° lagi");
     expect(turnLabel(293, 320)).toBe("Belok kiri 27° lagi");
+  });
+});
+
+describe("keterangan dukungan kompas", () => {
+  it("HP tanpa sensor kompas ditulis singkat, sudut tetap tampil", () => {
+    expect(compassSupportLabel("unsupported")).toBe(
+      "HP ini tidak mendukung kompas. Sudut kiblat tetap tampil di atas.",
+    );
+  });
+
+  it("HP yang mendukung ditulis kompas aktif", () => {
+    expect(compassSupportLabel("live")).toBe("Kompas aktif.");
   });
 });

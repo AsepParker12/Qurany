@@ -11,8 +11,8 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.content.pm.PackageManager;
 import com.getcapacitor.JSObject;
-import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
@@ -21,6 +21,7 @@ import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Lokasi native untuk jadwal salat dan kiblat.
@@ -45,12 +46,18 @@ import java.util.Locale;
 )
 public class LocationPlugin extends Plugin {
 
-    private static final long TIMEOUT_MS = 15000;
+    // GPS di dalam rumah bisa lama, network MIUI kadang diam.
+    // 30 detik memberi kesempatan keduanya, sesudah itu cadangan.
+    private static final long TIMEOUT_MS = 30000;
     // Lokasi terakhir yang masih segar boleh langsung dipakai,
     // kota untuk jadwal salat tidak butuh ketepatan meteran.
-    private static final long FRESH_MS = 2 * 60 * 1000;
-    // Cadangan sesudah timeout: lokasi terakhir paling lama sehari.
-    private static final long FALLBACK_MS = 24 * 60 * 60 * 1000;
+    private static final long FRESH_MS = 10 * 60 * 1000;
+    // Cadangan sesudah timeout: lokasi terakhir paling lama
+    // seminggu, masih masuk akal untuk kota jadwal salat.
+    private static final long FALLBACK_MS = 7 * 24 * 60 * 60 * 1000;
+    // Nama wilayah tidak boleh menggantung tombol: Geocoder MIUI
+    // bisa lama sekali atau tidak menjawab sama sekali.
+    private static final long LABEL_TIMEOUT_MS = 3500;
 
     private LocationManager locationManager;
     private LocationListener listener;
@@ -65,9 +72,31 @@ public class LocationPlugin extends Plugin {
         handler = new Handler(Looper.getMainLooper());
     }
 
+    // Izin perkiraan (approximate) Android dan MIUI hanya memberi
+    // ACCESS_COARSE_LOCATION. Capacitor menganggap alias izin gagal
+    // kalau tidak SEMUA izin di alias itu diberikan, jadi memeriksa
+    // getPermissionState("location") saja membuat lokasi selalu
+    // ditolak padahal izin perkiraan cukup untuk kota. Periksa
+    // izinnya satu-satu, salah satu saja cukup.
+    private boolean hasFine() {
+        return getContext().checkSelfPermission(
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private boolean hasCoarse() {
+        return getContext().checkSelfPermission(
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private boolean hasAnyLocationPermission() {
+        return hasFine() || hasCoarse();
+    }
+
     @PluginMethod
     public void getCurrentPosition(PluginCall call) {
-        if (getPermissionState("location") != PermissionState.GRANTED) {
+        if (!hasAnyLocationPermission()) {
             requestPermissionForAlias("location", call, "locationCallback");
             return;
         }
@@ -76,7 +105,7 @@ public class LocationPlugin extends Plugin {
 
     @PermissionCallback
     public void locationCallback(PluginCall call) {
-        if (getPermissionState("location") != PermissionState.GRANTED) {
+        if (!hasAnyLocationPermission()) {
             call.reject("Izin lokasi ditolak.", "PERMISSION_DENIED");
             return;
         }
@@ -184,12 +213,21 @@ public class LocationPlugin extends Plugin {
             public void onStatusChanged(String provider, int status, Bundle extras) {}
         };
         boolean requested = false;
-        String[] providers = {
-            LocationManager.NETWORK_PROVIDER,
-            LocationManager.GPS_PROVIDER
-        };
+        // Semua provider yang sedang menyala dicoba. Izin perkiraan
+        // saja hanya boleh network dan passive, GPS dan fused butuh
+        // izin tepat, memaksanya hanya melempar SecurityException.
+        List<String> providers;
+        try {
+            providers = locationManager.getProviders(true);
+        } catch (Exception e) {
+            providers = java.util.Collections.emptyList();
+        }
         for (String provider : providers) {
-            if (!providerEnabled(provider)) {
+            boolean needsFine =
+                LocationManager.GPS_PROVIDER.equals(provider)
+                    || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                        && LocationManager.FUSED_PROVIDER.equals(provider));
+            if (needsFine && !hasFine()) {
                 continue;
             }
             try {
@@ -201,24 +239,13 @@ public class LocationPlugin extends Plugin {
                 // Lewati provider ini.
             }
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            try {
-                locationManager.requestLocationUpdates(
-                    LocationManager.FUSED_PROVIDER, 0, 0, listener,
-                    Looper.getMainLooper()
-                );
-                requested = true;
-            } catch (SecurityException | IllegalArgumentException ignored) {
-                // Lewati.
-            }
-        }
         if (!requested) {
             stopListening();
             Location fallback = bestLastKnown(FALLBACK_MS);
             if (fallback != null) {
                 resolveWithLabel(call, fallback);
             } else {
-                call.reject("Lokasi HP mati.", "LOCATION_OFF");
+                call.reject("Tidak ada provider lokasi yang menyala.", "NO_PROVIDER");
             }
             return;
         }
@@ -232,7 +259,7 @@ public class LocationPlugin extends Plugin {
             if (fallback != null) {
                 resolveWithLabel(pending, fallback);
             } else {
-                pending.reject("Lokasi tidak terbaca.", "TIMEOUT");
+                pending.reject("Lokasi tidak terbaca dalam 30 detik.", "TIMEOUT");
             }
         };
         handler.postDelayed(timeoutRunnable, TIMEOUT_MS);
@@ -264,6 +291,22 @@ public class LocationPlugin extends Plugin {
     // panggilan sinkronnya bisa lama. Gagal berarti label kosong,
     // JS yang mencari nama lain atau menampilkan koordinat.
     private void resolveWithLabel(PluginCall call, Location location) {
+        AtomicBoolean resolved = new AtomicBoolean(false);
+        Runnable resolveEmpty = () -> {
+            if (resolved.compareAndSet(false, true)) {
+                JSObject result = new JSObject();
+                result.put("latitude", location.getLatitude());
+                result.put("longitude", location.getLongitude());
+                result.put(
+                    "accuracy", location.hasAccuracy() ? location.getAccuracy() : 0
+                );
+                result.put("label", "");
+                call.resolve(result);
+            }
+        };
+        if (handler != null) {
+            handler.postDelayed(resolveEmpty, LABEL_TIMEOUT_MS);
+        }
         new Thread(() -> {
             String label = "";
             try {
@@ -285,12 +328,19 @@ public class LocationPlugin extends Plugin {
             } catch (Exception ignored) {
                 label = "";
             }
-            JSObject result = new JSObject();
-            result.put("latitude", location.getLatitude());
-            result.put("longitude", location.getLongitude());
-            result.put("accuracy", location.hasAccuracy() ? location.getAccuracy() : 0);
-            result.put("label", label);
-            call.resolve(result);
+            if (resolved.compareAndSet(false, true)) {
+                if (handler != null) {
+                    handler.removeCallbacks(resolveEmpty);
+                }
+                JSObject result = new JSObject();
+                result.put("latitude", location.getLatitude());
+                result.put("longitude", location.getLongitude());
+                result.put(
+                    "accuracy", location.hasAccuracy() ? location.getAccuracy() : 0
+                );
+                result.put("label", label);
+                call.resolve(result);
+            }
         }).start();
     }
 

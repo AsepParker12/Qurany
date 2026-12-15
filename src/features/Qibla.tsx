@@ -6,7 +6,9 @@ import {
   qiblaBearing,
   relativeAngle,
   smoothHeading,
+  compassSupportLabel,
   turnLabel,
+  type CompassState,
 } from "../lib/qibla";
 import { compassNative } from "../lib/compassNative";
 
@@ -15,7 +17,6 @@ interface OrientationEvent extends DeviceOrientationEvent {
   webkitCompassAccuracy?: number;
 }
 
-type SensorState = "waiting" | "live" | "none" | "denied";
 
 function KaabaIcon() {
   return (
@@ -47,7 +48,7 @@ export default function Qibla({
   const bearing = qiblaBearing(latitude, longitude);
   const distance = Math.round(distanceToKaabaKm(latitude, longitude));
   const [heading, setHeading] = useState<number | null>(null);
-  const [sensor, setSensor] = useState<SensorState>("waiting");
+  const [sensor, setSensor] = useState<CompassState>("waiting");
   const [accuracy, setAccuracy] = useState<number | null>(null);
   const [needsPermission, setNeedsPermission] = useState(false);
   const headingRef = useRef<number | null>(null);
@@ -96,7 +97,7 @@ export default function Qibla({
             return;
           }
           removeNative = result.remove;
-          if (!result.available) setSensor("none");
+          if (!result.available) setSensor("unsupported");
         })
         .catch(() => {
           if (active) setSensor("none");
@@ -140,7 +141,7 @@ export default function Qibla({
         })
       | undefined;
     if (!orientationCtor) {
-      setSensor("none");
+      setSensor("unsupported");
       return () => {
         active = false;
       };
@@ -223,9 +224,10 @@ export default function Qibla({
 
       {sensor === "live" && heading !== null ? (
         <>
-          <p className="card-text qibla-turn" role="status">
-            {turnLabel(bearing, heading)}
+          <p className="card-text" role="status">
+            {compassSupportLabel(sensor)}
           </p>
+          <p className="card-text qibla-turn">{turnLabel(bearing, heading)}</p>
           {accuracy !== null && accuracy <= 1 ? (
             <p className="card-text">Kalibrasi: gerakkan HP membentuk angka 8.</p>
           ) : null}
@@ -238,12 +240,10 @@ export default function Qibla({
         >
           Izinkan kompas
         </button>
-      ) : sensor === "denied" || sensor === "none" ? (
-        <p className="card-text">
-          Sensor tidak terbaca. Hadapkan HP ke {directionLabel(bearing)}.
-        </p>
       ) : (
-        <p className="card-text">Membaca sensor...</p>
+        <p className="card-text" role="status">
+          {compassSupportLabel(sensor)}
+        </p>
       )}
     </div>
   );

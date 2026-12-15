@@ -256,3 +256,29 @@ Navigasi bawah hanya ciut dari gestur geser pengguna beneran,
 bukan event scroll dari muat data atau perubahan layout, dan blur
 kacanya ditambah dengan latar kaca lebih tembus supaya blur
 kelihatan. Belum dites di HP Yaff.
+
+Koreksi berikutnya 15 Des 2026: menu Kiblat menulis singkat
+dukungan kompas HP, "Kompas aktif." bila sensor jalan, "HP ini
+tidak mendukung kompas. Sudut kiblat tetap tampil di atas." bila
+tidak ada sensor seperti Redmi 10C tanpa magnetometer, izin
+ditolak dan tidak terbaca juga disebut sebabnya singkat.
+Navigasi bawah tidak lagi naik pas ngetik: akar masalahnya
+adjustPan menggeser seluruh jendela ke atas, sekarang
+adjustNothing dan interactive-widget overlays-content, keyboard
+menimpa isi dan navigasi diam di bawah tertutup keyboard, kolom
+ketik digeser masuk saat fokus, navigasi tidak ciut selama
+keyboard terbuka. Gunakan lokasi saya diperbaiki lagi: izin
+perkiraan Android dan MIUI yang hanya memberi
+ACCESS_COARSE_LOCATION sekarang diterima, sebelumnya Capacitor
+menganggap alias izin gagal kalau tidak semua izin diberikan
+sehingga lokasi selalu ditolak. Provider yang menyala dicoba
+semua sesuai izin, timeout 30 detik, cadangan lokasi terakhir
+seminggu, nama wilayah Geocoder dibatasi 3,5 detik supaya tombol
+tidak menggantung, pesan gagal menyebut sebabnya. Jadwal salat
+menampilkan zona waktu wilayah singkat di dekat nama wilayah,
+WIB WITA WIT untuk Indonesia dan UTC+ sekian untuk daerah lain
+seperti Mekkah UTC+3, dari meta Aladhan. Wilayah manual kota dan
+negara luar negeri jalan dengan metode Kemenag yang sama,
+jadwal, zona waktu, kiblat dari koordinat wilayah, hitung mundur,
+dan alarm azan ikut jam daerah wilayah itu, bukan jam HP. Belum
+dites di HP Yaff.
