@@ -9,6 +9,7 @@ import {
 } from "react";
 import Quran, { type ReaderTarget } from "./features/Quran";
 import Qibla from "./features/Qibla";
+import Ibadah from "./features/Ibadah";
 import { RECITERS } from "./lib/audio";
 import { IZHAR_NOTE, TAJWEED_RULE_INFO } from "./lib/tajweed";
 import { getChapters, getLastRead, type LastRead } from "./lib/db";
@@ -48,7 +49,7 @@ import {
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.12.0";
+const APP_VERSION = "0.13.0";
 
 function LogoMark() {
   return (
@@ -101,6 +102,29 @@ function BookIcon() {
         d="M12 5.2C10.6 3.9 8.6 3.2 6 3.2c-.7 0-1.4.1-2 .2v15.4c.6-.1 1.3-.2 2-.2 2.6 0 4.6.7 6 2 1.4-1.3 3.4-2 6-2 .7 0 1.4.1 2 .2V3.4c-.6-.1-1.3-.2-2-.2-2.6 0-4.6.7-6 2Zm0 13.1c-1.2-1-3-1.6-5-1.6-.3 0-.7 0-1 .1V5.4c.3 0 .7-.1 1-.1 2 0 3.8.6 5 1.6v11.4Zm6-1.6c-2 0-3.8.6-5 1.6V6.9c1.2-1 3-1.6 5-1.6.3 0 .7 0 1 .1v11.4c-.3-.1-.7-.1-1-.1Z"
         fill="currentColor"
       />
+    </svg>
+  );
+}
+
+function TasbihIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="5" r="2.4" fill="currentColor" />
+      <circle cx="18.1" cy="8.5" r="2.4" fill="currentColor" />
+      <circle cx="18.1" cy="15.5" r="2.4" fill="currentColor" />
+      <circle cx="12" cy="19" r="2.4" fill="currentColor" />
+      <circle cx="5.9" cy="15.5" r="2.4" fill="currentColor" />
+      <circle cx="5.9" cy="8.5" r="2.4" fill="currentColor" />
+    </svg>
+  );
+}
+
+function KhatamIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="2.2" />
+      <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" strokeWidth="2.2" />
+      <circle cx="12" cy="12" r="1.6" fill="currentColor" />
     </svg>
   );
 }
@@ -159,6 +183,9 @@ export default function App() {
   const [now, setNow] = useState(() => new Date());
   const [scrolled, setScrolled] = useState(false);
   const [readerOpen, setReaderOpen] = useState(false);
+  const [ibadahOpen, setIbadahOpen] = useState(false);
+  const ibadahOpenRef = useRef(false);
+  ibadahOpenRef.current = ibadahOpen;
   const [navCollapsed, setNavCollapsed] = useState(false);
   const contentRef = useRef<HTMLElement | null>(null);
   const lastScrollTopRef = useRef(0);
@@ -398,7 +425,9 @@ export default function App() {
   useEffect(() => {
     let remove: (() => Promise<void>) | undefined;
     CapacitorApp.addListener("backButton", () => {
-      if (tabRef.current !== "home") {
+      if (ibadahOpenRef.current) {
+        setIbadahOpen(false);
+      } else if (tabRef.current !== "home") {
         setTab("home");
       } else {
         void CapacitorApp.exitApp();
@@ -433,6 +462,7 @@ export default function App() {
     setNavCollapsed(false);
     contentRef.current?.scrollTo({ top: 0 });
     if (tab !== "quran") setReaderOpen(false);
+    if (tab !== "home") setIbadahOpen(false);
   }, [tab]);
 
   const handleContentScroll = (event: UIEvent<HTMLElement>) => {
@@ -583,7 +613,28 @@ export default function App() {
         className={`content${readerOpen ? " content-reader" : ""}`}
         onScroll={handleContentScroll}
       >
-        {tab === "home" ? (
+        {tab === "home" && ibadahOpen ? (
+          <section className="page" aria-label="Tasbih dan khatam">
+            <div className="home-head">
+              <h1 className="page-title salat-title">Tasbih &amp; Khatam</h1>
+            </div>
+            <Ibadah
+              chapters={chapters}
+              lastRead={lastRead}
+              onContinueReading={() => {
+                setIbadahOpen(false);
+                openLastRead();
+              }}
+            />
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => setIbadahOpen(false)}
+            >
+              Kembali ke Beranda
+            </button>
+          </section>
+        ) : tab === "home" ? (
           <section className="page" aria-label="Beranda">
             <div className="home-head">
               <p className="home-date">
@@ -681,6 +732,14 @@ export default function App() {
               <button type="button" className="quick-item" onClick={() => setTab("settings")}>
                 <span className="quick-icon"><SettingsIcon /></span>
                 <span>Pengaturan</span>
+              </button>
+              <button type="button" className="quick-item" onClick={() => { setIbadahOpen(true); void refreshLastRead(); }}>
+                <span className="quick-icon"><TasbihIcon /></span>
+                <span>Tasbih</span>
+              </button>
+              <button type="button" className="quick-item" onClick={() => { setIbadahOpen(true); void refreshLastRead(); }}>
+                <span className="quick-icon"><KhatamIcon /></span>
+                <span>Khatam</span>
               </button>
             </div>
           </section>

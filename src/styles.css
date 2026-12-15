@@ -2652,3 +2652,82 @@ textarea {
   border-radius: 4px;
   padding: 0 2px;
 }
+
+/* Tasbih dan khatam 15 Des 2026. */
+.segmented-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+.tasbih-counter {
+  width: 100%;
+  min-height: 240px;
+  margin: 14px 0 4px;
+  border-radius: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #0a0a0a;
+  border: 1px solid var(--accent-3, #c9d0d6);
+  color: #f7f7f1;
+  box-shadow: 0 12px 28px rgba(10, 10, 10, 0.22);
+  transition: transform 0.12s var(--spring);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.tasbih-counter:active {
+  transform: scale(0.97);
+}
+.tasbih-label {
+  font-size: 17px;
+  font-weight: 800;
+  padding: 0 18px;
+  overflow-wrap: anywhere;
+}
+.tasbih-count {
+  font-size: 88px;
+  line-height: 1;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.tasbih-target {
+  font-size: 14px;
+  font-weight: 700;
+  color: #c9d0d6;
+}
+.tasbih-reached {
+  background: #c7ff2e;
+  color: #0a0a0a;
+}
+.tasbih-reached .tasbih-target {
+  color: #0a0a0a;
+}
+.khatam-bar {
+  height: 14px;
+  margin: 12px 0 4px;
+  border-radius: 999px;
+  background: var(--accent-3, #c9d0d6);
+  overflow: hidden;
+}
+.khatam-bar span {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: 999px;
+  background: #c7ff2e;
+  transition: width 0.4s var(--spring);
+}
+.khatam-custom {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+  margin-top: 10px;
+}
+.khatam-custom .text-input {
+  flex: 1;
+  min-width: 0;
+}
+.segmented-3 .segmented-active,
+.segmented-4 .segmented-active {
+  background: var(--deep);
+}

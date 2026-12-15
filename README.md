@@ -217,3 +217,21 @@ potongan Arab dan arti dengan kata cocok ditandai, ketuk hasil lompat
 ke ayatnya. Hasil dibatasi 30 per muatan dan ditambah bertahap, kata
 kosong, terlalu pendek, atau tidak ketemu pesannya jelas. Belum dites
 di HP Yaff.
+
+## Tasbih dan khatam 15 Des 2026
+
+Halaman Tasbih & Khatam dibuka dari Akses cepat Beranda. Tasbih
+penghitung besar gampang diketuk dengan getar halus tiap ketuk bila
+HP mendukung, target 33, 99, 100, atau bebas, tanda target tercapai,
+label dzikir diketik sendiri pengguna dan bawaan kosong, hitungan
+tersimpan lokal, riwayat ketukan hari ini, mundur 1, dan ulang dari
+awal dengan konfirmasi. Aplikasi tidak menyediakan daftar dzikir,
+doa, atau Asmaul Husna karena data JSON dari Yaff belum ada.
+
+Khatam target 30, 60, 90 hari atau target sendiri, hitungan hari
+mulai dari hari target dipilih. Progres dari tanda terakhir dibaca
+yang benar-benar ditandai pengguna: sudah sampai surah dan ayat
+mana, persen dari 6.236 ayat, sisa ayat, sisa hari, dan perkiraan
+ayat per hari biar selesai tepat waktu, termasuk pesan bila target
+sudah lewat. Tombol Lanjut baca membuka tanda terakhir dibaca.
+Data tersimpan lokal di perangkat. Belum dites di HP Yaff.
