@@ -29,7 +29,6 @@ import {
 } from "../lib/tajweed";
 import { reciterName, verseAudioUrl } from "../lib/audio";
 import {
-  countsComplete,
   parseVerseKey,
   type Chapter,
   type SyncCounts,
@@ -47,7 +46,8 @@ interface QuranProps {
   onTajweedChange: (enabled: boolean) => void;
   arabicFontSize: number;
   translationFontSize: number;
-  onFontSize: (arabic: number, translation: number) => void;
+  showTranslation: boolean;
+  onReaderOpenChange: (open: boolean) => void;
   openTarget: ReaderTarget | null;
   onOpenTargetDone: () => void;
   onLastReadChange: () => void;
@@ -65,7 +65,8 @@ export default function Quran({
   onTajweedChange,
   arabicFontSize,
   translationFontSize,
-  onFontSize,
+  showTranslation,
+  onReaderOpenChange,
   openTarget,
   onOpenTargetDone,
   onLastReadChange,
@@ -128,6 +129,12 @@ export default function Quran({
   }, [openTarget, onOpenTargetDone]);
 
   const hasData = counts.chapters > 0 && counts.verses > 0;
+  const readerIsOpen = view.kind === "reader";
+
+  useEffect(() => {
+    onReaderOpenChange(readerIsOpen);
+    return () => onReaderOpenChange(false);
+  }, [readerIsOpen, onReaderOpenChange]);
 
   if (loading) {
     return (
@@ -165,7 +172,7 @@ export default function Quran({
         onTajweedChange={onTajweedChange}
         arabicFontSize={arabicFontSize}
         translationFontSize={translationFontSize}
-        onFontSize={onFontSize}
+        showTranslation={showTranslation}
         onBack={() => setView({ kind: "list" })}
         onNavigate={(chapterNumber) =>
           setView({ kind: "reader", chapter: chapterNumber, verse: 1 })
@@ -205,14 +212,6 @@ export default function Quran({
         </div>
       ) : (
         <>
-          <div className="card">
-            <p className="card-text">
-              {counts.chapters} surah, {counts.verses.toLocaleString("id-ID")} ayat,{" "}
-              {counts.juz} juz, lengkap di aplikasi dan bisa dibaca offline.
-              {countsComplete(counts) ? "" : " Hitungannya belum lengkap."}
-            </p>
-          </div>
-
           {lastRead ? (
             <button
               type="button"
@@ -225,7 +224,7 @@ export default function Quran({
                 })
               }
             >
-              <span className="card-title">Lanjut membaca</span>
+              <span className="card-title">Terakhir baca</span>
               <span className="card-text">
                 {chapters.find((c) => c.chapter_number === lastRead.chapter_id)
                   ?.name_simple ?? `Surah ${lastRead.chapter_id}`}
@@ -387,6 +386,24 @@ export default function Quran({
   );
 }
 
+function EyeIcon({ off }: { off: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" strokeWidth="2" />
+      {off ? (
+        <path d="M4 20 20 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      ) : null}
+    </svg>
+  );
+}
+
 function Reader({
   chapterNumber,
   chapter,
@@ -397,7 +414,7 @@ function Reader({
   onTajweedChange,
   arabicFontSize,
   translationFontSize,
-  onFontSize,
+  showTranslation,
   onBack,
   onNavigate,
   onLastReadChange,
@@ -411,7 +428,7 @@ function Reader({
   onTajweedChange: (enabled: boolean) => void;
   arabicFontSize: number;
   translationFontSize: number;
-  onFontSize: (arabic: number, translation: number) => void;
+  showTranslation: boolean;
   onBack: () => void;
   onNavigate: (chapter: number) => void;
   onLastReadChange: () => void;
@@ -428,6 +445,10 @@ function Reader({
   const [explainRule, setExplainRule] = useState<string | null>(null);
   const [playingVerse, setPlayingVerse] = useState<number | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [hideActions, setHideActions] = useState(false);
+  const [currentVerse, setCurrentVerse] = useState(initialVerse);
+  const [swipeDirection, setSwipeDirection] = useState<"next" | "prev" | null>(null);
+  const touchStartXRef = useRef<number | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const playingVerseRef = useRef<number | null>(null);
   const versesRef = useRef<Verse[]>([]);
@@ -480,7 +501,11 @@ function Reader({
     let active = true;
     setLoading(true);
     setVisibleCount(Math.max(PAGE_SIZE, initialVerse + 10));
+    setCurrentVerse(initialVerse);
     scrolledRef.current = false;
+    if (initialVerse <= 1) {
+      document.querySelector(".content")?.scrollTo({ top: 0 });
+    }
     Promise.all([getVerses(chapterNumber, translationId), getBookmarks()])
       .then(([nextVerses, nextBookmarks]) => {
         if (!active) return;
@@ -512,14 +537,37 @@ function Reader({
   useEffect(() => {
     const sentinel = sentinelRef.current;
     if (!sentinel) return;
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        setVisibleCount((count) => Math.min(count + PAGE_SIZE, verses.length));
-      }
-    });
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisibleCount((count) => Math.min(count + PAGE_SIZE, verses.length));
+        }
+      },
+      { rootMargin: "700px 0px" },
+    );
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [verses.length]);
+  }, [verses.length, visibleCount]);
+
+  useEffect(() => {
+    const cards = document.querySelectorAll<HTMLElement>("[data-verse-number]");
+    if (cards.length === 0) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const verseNumber = Number(
+              (entry.target as HTMLElement).dataset.verseNumber,
+            );
+            if (verseNumber > 0) setCurrentVerse(verseNumber);
+          }
+        }
+      },
+      { rootMargin: "-30% 0px -55% 0px" },
+    );
+    cards.forEach((card) => observer.observe(card));
+    return () => observer.disconnect();
+  }, [visibleCount, verses.length, chapterNumber]);
 
   const visibleVerses = useMemo(
     () => verses.slice(0, visibleCount),
@@ -543,6 +591,7 @@ function Reader({
       audio.src = url;
       playingVerseRef.current = verseNumber;
       setPlayingVerse(verseNumber);
+      setCurrentVerse(verseNumber);
       setVisibleCount((count) => Math.max(count, verseNumber + 10));
       window.setTimeout(() => {
         document
@@ -628,79 +677,137 @@ function Reader({
     }
   };
 
+  const goSurah = (direction: "next" | "prev") => {
+    const target = direction === "next" ? chapterNumber + 1 : chapterNumber - 1;
+    if (target < 1 || target > 114) return;
+    setSwipeDirection(direction);
+    onNavigate(target);
+  };
+
+  const jumpToVerse = () => {
+    const target = Number(jump);
+    if (!Number.isInteger(target) || target < 1 || target > verses.length) {
+      setNotice(`Nomor ayat harus antara 1 dan ${verses.length}.`);
+      return;
+    }
+    setCurrentVerse(target);
+    setVisibleCount((count) => Math.max(count, target + 10));
+    window.setTimeout(() => {
+      document
+        .getElementById(`verse-${chapterNumber}-${target}`)
+        ?.scrollIntoView({ block: "start" });
+    }, 50);
+  };
+
+  const floatingVerse = playingVerse ?? currentVerse;
+
   return (
     <section className="page reader" aria-label="Halaman baca">
-      <button type="button" className="back-button" onClick={onBack}>
-        Kembali ke daftar surah
-      </button>
-      <h1 className="page-title">
-        {chapter ? chapter.name_simple : `Surah ${chapterNumber}`}
-      </h1>
+      <div
+        className={`surah-pill glass${swipeDirection ? ` surah-pill-${swipeDirection}` : ""}`}
+        role="group"
+        aria-label="Nama surah, geser kanan atau kiri untuk pindah surah"
+        onTouchStart={(event) => {
+          touchStartXRef.current = event.touches[0]?.clientX ?? null;
+        }}
+        onTouchEnd={(event) => {
+          const startX = touchStartXRef.current;
+          touchStartXRef.current = null;
+          if (startX === null) return;
+          const delta = (event.changedTouches[0]?.clientX ?? startX) - startX;
+          if (delta <= -48) {
+            event.preventDefault();
+            goSurah("next");
+          } else if (delta >= 48) {
+            event.preventDefault();
+            goSurah("prev");
+          }
+        }}
+      >
+        <button
+          type="button"
+          className="surah-pill-arrow"
+          disabled={chapterNumber <= 1}
+          onClick={() => goSurah("prev")}
+          aria-label="Surah sebelumnya"
+        >
+          ‹
+        </button>
+        <span className="surah-pill-name" key={chapterNumber}>
+          {chapter ? chapter.name_simple : `Surah ${chapterNumber}`}
+          {chapter ? (
+            <span lang="ar" dir="rtl" className="surah-pill-arabic">
+              {chapter.name_arabic}
+            </span>
+          ) : null}
+        </span>
+        <button
+          type="button"
+          className="surah-pill-arrow"
+          disabled={chapterNumber >= 114}
+          onClick={() => goSurah("next")}
+          aria-label="Surah berikutnya"
+        >
+          ›
+        </button>
+      </div>
+
+      <div className="reader-toolbar glass" role="group" aria-label="Kontrol halaman baca">
+        <button type="button" className="toolbar-back" onClick={onBack}>
+          ‹ Kembali
+        </button>
+        <span className="toolbar-jump">
+          <input
+            className="toolbar-jump-input"
+            value={jump}
+            onChange={(event) => setJump(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") jumpToVerse();
+            }}
+            placeholder="Ayat"
+            inputMode="numeric"
+            aria-label="Lompat ke ayat"
+          />
+          <button type="button" className="toolbar-jump-button" onClick={jumpToVerse}>
+            Lompat
+          </button>
+        </span>
+        <button
+          type="button"
+          className={`toolbar-icon-button${hideActions ? " toolbar-icon-active" : ""}`}
+          aria-pressed={hideActions}
+          aria-label={hideActions ? "Tampilkan tombol ayat" : "Sembunyikan tombol ayat"}
+          onClick={() => setHideActions((value) => !value)}
+        >
+          <EyeIcon off={hideActions} />
+        </button>
+        <button
+          type="button"
+          className="toolbar-murotal"
+          aria-label={
+            playingVerse === floatingVerse && isPlaying
+              ? `Jeda murotal ayat ${floatingVerse}`
+              : `Putar murotal ayat ${floatingVerse}`
+          }
+          onClick={() =>
+            playingVerse === floatingVerse ? toggleAudio() : playVerse(floatingVerse)
+          }
+        >
+          <span className="toolbar-murotal-icon" aria-hidden="true">
+            {playingVerse === floatingVerse && isPlaying ? "❚❚" : "▶"}
+          </span>
+          <span className="toolbar-murotal-verse">{floatingVerse}</span>
+        </button>
+      </div>
+
       {chapter ? (
         <p className="reader-meta">
-          <span lang="ar" dir="rtl" className="reader-arabic-name">
-            {chapter.name_arabic}
-          </span>
-          {chapter.translated_name ? `, ${chapter.translated_name}` : ""}, {chapter.verses_count} ayat
+          {chapter.translated_name ? `${chapter.translated_name}, ` : ""}
+          {chapter.verses_count} ayat. Geser nama surah di atas untuk pindah surah.
         </p>
       ) : null}
 
       <div className="card reader-controls">
-        <label className="font-control">
-          <span>Ukuran huruf Arab, {arabicFontSize}px</span>
-          <input
-            type="range"
-            min={24}
-            max={48}
-            step={1}
-            value={arabicFontSize}
-            onChange={(event) =>
-              onFontSize(Number(event.target.value), translationFontSize)
-            }
-          />
-        </label>
-        <label className="font-control">
-          <span>Ukuran terjemahan, {translationFontSize}px</span>
-          <input
-            type="range"
-            min={13}
-            max={22}
-            step={1}
-            value={translationFontSize}
-            onChange={(event) =>
-              onFontSize(arabicFontSize, Number(event.target.value))
-            }
-          />
-        </label>
-        <div className="jump-row">
-          <input
-            className="text-input"
-            value={jump}
-            onChange={(event) => setJump(event.target.value)}
-            placeholder="Nomor ayat"
-            inputMode="numeric"
-            aria-label="Lompat ke ayat"
-          />
-          <button
-            type="button"
-            className="secondary-button"
-            onClick={() => {
-              const target = Number(jump);
-              if (!Number.isInteger(target) || target < 1 || target > verses.length) {
-                setNotice(`Nomor ayat harus antara 1 dan ${verses.length}.`);
-                return;
-              }
-              setVisibleCount(Math.max(visibleCount, target + 10));
-              window.setTimeout(() => {
-                document
-                  .getElementById(`verse-${chapterNumber}-${target}`)
-                  ?.scrollIntoView({ block: "start" });
-              }, 50);
-            }}
-          >
-            Lompat
-          </button>
-        </div>
         <div className="tajweed-controls">
           <button
             type="button"
@@ -805,15 +912,16 @@ function Reader({
             <article
               key={verse.verse_key}
               id={`verse-${verse.chapter_id}-${verse.verse_number}`}
+              data-verse-number={verse.verse_number}
               className={`verse-card${playingVerse === verse.verse_number ? " verse-playing" : ""}`}
             >
               <div className="verse-head">
-                <span className="verse-key">{verse.verse_key}</span>
                 <span className="verse-info">
                   {verse.juz_number ? `Juz ${verse.juz_number}` : ""}
                   {verse.juz_number && verse.page_number ? ", " : ""}
                   {verse.page_number ? `halaman ${verse.page_number}` : ""}
                 </span>
+                <span className="verse-key">{verse.verse_key}</span>
               </div>
               <p
                 className="verse-arabic"
@@ -846,7 +954,7 @@ function Reader({
                     )
                   : verse.text_uthmani}
               </p>
-              {verse.translation ? (
+              {!showTranslation ? null : verse.translation ? (
                 <p
                   className="verse-translation"
                   style={{ fontSize: translationFontSize }}
@@ -858,6 +966,7 @@ function Reader({
                   Terjemahan ayat ini tidak ada di data bundel.
                 </p>
               )}
+              {!hideActions ? (
               <div className="verse-actions">
                 <button
                   type="button"
@@ -914,22 +1023,11 @@ function Reader({
                   Bagikan
                 </button>
               </div>
+              ) : null}
             </article>
           ))}
           {visibleCount < verses.length ? (
-            <div ref={sentinelRef} className="verse-sentinel">
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={() =>
-                  setVisibleCount((count) =>
-                    Math.min(count + PAGE_SIZE, verses.length),
-                  )
-                }
-              >
-                Muat ayat berikutnya, {verses.length - visibleCount} lagi
-              </button>
-            </div>
+            <div ref={sentinelRef} className="verse-sentinel" aria-hidden="true" />
           ) : null}
         </div>
       )}

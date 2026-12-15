@@ -1,5 +1,5 @@
 import { App as CapacitorApp } from "@capacitor/app";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type UIEvent } from "react";
 import Quran, { type ReaderTarget } from "./features/Quran";
 import { RECITERS } from "./lib/audio";
 import { getChapters, getLastRead, type LastRead } from "./lib/db";
@@ -24,7 +24,7 @@ import {
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.6.1";
+const APP_VERSION = "0.7.0";
 
 function LogoMark() {
   return (
@@ -131,6 +131,10 @@ export default function App() {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [now, setNow] = useState(() => new Date());
   const [scrolled, setScrolled] = useState(false);
+  const [readerOpen, setReaderOpen] = useState(false);
+  const [navCollapsed, setNavCollapsed] = useState(false);
+  const contentRef = useRef<HTMLElement | null>(null);
+  const lastScrollTopRef = useRef(0);
   const [lastRead, setLastRead] = useState<LastRead | null>(null);
   const [chapters, setChapters] = useState<Chapter[]>([]);
   const [openTarget, setOpenTarget] = useState<ReaderTarget | null>(null);
@@ -230,6 +234,28 @@ export default function App() {
     };
   }, []);
 
+  useEffect(() => {
+    contentRef.current?.scrollTo({ top: 0 });
+    lastScrollTopRef.current = 0;
+    setScrolled(false);
+    setNavCollapsed(false);
+    if (tab !== "quran") setReaderOpen(false);
+  }, [tab]);
+
+  const handleContentScroll = (event: UIEvent<HTMLElement>) => {
+    const top = event.currentTarget.scrollTop;
+    const delta = top - lastScrollTopRef.current;
+    setScrolled(top > 24);
+    if (top < 80) {
+      setNavCollapsed(false);
+    } else if (delta > 10) {
+      setNavCollapsed(true);
+    } else if (delta < -10) {
+      setNavCollapsed(false);
+    }
+    lastScrollTopRef.current = top;
+  };
+
   const update = (patch: Partial<Settings>) => {
     setSettings((prev) => {
       const next = { ...prev, ...patch };
@@ -288,14 +314,23 @@ export default function App() {
         <span className="blob blob-c" />
       </div>
 
-      <header className={`header glass${scrolled ? " header-shrunk" : ""}`}>
-        <LogoMark />
-        <Wordmark />
+      <header
+        className={`header${tab !== "home" ? " header-compact" : ""}${
+          readerOpen ? " header-hidden" : ""
+        }${scrolled ? " header-shrunk" : ""}`}
+        aria-hidden={readerOpen}
+      >
+        <span className="header-bg glass" aria-hidden="true" />
+        <span className="header-inner">
+          <LogoMark />
+          <Wordmark />
+        </span>
       </header>
 
       <main
-        className="content"
-        onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 24)}
+        ref={contentRef}
+        className={`content${readerOpen ? " content-reader" : ""}`}
+        onScroll={handleContentScroll}
       >
         {tab === "home" ? (
           <section className="page" aria-label="Beranda">
@@ -355,7 +390,7 @@ export default function App() {
                   <span>{readProgress}%</span>
                 </span>
                 <span className="continue-main">
-                  <span className="continue-label">Lanjut membaca</span>
+                  <span className="continue-label">Terakhir baca</span>
                   <span className="continue-title">
                     {lastReadChapter?.name_simple ?? `Surah ${lastRead.chapter_id}`}
                   </span>
@@ -368,10 +403,8 @@ export default function App() {
               </button>
             ) : (
               <div className="card continue-empty">
-                <h2 className="card-title">Mulai membaca</h2>
-                <p className="card-text">
-"Belum ada bacaan terakhir. Teks dan terjemahan sudah ada di aplikasi, bisa langsung dibaca offline."
-                </p>
+                <h2 className="card-title">Terakhir baca</h2>
+                <p className="card-text">Belum ada bacaan terakhir</p>
                 <button type="button" className="primary-button" onClick={() => setTab("quran")}>
                   Buka Al-Qur'an
                 </button>
@@ -405,9 +438,8 @@ export default function App() {
             onTajweedChange={(tajweedEnabled) => update({ tajweedEnabled })}
             arabicFontSize={settings.arabicFontSize}
             translationFontSize={settings.translationFontSize}
-            onFontSize={(arabicFontSize, translationFontSize) =>
-              update({ arabicFontSize, translationFontSize })
-            }
+            showTranslation={settings.showTranslation}
+            onReaderOpenChange={setReaderOpen}
             openTarget={openTarget}
             onOpenTargetDone={() => setOpenTarget(null)}
             onLastReadChange={() => void refreshLastRead()}
@@ -496,27 +528,6 @@ export default function App() {
             <h1 className="page-title">Pengaturan</h1>
 
             <div className="card">
-              <h2 className="card-title">Sumber data</h2>
-              <p className="card-text">
-                Teks Arab, transliterasi, dan terjemahan Indonesia Kementerian
-                Agama Republik Indonesia, diambil lewat EQuran.id
-                (equran.id/apidev) dan dibundel di aplikasi, jadi bisa dibaca
-                tanpa internet. Batas 30 juz dari metadata Tanzil Project,
-                lisensi CC BY, tanzil.net. Font Arab bawaan LPMQ Isep Misbah
-                dari Lajnah Pentashihan Mushaf Al-Qur'an, Kementerian Agama
-                Republik Indonesia. Font pilihan Amiri Quran, lisensi SIL
-                Open Font License. Tanda tajwid berwarna dari anotasi
-                cpfair/quran-tajweed (github.com/cpfair/quran-tajweed),
-                lisensi CC BY 4.0, dipetakan dan diverifikasi huruf per
-                huruf ke teks Kemenag di aplikasi ini. Warna tanda waqaf
-                mengikuti Pedoman Tajwid Sistem Warna LPMQ. Audio murotal
-                streaming dari EQuran.id, qari Abdullah Al-Juhany, Abdul
-                Muhsin Al-Qasim, Abdurrahman as-Sudais, Ibrahim Al-Dossari,
-                Misyari Rasyid Al-Afasi, dan Yasser Al-Dosari.
-              </p>
-            </div>
-
-            <div className="card">
               <h2 className="card-title">Tema</h2>
               <div className="segmented glass" role="tablist" aria-label="Tema">
                 <span
@@ -602,10 +613,48 @@ export default function App() {
                 checked={settings.tajweedEnabled}
                 onChange={(tajweedEnabled) => update({ tajweedEnabled })}
               />
+              <Toggle
+                label="Tampilkan arti"
+                description="Matikan untuk membaca huruf Arab saja tanpa terjemahan."
+                checked={settings.showTranslation}
+                onChange={(showTranslation) => update({ showTranslation })}
+              />
+              <label className="font-control">
+                <span>Ukuran huruf Arab, {settings.arabicFontSize}px</span>
+                <input
+                  type="range"
+                  min={24}
+                  max={48}
+                  step={1}
+                  value={settings.arabicFontSize}
+                  onChange={(event) =>
+                    update({ arabicFontSize: Number(event.target.value) })
+                  }
+                />
+              </label>
+              <label className="font-control">
+                <span>Ukuran terjemahan, {settings.translationFontSize}px</span>
+                <input
+                  type="range"
+                  min={13}
+                  max={22}
+                  step={1}
+                  value={settings.translationFontSize}
+                  onChange={(event) =>
+                    update({ translationFontSize: Number(event.target.value) })
+                  }
+                />
+              </label>
             </div>
 
             <div className="card">
               <h2 className="card-title">Aksesibilitas</h2>
+              <Toggle
+                label="Navigasi bawah"
+                description="Matikan untuk menyembunyikan navigasi bawah. Menu tetap bisa dibuka dari Akses cepat Beranda, dan tombol Beranda muncul di menu lain."
+                checked={settings.showBottomNav}
+                onChange={(showBottomNav) => update({ showBottomNav })}
+              />
               <Toggle
                 label="Kurangi Transparansi"
                 description="Permukaan kaca dibuat solid supaya teks lebih kontras."
@@ -634,49 +683,83 @@ export default function App() {
         )}
       </main>
 
-      <nav className="bottom-nav bottom-nav-4 glass" aria-label="Navigasi utama">
-        <span
-          className="nav-indicator"
-          style={{ transform: `translateX(${tabIndex * 100}%)` }}
-          aria-hidden="true"
-        />
+      {!settings.showBottomNav && tab !== "home" && !readerOpen ? (
         <button
           type="button"
-          className={`nav-item${tab === "home" ? " nav-active" : ""}`}
-          aria-current={tab === "home" ? "page" : undefined}
+          className="nav-off-home glass"
           onClick={() => setTab("home")}
+          aria-label="Kembali ke Beranda"
         >
           <HomeIcon />
           <span>Beranda</span>
         </button>
-        <button
-          type="button"
-          className={`nav-item${tab === "quran" ? " nav-active" : ""}`}
-          aria-current={tab === "quran" ? "page" : undefined}
-          onClick={() => setTab("quran")}
-        >
-          <BookIcon />
-          <span>Al-Qur'an</span>
-        </button>
-        <button
-          type="button"
-          className={`nav-item${tab === "salat" ? " nav-active" : ""}`}
-          aria-current={tab === "salat" ? "page" : undefined}
-          onClick={() => setTab("salat")}
-        >
-          <ClockIcon />
-          <span>Salat</span>
-        </button>
-        <button
-          type="button"
-          className={`nav-item${tab === "settings" ? " nav-active" : ""}`}
-          aria-current={tab === "settings" ? "page" : undefined}
-          onClick={() => setTab("settings")}
-        >
-          <SettingsIcon />
-          <span>Pengaturan</span>
-        </button>
-      </nav>
+      ) : null}
+
+      {settings.showBottomNav ? (
+        <>
+          <button
+            type="button"
+            className={`nav-collapsed-button glass${navCollapsed ? " nav-collapsed-visible" : ""}`}
+            onClick={() => setNavCollapsed(false)}
+            aria-label="Buka navigasi"
+            aria-hidden={!navCollapsed}
+            tabIndex={navCollapsed ? 0 : -1}
+          >
+            {tab === "home" ? (
+              <HomeIcon />
+            ) : tab === "quran" ? (
+              <BookIcon />
+            ) : tab === "salat" ? (
+              <ClockIcon />
+            ) : (
+              <SettingsIcon />
+            )}
+          </button>
+        <nav className={`bottom-nav bottom-nav-4 glass${navCollapsed ? " bottom-nav-collapsed" : ""}`} aria-label="Navigasi utama">
+          <span
+            className="nav-indicator"
+            style={{ transform: `translateX(${tabIndex * 100}%)` }}
+            aria-hidden="true"
+          />
+          <button
+            type="button"
+            className={`nav-item${tab === "home" ? " nav-active" : ""}`}
+            aria-current={tab === "home" ? "page" : undefined}
+            onClick={() => setTab("home")}
+          >
+            <HomeIcon />
+            <span>Beranda</span>
+          </button>
+          <button
+            type="button"
+            className={`nav-item${tab === "quran" ? " nav-active" : ""}`}
+            aria-current={tab === "quran" ? "page" : undefined}
+            onClick={() => setTab("quran")}
+          >
+            <BookIcon />
+            <span>Al-Qur'an</span>
+          </button>
+          <button
+            type="button"
+            className={`nav-item${tab === "salat" ? " nav-active" : ""}`}
+            aria-current={tab === "salat" ? "page" : undefined}
+            onClick={() => setTab("salat")}
+          >
+            <ClockIcon />
+            <span>Salat</span>
+          </button>
+          <button
+            type="button"
+            className={`nav-item${tab === "settings" ? " nav-active" : ""}`}
+            aria-current={tab === "settings" ? "page" : undefined}
+            onClick={() => setTab("settings")}
+          >
+            <SettingsIcon />
+            <span>Pengaturan</span>
+          </button>
+        </nav>
+        </>
+      ) : null}
     </div>
   );
 }

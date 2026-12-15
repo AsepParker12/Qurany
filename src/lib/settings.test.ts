@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDateID, greetingForHour, resolveTheme } from "./settings";
+import { DEFAULT_SETTINGS, formatDateID, greetingForHour, resolveTheme } from "./settings";
 
 describe("resolveTheme", () => {
   it("mengikuti sistem saat mode system", () => {
@@ -29,5 +29,13 @@ describe("formatDateID", () => {
     expect(text).toContain("14");
     expect(text).toContain("Desember");
     expect(text).toContain("2026");
+  });
+});
+
+describe("DEFAULT_SETTINGS", () => {
+  it("tema bawaan terang, arti dan navigasi bawah tampil", () => {
+    expect(DEFAULT_SETTINGS.theme).toBe("light");
+    expect(DEFAULT_SETTINGS.showTranslation).toBe(true);
+    expect(DEFAULT_SETTINGS.showBottomNav).toBe(true);
   });
 });

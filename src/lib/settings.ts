@@ -15,10 +15,12 @@ export interface Settings {
   translationFontSize: number;
   prayerCity: string;
   prayerCountry: string;
+  showTranslation: boolean;
+  showBottomNav: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-  theme: "system",
+  theme: "light",
   reduceTransparency: false,
   reduceMotion: false,
   arabicFont: "lpmq",
@@ -28,6 +30,8 @@ export const DEFAULT_SETTINGS: Settings = {
   translationFontSize: 16,
   prayerCity: "Binjai",
   prayerCountry: "Indonesia",
+  showTranslation: true,
+  showBottomNav: true,
 };
 
 const KEY = "qurany.settings.v1";
@@ -96,6 +100,8 @@ function parseSettings(raw: string | null): Settings {
         typeof parsed.prayerCountry === "string" && parsed.prayerCountry.trim()
           ? parsed.prayerCountry
           : DEFAULT_SETTINGS.prayerCountry,
+      showTranslation: parsed.showTranslation !== false,
+      showBottomNav: parsed.showBottomNav !== false,
     };
   } catch {
     return DEFAULT_SETTINGS;

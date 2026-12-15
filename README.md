@@ -18,14 +18,16 @@ sama. Hijau emerald dan forest dari tahap 1 sudah diganti atas pilihan Yaff.
 
 Yang sudah berfungsi:
 
-- Beranda: salam sesuai waktu, jam real-time, tanggal Masehi Bahasa Indonesia,
-  dan Lanjut membaca bila ada ayat terakhir yang ditandai.
+- Beranda: salam sesuai waktu, tanggal Masehi dan Hijriah kecil di kiri,
+  salat berikutnya, dan kartu Terakhir baca yang simple.
 - Tab Al-Qur'an: daftar 114 surah dan 30 juz dari data bundel, pencarian
   surah, lompat ke ayat dengan format seperti `2:255`, halaman baca per ayat
-  dengan terjemahan, nomor ayat, info juz, ukuran font Arab dan terjemahan
-  yang bisa diatur, bookmark, terakhir dibaca, riwayat, salin, bagikan, dan
-  navigasi surah sebelum atau sesudahnya. Daftar ayat panjang dimuat
-  bertahap supaya scroll tetap ringan.
+  dengan terjemahan yang bisa dimatikan di Pengaturan, nomor ayat dengan
+  info juz di atasnya, bookmark, terakhir dibaca, riwayat, salin, dan
+  bagikan. Nama surah di atas bisa digeser kanan kiri untuk pindah surah,
+  toolbar melayang berisi tombol kembali, lompat ayat, mata untuk
+  menyembunyikan tombol ayat, dan tombol murotal berangka ayat. Daftar
+  ayat panjang termuat otomatis saat scroll mendekati bawah.
 - Teks Arab, transliterasi, dan terjemahan dibundel di aplikasi
   (`public/data/quran-bundle.json`, diambil sekali saat build oleh
   `scripts/fetch-bundle.mjs`), di-seed ke SQLite saat pertama dibuka, lalu
@@ -45,9 +47,15 @@ Yang sudah berfungsi:
 - Beranda ringkas: logo simple, tanggal kecil di kiri, salat berikutnya dan
   hitung mundurnya, jadwal lengkap di menu Salat dari Aladhan metode
   Kementerian Agama RI.
-- Pengaturan: atribusi sumber data, tema Terang, Gelap, atau Sistem,
-  Kurangi Transparansi, Kurangi Animasi. Semua tersimpan di perangkat.
-- Bottom navigation kapsul melayang dan header kaca yang mengecil saat scroll.
+- Pengaturan: tema Terang (bawaan), Gelap, atau Sistem, font dan ukuran
+  huruf Arab dan terjemahan, tampilkan arti, qari, tajwid berwarna,
+  navigasi bawah bisa dimatikan, Kurangi Transparansi, Kurangi Animasi.
+  Semua tersimpan di perangkat.
+- Header qurany melayang dan berblur kaca, lebar penuh di Beranda dan
+  beranimasi mengecil ke kiri di menu lain, diganti kapsul nama surah di
+  halaman baca. Navigasi bawah kapsul melayang berblur kuat, menutup jadi
+  satu tombol saat scroll ke bawah dan membuka lagi saat scroll ke atas
+  atau tombolnya diketuk.
 - GitHub Actions membangun APK debug dan menerbitkannya ke Release.
 
 
