@@ -162,3 +162,4 @@ layar dan tertutup dengan menekan di luarnya. Penjelasan tajwid melayang
 di bawah tanpa menggeser ayat. Warna UI Pale Khaki dibuat lebih hidup
 dengan amber, terakota, dan plum. Keyboard muncul, navigasi bawah tetap
 di bawah tertutup keyboard. Kartu Wilayah tanpa tulisan status lokasi.
+
