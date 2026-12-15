@@ -2,9 +2,9 @@ import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
   appId: "com.qurany.app",
-  appName: "Qurany",
+  appName: "Alqurany",
   webDir: "dist",
-  backgroundColor: "#f2ebdd",
+  backgroundColor: "#ffffff",
   plugins: {
     CapacitorSQLite: {
       androidIsEncryption: false,

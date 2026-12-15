@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Qurany</string>
-    <string name="title_activity_main">Qurany</string>
+    <string name="app_name">Alqurany</string>
+    <string name="title_activity_main">Alqurany</string>
     <string name="package_name">com.qurany.app</string>
     <string name="custom_url_scheme">com.qurany.app</string>
 </resources>

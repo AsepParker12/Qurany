@@ -275,7 +275,7 @@ export function buildLegend(
       name: info?.name ?? rule,
       explanation:
         info?.explanation ??
-        "Tanda ini datang dari data tajwid cpfair/quran-tajweed. Penjelasan Indonesianya belum ada di Qurany, jadi namanya ditampilkan apa adanya dari data.",
+        "Tanda ini datang dari data tajwid cpfair/quran-tajweed. Penjelasan Indonesianya belum ada di Alqurany, jadi namanya ditampilkan apa adanya dari data.",
     };
   });
 }

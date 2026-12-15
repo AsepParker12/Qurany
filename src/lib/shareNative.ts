@@ -15,7 +15,7 @@ export const shareNative = {
   },
   async share(title: string, text: string): Promise<void> {
     if (!Capacitor.isNativePlatform()) {
-      throw new Error("Bagikan native hanya tersedia di aplikasi Android Qurany.");
+      throw new Error("Bagikan native hanya tersedia di aplikasi Android Alqurany.");
     }
     await nativePlugin.share({ title, text });
   },

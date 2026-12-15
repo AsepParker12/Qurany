@@ -33,23 +33,20 @@ import {
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.9.2";
+const APP_VERSION = "0.10.0";
 
 function LogoMark() {
   return (
     <span className="logo-mark" aria-hidden="true">
-      <svg viewBox="0 0 24 24">
-        <circle cx="10.5" cy="10.5" r="6.2" fill="none" stroke="currentColor" strokeWidth="3" />
-        <path d="M16.7 4.5v13a2.5 2.5 0 0 1-5 0" fill="none" stroke="var(--gold)" strokeWidth="3" strokeLinecap="round" />
-      </svg>
+      <img src="/assets/logo.png" alt="" />
     </span>
   );
 }
 
 function Wordmark() {
   return (
-    <span className="wordmark" aria-label="qurany">
-      quran<span className="wordmark-y">y</span>
+    <span className="wordmark" aria-label="Alqurany">
+      Alquran<span className="wordmark-y">y</span>
     </span>
   );
 }
@@ -143,6 +140,7 @@ export default function App() {
   const [uiState, setUiState] = useState<UiState>(() => createInitialUiState());
   const uiStateRef = useRef<UiState>(uiState);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [now, setNow] = useState(() => new Date());
   const [scrolled, setScrolled] = useState(false);
   const [readerOpen, setReaderOpen] = useState(false);
@@ -190,6 +188,7 @@ export default function App() {
     loadSettings().then((loaded) => {
       if (!active) return;
       setSettings(loaded);
+      setSettingsLoaded(true);
       setCityDraft(loaded.prayerCity);
       setCountryDraft(loaded.prayerCountry);
     });
@@ -275,7 +274,22 @@ export default function App() {
     [],
   );
 
+  const hasPrayerLocation =
+    (settings.prayerUseLocation &&
+      settings.prayerLatitude !== null &&
+      settings.prayerLongitude !== null) ||
+    settings.prayerCity.trim() !== "";
+
   useEffect(() => {
+    if (!settingsLoaded) return;
+    if (!hasPrayerLocation) {
+      // Belum memilih wilayah: jadwal belum tampil, tidak ada kota
+      // bawaan. Yang sudah menyimpan wilayah tidak diubah.
+      setPrayerDay(null);
+      setPrayerError(null);
+      setPrayerLoading(false);
+      return;
+    }
     if (
       settings.prayerUseLocation &&
       settings.prayerLatitude !== null &&
@@ -290,6 +304,8 @@ export default function App() {
       void loadPrayer(settings.prayerCity, settings.prayerCountry);
     }
   }, [
+    settingsLoaded,
+    hasPrayerLocation,
     loadPrayer,
     loadPrayerCoords,
     settings.prayerCity,
@@ -394,7 +410,7 @@ export default function App() {
     const city = cityDraft.trim();
     const country = countryDraft.trim() || "Indonesia";
     if (!city) {
-      setPrayerError("Isi nama wilayah dulu, contohnya Binjai.");
+      setPrayerError("Isi nama wilayah dulu.");
       return;
     }
     update({ prayerCity: city, prayerCountry: country, prayerUseLocation: false });
@@ -506,9 +522,11 @@ export default function App() {
                 </>
               ) : (
                 <span className="next-prayer-count">
-                  {prayerLoading
+                  {!settingsLoaded || prayerLoading
                     ? "Memuat jadwal dari Aladhan..."
-                    : (prayerError ?? "Jadwal belum tersedia. Ketuk untuk mengatur kota.")}
+                    : !hasPrayerLocation
+                      ? "Pilih lokasi saya atau isi wilayah manual dulu."
+                      : (prayerError ?? "Jadwal belum tersedia. Ketuk untuk mengatur kota.")}
                 </span>
               )}
               <span className="next-prayer-chevron" aria-hidden="true">
@@ -615,8 +633,13 @@ export default function App() {
             ) : null}
 
             <div className="card prayer-list-card">
-              {prayerLoading ? (
+              {!settingsLoaded || prayerLoading ? (
                 <p className="card-text">Memuat jadwal dari Aladhan...</p>
+              ) : !hasPrayerLocation ? (
+                <p className="card-text">
+                  Jadwal belum tampil. Gunakan lokasi saya, atau isi wilayah
+                  manual di bawah.
+                </p>
               ) : prayerError ? (
                 <>
                   <p className="card-text">{prayerError}</p>
@@ -674,7 +697,7 @@ export default function App() {
                 className="text-input"
                 value={cityDraft}
                 onChange={(event) => setCityDraft(event.target.value)}
-                placeholder="Nama wilayah, contohnya Binjai"
+                placeholder="Nama wilayah"
                 autoCapitalize="words"
                 aria-label="Nama wilayah"
               />
@@ -881,7 +904,7 @@ export default function App() {
 
             <div className="card">
               <h2 className="card-title">Tentang</h2>
-              <p className="card-text">Qurany versi {APP_VERSION}</p>
+              <p className="card-text">Alqurany versi {APP_VERSION}</p>
               <p className="card-text">
                 Teks dan terjemahan Kementerian Agama Republik Indonesia lewat
                 EQuran.id. Batas juz metadata Tanzil Project (CC BY). Jadwal

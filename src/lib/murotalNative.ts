@@ -45,7 +45,7 @@ interface MurotalPlugin {
 const nativePlugin = registerPlugin<MurotalPlugin>("Murotal");
 
 const WEB_MESSAGE =
-  "Murotal latar belakang hanya tersedia di aplikasi Android Qurany.";
+  "Murotal latar belakang hanya tersedia di aplikasi Android Alqurany.";
 
 function ensureNative(): void {
   if (!Capacitor.isNativePlatform()) {

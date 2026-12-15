@@ -8,20 +8,21 @@
 
 :root {
   --arabic-font: "LPMQ Isep Misbah", "Amiri Quran", serif;
-  --accent: #7a5c3e;
-  --accent-2: #948473;
-  --accent-3: #beab8f;
-  --deep: #4a3b2a;
-  --gold: #b08a2e;
-  --bg: #f2ebdd;
-  --surface: #fbf7ee;
-  --ink: #2e2418;
-  --muted: #77664f;
-  --glass-bg: rgba(251, 247, 238, 0.55);
-  --glass-border: rgba(255, 252, 245, 0.85);
-  --glass-solid: #fbf7ee;
-  --wordmark: #111111;
-  --shadow: 0 18px 40px rgba(74, 59, 42, 0.18);
+  --accent: #c25e00;
+  --accent-2: #35698c;
+  --accent-3: #8fb0c6;
+  --deep: #24485f;
+  --gold: #f28c13;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --ink: #1f2933;
+  --muted: #5b6b7a;
+  --glass-bg: rgba(255, 255, 255, 0.62);
+  --glass-border: rgba(53, 105, 140, 0.22);
+  --glass-solid: #ffffff;
+  --wordmark: #1f2933;
+  --shadow: 0 18px 40px rgba(36, 72, 95, 0.16);
+  --hex-opacity: 0.16;
   --radius: 28px;
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   font-family: "Plus Jakarta Sans", system-ui, sans-serif;
@@ -32,32 +33,39 @@
 }
 
 :root[data-theme="light"] {
-  --bg: #f2ebdd;
-  --surface: #fbf7ee;
-  --ink: #2e2418;
-  --muted: #77664f;
-  --glass-bg: rgba(251, 247, 238, 0.55);
-  --glass-border: rgba(255, 252, 245, 0.85);
-  --glass-solid: #fbf7ee;
-  --wordmark: #111111;
-  --shadow: 0 18px 40px rgba(74, 59, 42, 0.18);
+  --accent: #c25e00;
+  --accent-2: #35698c;
+  --accent-3: #8fb0c6;
+  --deep: #24485f;
+  --gold: #f28c13;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --ink: #1f2933;
+  --muted: #5b6b7a;
+  --glass-bg: rgba(255, 255, 255, 0.62);
+  --glass-border: rgba(53, 105, 140, 0.22);
+  --glass-solid: #ffffff;
+  --wordmark: #1f2933;
+  --shadow: 0 18px 40px rgba(36, 72, 95, 0.16);
+  --hex-opacity: 0.16;
 }
 
 :root[data-theme="dark"] {
-  --bg: #241c14;
-  --surface: #33291d;
-  --ink: #ede3d2;
-  --muted: #bfae97;
-  --accent: #ceb890;
-  --accent-2: #beab8f;
-  --accent-3: #948473;
-  --deep: #57452f;
-  --gold: #c9a227;
-  --glass-bg: rgba(51, 41, 29, 0.55);
-  --glass-border: rgba(255, 255, 255, 0.24);
-  --glass-solid: #33291d;
-  --wordmark: #e8e0d1;
+  --bg: #11181f;
+  --surface: #1b2530;
+  --ink: #f2f5f7;
+  --muted: #aebcc7;
+  --accent: #ffb35c;
+  --accent-2: #8fb8d4;
+  --accent-3: #5f87a3;
+  --deep: #2e5b7c;
+  --gold: #ffa02e;
+  --glass-bg: rgba(27, 37, 48, 0.58);
+  --glass-border: rgba(255, 255, 255, 0.22);
+  --glass-solid: #1b2530;
+  --wordmark: #f2f5f7;
   --shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  --hex-opacity: 0.13;
 }
 
 * {
@@ -98,6 +106,18 @@ button {
   inset: 0;
   overflow: hidden;
   background: var(--bg);
+}
+
+/* Pola heksagon oranye, biru, abu, hitam di putih, versi ringan SVG
+   lokal. Opasitas rendah dan kartu tetap solid, jadi tulisan dan
+   bacaan ayat tidak terganggu pola. */
+.backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22380%22%20height%3D%22380%22%20viewBox%3D%220%200%20380%20380%22%3E%3Cpolygon%20points%3D%2298.1%2C48.0%2098.1%2C92.0%2060.0%2C114.0%2021.9%2C92.0%2021.9%2C48.0%2060.0%2C26.0%22%20fill%3D%22%23f28c13%22%20fill-opacity%3D%220.55%22%2F%3E%3Cpolygon%20points%3D%22172.5%2C27.0%20172.5%2C53.0%20150.0%2C66.0%20127.5%2C53.0%20127.5%2C27.0%20150.0%2C14.0%22%20fill%3D%22%2335698c%22%20fill-opacity%3D%220.5%22%2F%3E%3Cpolygon%20points%3D%22281.8%2C58.0%20281.8%2C112.0%20235.0%2C139.0%20188.2%2C112.0%20188.2%2C58.0%20235.0%2C31.0%22%20fill%3D%22%239aa7b1%22%20fill-opacity%3D%220.45%22%2F%3E%3Cpolygon%20points%3D%22346.0%2C30.0%20346.0%2C60.0%20320.0%2C75.0%20294.0%2C60.0%20294.0%2C30.0%20320.0%2C15.0%22%20fill%3D%22%23f5b921%22%20fill-opacity%3D%220.55%22%2F%3E%3Cpolygon%20points%3D%22131.0%2C150.0%20131.0%2C180.0%20105.0%2C195.0%2079.0%2C180.0%2079.0%2C150.0%20105.0%2C135.0%22%20fill%3D%22%237fa3bd%22%20fill-opacity%3D%220.5%22%2F%3E%3Cpolygon%20points%3D%22222.3%2C170.0%20222.3%2C190.0%20205.0%2C200.0%20187.7%2C190.0%20187.7%2C170.0%20205.0%2C160.0%22%20fill%3D%22%232b2f33%22%20fill-opacity%3D%220.45%22%2F%3E%3Cpolygon%20points%3D%22326.4%2C154.0%20326.4%2C196.0%20290.0%2C217.0%20253.6%2C196.0%20253.6%2C154.0%20290.0%2C133.0%22%20fill%3D%22%23f28c13%22%20fill-opacity%3D%220.45%22%2F%3E%3Cpolygon%20points%3D%2260.8%2C248.0%2060.8%2C272.0%2040.0%2C284.0%2019.2%2C272.0%2019.2%2C248.0%2040.0%2C236.0%22%20fill%3D%22%2335698c%22%20fill-opacity%3D%220.45%22%2F%3E%3Cpolygon%20points%3D%22185.0%2C249.0%20185.0%2C301.0%20140.0%2C327.0%2095.0%2C301.0%2095.0%2C249.0%20140.0%2C223.0%22%20fill%3D%22%23c3ccd3%22%20fill-opacity%3D%220.5%22%2F%3E%3Cpolygon%20points%3D%22279.2%2C271.0%20279.2%2C299.0%20255.0%2C313.0%20230.8%2C299.0%20230.8%2C271.0%20255.0%2C257.0%22%20fill%3D%22%23f5b921%22%20fill-opacity%3D%220.5%22%2F%3E%3Cpolygon%20points%3D%22352.3%2C245.0%20352.3%2C265.0%20335.0%2C275.0%20317.7%2C265.0%20317.7%2C245.0%20335.0%2C235.0%22%20fill%3D%22%239aa7b1%22%20fill-opacity%3D%220.5%22%2F%3E%3Cpolygon%20points%3D%22114.4%2C328.0%20114.4%2C362.0%2085.0%2C379.0%2055.6%2C362.0%2055.6%2C328.0%2085.0%2C311.0%22%20fill%3D%22%23f28c13%22%20fill-opacity%3D%220.4%22%2F%3E%3Cpolygon%20points%3D%22359.8%2C317.0%20359.8%2C363.0%20320.0%2C386.0%20280.2%2C363.0%20280.2%2C317.0%20320.0%2C294.0%22%20fill%3D%22%237fa3bd%22%20fill-opacity%3D%220.4%22%2F%3E%3Cpolygon%20points%3D%22209.4%2C93.0%20209.4%2C127.0%20180.0%2C144.0%20150.6%2C127.0%20150.6%2C93.0%20180.0%2C76.0%22%20fill%3D%22none%22%20stroke%3D%22%235b6b7a%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%222%22%2F%3E%3Cpolygon%20points%3D%22315.6%2C111.0%20315.6%2C129.0%20300.0%2C138.0%20284.4%2C129.0%20284.4%2C111.0%20300.0%2C102.0%22%20fill%3D%22none%22%20stroke%3D%22%235b6b7a%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%222%22%2F%3E%3Cpolygon%20points%3D%2283.9%2C182.0%2083.9%2C198.0%2070.0%2C206.0%2056.1%2C198.0%2056.1%2C182.0%2070.0%2C174.0%22%20fill%3D%22none%22%20stroke%3D%22%235b6b7a%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%222%22%2F%3E%3Cpolygon%20points%3D%22259.6%2C215.0%20259.6%2C255.0%20225.0%2C275.0%20190.4%2C255.0%20190.4%2C215.0%20225.0%2C195.0%22%20fill%3D%22none%22%20stroke%3D%22%235b6b7a%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%222%22%2F%3E%3Cpolygon%20points%3D%22375.8%2C138.0%20375.8%2C162.0%20355.0%2C174.0%20334.2%2C162.0%20334.2%2C138.0%20355.0%2C126.0%22%20fill%3D%22none%22%20stroke%3D%22%235b6b7a%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%222%22%2F%3E%3Cpolygon%20points%3D%22135.6%2C311.0%20135.6%2C329.0%20120.0%2C338.0%20104.4%2C329.0%20104.4%2C311.0%20120.0%2C302.0%22%20fill%3D%22none%22%20stroke%3D%22%235b6b7a%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E");
+  background-size: 380px 380px;
+  opacity: var(--hex-opacity);
 }
 
 
@@ -201,7 +221,7 @@ button {
 }
 
 :root[data-theme="dark"] .tagline {
-  color: #ceb890;
+  color: #ffb35c;
 }
 
 .page-title {
@@ -214,11 +234,11 @@ button {
   background: var(--surface);
   border-radius: var(--radius);
   padding: 22px;
-  box-shadow: 0 10px 28px rgba(74, 59, 42, 0.12);
+  box-shadow: 0 10px 28px rgba(36, 72, 95, 0.12);
 }
 
 .clock-card {
-  background: #4a3b2a;
+  background: #24485f;
   color: #ffffff;
 }
 
@@ -319,7 +339,7 @@ button {
 }
 
 .setting-row + .setting-row {
-  border-top: 1px solid rgba(148, 132, 115, 0.35);
+  border-top: 1px solid rgba(91, 107, 122, 0.35);
 }
 
 .setting-text {
@@ -344,7 +364,7 @@ button {
   width: 56px;
   height: 34px;
   border-radius: 999px;
-  background: rgba(148, 132, 115, 0.5);
+  background: rgba(91, 107, 122, 0.5);
   padding: 3px;
   transition: background 0.3s ease;
 }
@@ -477,7 +497,7 @@ button {
 .secondary-button {
   padding: 12px 18px;
   border-radius: 999px;
-  background: rgba(148, 132, 115, 0.18);
+  background: rgba(91, 107, 122, 0.18);
   color: var(--accent);
   font-weight: 800;
   font-size: 14.5px;
@@ -485,7 +505,7 @@ button {
 }
 
 :root[data-theme="dark"] .secondary-button {
-  color: #ceb890;
+  color: #ffb35c;
 }
 
 .secondary-button:active {
@@ -500,7 +520,7 @@ button {
   width: 100%;
   padding: 14px 18px;
   border-radius: 18px;
-  border: 1px solid rgba(148, 132, 115, 0.5);
+  border: 1px solid rgba(91, 107, 122, 0.5);
   background: var(--surface);
   color: var(--ink);
   font: inherit;
@@ -542,7 +562,7 @@ button {
   background: var(--surface);
   border-radius: var(--radius);
   padding: 8px;
-  box-shadow: 0 10px 28px rgba(74, 59, 42, 0.12);
+  box-shadow: 0 10px 28px rgba(36, 72, 95, 0.12);
 }
 
 .list-row {
@@ -558,11 +578,11 @@ button {
 
 .list-row:active {
   transform: scale(0.99);
-  background: rgba(148, 132, 115, 0.16);
+  background: rgba(91, 107, 122, 0.16);
 }
 
 .list-row + .list-row {
-  border-top: 1px solid rgba(148, 132, 115, 0.28);
+  border-top: 1px solid rgba(91, 107, 122, 0.28);
 }
 
 .list-number {
@@ -572,14 +592,14 @@ button {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: rgba(148, 132, 115, 0.2);
+  background: rgba(91, 107, 122, 0.2);
   color: var(--accent);
   font-weight: 800;
   font-size: 14.5px;
 }
 
 :root[data-theme="dark"] .list-number {
-  color: #ceb890;
+  color: #ffb35c;
 }
 
 .list-main {
@@ -619,14 +639,14 @@ button {
 .history-item {
   padding: 9px 14px;
   border-radius: 999px;
-  background: rgba(148, 132, 115, 0.18);
+  background: rgba(91, 107, 122, 0.18);
   color: var(--accent);
   font-weight: 700;
   font-size: 13.5px;
 }
 
 :root[data-theme="dark"] .history-item {
-  color: #ceb890;
+  color: #ffb35c;
 }
 
 .back-button {
@@ -637,11 +657,11 @@ button {
   font-weight: 800;
   font-size: 14px;
   color: var(--accent);
-  box-shadow: 0 6px 18px rgba(74, 59, 42, 0.12);
+  box-shadow: 0 6px 18px rgba(36, 72, 95, 0.12);
 }
 
 :root[data-theme="dark"] .back-button {
-  color: #ceb890;
+  color: #ffb35c;
 }
 
 .reader-meta {
@@ -696,7 +716,7 @@ button {
   background: var(--surface);
   border-radius: var(--radius);
   padding: 22px;
-  box-shadow: 0 10px 28px rgba(74, 59, 42, 0.1);
+  box-shadow: 0 10px 28px rgba(36, 72, 95, 0.1);
   scroll-margin-top: 110px;
 }
 
@@ -745,14 +765,14 @@ button {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  border-top: 1px solid rgba(148, 132, 115, 0.3);
+  border-top: 1px solid rgba(91, 107, 122, 0.3);
   padding-top: 14px;
 }
 
 .verse-action {
   padding: 9px 14px;
   border-radius: 999px;
-  background: rgba(148, 132, 115, 0.16);
+  background: rgba(91, 107, 122, 0.16);
   color: var(--accent);
   font-weight: 700;
   font-size: 13px;
@@ -760,7 +780,7 @@ button {
 }
 
 :root[data-theme="dark"] .verse-action {
-  color: #ceb890;
+  color: #ffb35c;
 }
 
 .verse-action:active {
@@ -801,18 +821,21 @@ button {
   display: grid;
   place-items: center;
   color: var(--deep);
-  background: #e8e0d1;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 6px 16px rgba(74, 59, 42, 0.18);
+  background: #ffffff;
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 6px 16px rgba(36, 72, 95, 0.18);
 }
 
-.logo-mark svg {
-  width: 24px;
-  height: 24px;
+.logo-mark img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
 }
 
 :root[data-theme="dark"] .logo-mark {
-  color: #e8e0d1;
-  background: #4a3b2a;
+  color: #e8eef3;
+  background: #ffffff;
 }
 
 .header .wordmark {
@@ -855,10 +878,10 @@ button {
   align-items: center;
   padding: 14px 16px;
   border-radius: 24px;
-  color: #f8f3e8;
-  background: #4a3b2a;
-  border: 1px solid rgba(255, 252, 245, 0.45);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 18px 38px rgba(74, 59, 42, 0.3);
+  color: #ffffff;
+  background: #24485f;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 18px 38px rgba(36, 72, 95, 0.3);
   transition: transform 0.2s var(--spring);
 }
 
@@ -874,7 +897,7 @@ button.next-prayer-card:active {
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #ddceb3;
+  color: #cfe0ec;
 }
 
 .next-prayer-label svg {
@@ -893,7 +916,7 @@ button.next-prayer-card:active {
 .next-prayer-count {
   font-size: 13.5px;
   font-weight: 700;
-  color: #e8e0d1;
+  color: #e8eef3;
 }
 
 .next-prayer-chevron {
@@ -905,9 +928,9 @@ button.next-prayer-card:active {
   width: 30px;
   height: 30px;
   border-radius: 999px;
-  background: rgba(248, 243, 232, 0.16);
-  border: 1px solid rgba(255, 252, 245, 0.3);
-  color: #e8e0d1;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #e8eef3;
 }
 
 .chevron {
@@ -943,7 +966,7 @@ button.next-prayer-card:active {
 }
 
 :root[data-theme="dark"] .progress-ring {
-  color: #ceb890;
+  color: #ffb35c;
 }
 
 .progress-ring svg {
@@ -959,7 +982,7 @@ button.next-prayer-card:active {
 }
 
 .ring-track {
-  stroke: rgba(148, 132, 115, 0.28);
+  stroke: rgba(91, 107, 122, 0.28);
 }
 
 .ring-value {
@@ -1015,7 +1038,7 @@ button.next-prayer-card:active {
   padding: 16px 4px 13px;
   border-radius: 22px;
   background: var(--surface);
-  box-shadow: 0 8px 22px rgba(74, 59, 42, 0.1);
+  box-shadow: 0 8px 22px rgba(36, 72, 95, 0.1);
   font-size: 12px;
   font-weight: 800;
   text-align: center;
@@ -1033,13 +1056,14 @@ button.next-prayer-card:active {
   display: grid;
   place-items: center;
   color: var(--deep);
-  background: #e8e0d1;
+  background: #ffffff;
+  overflow: hidden;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
 :root[data-theme="dark"] .quick-icon {
-  color: #e8e0d1;
-  background: #4a3b2a;
+  color: #e8eef3;
+  background: #24485f;
 }
 
 .quick-icon svg {
@@ -1070,7 +1094,7 @@ button.next-prayer-card:active {
 }
 
 .prayer-row + .prayer-row {
-  border-top: 1px solid rgba(148, 132, 115, 0.28);
+  border-top: 1px solid rgba(91, 107, 122, 0.28);
 }
 
 .prayer-time {
@@ -1083,12 +1107,12 @@ button.next-prayer-card:active {
 }
 
 :root[data-theme="dark"] .prayer-row-next {
-  color: #ceb890;
+  color: #ffb35c;
 }
 
 .prayer-row-next .prayer-time {
   color: inherit;
-  background: rgba(201, 162, 39, 0.18);
+  background: rgba(242, 140, 19, 0.18);
   padding: 4px 12px;
   border-radius: 999px;
 }
@@ -1111,7 +1135,7 @@ button.next-prayer-card:active {
   margin-top: 14px;
   padding: 14px;
   border-radius: 18px;
-  background: rgba(148, 132, 115, 0.14);
+  background: rgba(91, 107, 122, 0.14);
 }
 
 .legend-list {
@@ -1206,7 +1230,7 @@ button.next-prayer-card:active {
   border-radius: 24px;
   padding: 12px 14px;
   margin: 16px 0;
-  box-shadow: 0 14px 34px rgba(74, 59, 42, 0.22);
+  box-shadow: 0 14px 34px rgba(36, 72, 95, 0.22);
 }
 .mini-player-info {
   display: flex;
@@ -1221,7 +1245,7 @@ button.next-prayer-card:active {
 .mini-player-button {
   padding: 9px 13px;
   border-radius: 999px;
-  background: rgba(148, 132, 115, 0.18);
+  background: rgba(91, 107, 122, 0.18);
   color: var(--accent);
   font-weight: 600;
 }
@@ -1241,7 +1265,7 @@ button.next-prayer-card:active {
 .reciter-item {
   padding: 9px 14px;
   border-radius: 999px;
-  background: rgba(148, 132, 115, 0.16);
+  background: rgba(91, 107, 122, 0.16);
   color: var(--accent);
   font-weight: 600;
 }
@@ -1277,10 +1301,10 @@ button.next-prayer-card:active {
   backdrop-filter: blur(26px) saturate(185%);
 }
 :root[data-theme="light"] {
-  --glass-bg: rgba(248, 243, 232, 0.46);
+  --glass-bg: rgba(255, 255, 255, 0.46);
 }
 :root[data-theme="dark"] {
-  --glass-bg: rgba(51, 41, 29, 0.46);
+  --glass-bg: rgba(27, 37, 48, 0.46);
 }
 :root.reduce-transparency .glass {
   -webkit-backdrop-filter: none;
@@ -1409,7 +1433,7 @@ button.next-prayer-card:active {
   font-size: 24px;
   font-weight: 800;
   color: var(--accent);
-  background: rgba(148, 132, 115, 0.16);
+  background: rgba(91, 107, 122, 0.16);
   transition: transform 0.2s var(--spring), opacity 0.2s ease;
 }
 .surah-pill-arrow:active {
@@ -1437,7 +1461,7 @@ button.next-prayer-card:active {
   font-weight: 800;
   font-size: 13.5px;
   color: var(--accent);
-  background: rgba(148, 132, 115, 0.16);
+  background: rgba(91, 107, 122, 0.16);
   transition: transform 0.2s var(--spring);
 }
 .toolbar-back:active {
@@ -1456,7 +1480,7 @@ button.next-prayer-card:active {
   width: 64px;
   padding: 9px 12px;
   border-radius: 999px;
-  border: 1px solid rgba(148, 132, 115, 0.45);
+  border: 1px solid rgba(91, 107, 122, 0.45);
   background: var(--surface);
   color: var(--ink);
   font: inherit;
@@ -1473,7 +1497,7 @@ button.next-prayer-card:active {
   font-weight: 800;
   font-size: 13.5px;
   color: var(--accent);
-  background: rgba(148, 132, 115, 0.16);
+  background: rgba(91, 107, 122, 0.16);
   transition: transform 0.2s var(--spring);
 }
 .toolbar-jump-button:active {
@@ -1487,7 +1511,7 @@ button.next-prayer-card:active {
   display: grid;
   place-items: center;
   color: var(--accent);
-  background: rgba(148, 132, 115, 0.16);
+  background: rgba(91, 107, 122, 0.16);
   transition: transform 0.2s var(--spring), background 0.2s ease, color 0.2s ease;
 }
 .toolbar-icon-button svg {
@@ -1513,7 +1537,7 @@ button.next-prayer-card:active {
   gap: 0;
   background: var(--deep);
   color: #ffffff;
-  box-shadow: 0 8px 20px rgba(74, 59, 42, 0.3);
+  box-shadow: 0 8px 20px rgba(36, 72, 95, 0.3);
   transition: transform 0.2s var(--spring);
 }
 .toolbar-murotal:active {
@@ -1580,7 +1604,7 @@ button.next-prayer-card:active {
     opacity 0.25s ease;
 }
 :root[data-theme="dark"] .nav-collapsed-button {
-  color: #e8e0d1;
+  color: #e8eef3;
 }
 .nav-collapsed-button svg {
   width: 26px;
@@ -1624,10 +1648,10 @@ button.next-prayer-card:active {
   backdrop-filter: blur(38px) saturate(190%);
 }
 :root[data-theme="light"] {
-  --glass-bg: rgba(248, 243, 232, 0.4);
+  --glass-bg: rgba(255, 255, 255, 0.4);
 }
 :root[data-theme="dark"] {
-  --glass-bg: rgba(51, 41, 29, 0.4);
+  --glass-bg: rgba(27, 37, 48, 0.4);
 }
 :root.reduce-transparency .glass {
   -webkit-backdrop-filter: none;
@@ -1692,7 +1716,7 @@ button.next-prayer-card:active {
 .reader-toolbar-compact .toolbar-float {
   border-radius: 999px;
   padding-left: 9px;
-  box-shadow: 0 12px 30px rgba(74, 59, 42, 0.2);
+  box-shadow: 0 12px 30px rgba(36, 72, 95, 0.2);
 }
 
 /* Pemilih surah di atas halaman baca */
@@ -1703,7 +1727,7 @@ button.next-prayer-card:active {
   position: fixed;
   inset: 0;
   z-index: 20;
-  background: rgba(46, 36, 24, 0.38);
+  background: rgba(17, 24, 31, 0.38);
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -1717,7 +1741,7 @@ button.next-prayer-card:active {
   flex-direction: column;
   border-radius: 28px;
   padding: 16px;
-  box-shadow: 0 24px 60px rgba(46, 36, 24, 0.35);
+  box-shadow: 0 24px 60px rgba(17, 24, 31, 0.35);
 }
 .surah-picker-head {
   display: flex;
@@ -1747,7 +1771,7 @@ button.next-prayer-card:active {
   transform: scale(0.985);
 }
 .surah-picker-active {
-  background: rgba(148, 132, 115, 0.22);
+  background: rgba(91, 107, 122, 0.22);
 }
 
 /* Bismillah pembuka surah, bukan ayat, tanpa nomor */
@@ -1772,7 +1796,7 @@ button.next-prayer-card:active {
   margin-top: 12px;
   border-radius: 22px;
   padding: 14px 16px;
-  box-shadow: 0 16px 40px rgba(74, 59, 42, 0.25);
+  box-shadow: 0 16px 40px rgba(36, 72, 95, 0.25);
 }
 
 /* Animasi pemutar: masuk membesar dari tengah bawah, berhenti mengecil
@@ -1816,10 +1840,10 @@ button.next-prayer-card:active {
 /* Batch 15 Des 2026: bookmark, toast, tahan ayat, header ke kanan,
    urutan geser surah kanan ke kiri, panel pilih surah smooth. */
 .header-compact {
-  transform: translateX(calc(100vw - 228px));
+  transform: translateX(calc(100vw - 248px));
 }
 .header-compact.header-hidden {
-  transform: translateX(calc(100vw - 228px)) translateY(-14px);
+  transform: translateX(calc(100vw - 248px)) translateY(-14px);
 }
 .segmented-3 {
   grid-template-columns: repeat(3, 1fr);
@@ -1864,7 +1888,7 @@ button.next-prayer-card:active {
   font-weight: 800;
   font-size: 14px;
   color: var(--ink);
-  box-shadow: 0 16px 40px rgba(46, 36, 24, 0.28);
+  box-shadow: 0 16px 40px rgba(17, 24, 31, 0.28);
   animation: toast-in 0.32s var(--spring);
   pointer-events: none;
   white-space: nowrap;
@@ -1890,7 +1914,7 @@ button.next-prayer-card:active {
   margin-top: 12px;
   padding: 10px 12px;
   border-radius: 22px;
-  box-shadow: 0 16px 40px rgba(46, 36, 24, 0.28);
+  box-shadow: 0 16px 40px rgba(17, 24, 31, 0.28);
   animation: toast-in 0.32s var(--spring);
 }
 .longpress-label {
@@ -1904,7 +1928,7 @@ button.next-prayer-card:active {
   font-weight: 800;
   font-size: 13.5px;
   color: var(--accent);
-  background: rgba(148, 132, 115, 0.18);
+  background: rgba(91, 107, 122, 0.18);
   transition: transform 0.2s var(--spring);
 }
 .longpress-button:active {
@@ -2014,13 +2038,13 @@ textarea {
   background: var(--bg);
 }
 .next-prayer-card {
-  background: #4a3b2a;
-  border: 1px solid rgba(206, 184, 144, 0.4);
-  box-shadow: 0 14px 30px rgba(74, 59, 42, 0.22);
+  background: #24485f;
+  border: 1px solid rgba(143, 176, 198, 0.4);
+  box-shadow: 0 14px 30px rgba(36, 72, 95, 0.22);
 }
 :root[data-theme="dark"] .next-prayer-card {
-  background: #3a2e21;
-  border-color: rgba(190, 171, 143, 0.35);
+  background: #1d3a4f;
+  border-color: rgba(143, 176, 198, 0.35);
   box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
 }
 .primary-button,
@@ -2035,48 +2059,50 @@ textarea {
 .quick-item:nth-child(3) .quick-icon,
 .quick-item:nth-child(4) .quick-icon {
   color: var(--deep);
-  background: #e8e0d1;
+  background: #ffffff;
+  overflow: hidden;
   box-shadow: none;
 }
 :root[data-theme="dark"] .quick-icon,
 :root[data-theme="dark"] .quick-item:nth-child(2) .quick-icon,
 :root[data-theme="dark"] .quick-item:nth-child(3) .quick-icon,
 :root[data-theme="dark"] .quick-item:nth-child(4) .quick-icon {
-  color: #e8e0d1;
-  background: #4a3b2a;
+  color: #e8eef3;
+  background: #24485f;
 }
 .list-number {
-  background: #e8e0d1;
+  background: #e8eef3;
   color: var(--deep);
 }
 :root[data-theme="dark"] .list-number {
-  background: #4a3b2a;
-  color: #e8e0d1;
+  background: #24485f;
+  color: #e8eef3;
 }
 .switch-on { background: var(--accent); }
 .logo-mark {
   color: var(--deep);
-  background: #e8e0d1;
+  background: #ffffff;
+  overflow: hidden;
   box-shadow: none;
 }
 :root[data-theme="dark"] .logo-mark {
-  color: #e8e0d1;
-  background: #4a3b2a;
+  color: #e8eef3;
+  background: #ffffff;
 }
 .card,
 .list-card,
 .verse-card {
-  border: 1px solid rgba(148, 132, 115, 0.25);
-  box-shadow: 0 8px 22px rgba(74, 59, 42, 0.08);
+  border: 1px solid rgba(91, 107, 122, 0.25);
+  box-shadow: 0 8px 22px rgba(36, 72, 95, 0.08);
 }
 :root[data-theme="dark"] .card,
 :root[data-theme="dark"] .list-card,
 :root[data-theme="dark"] .verse-card {
-  border-color: rgba(190, 171, 143, 0.22);
+  border-color: rgba(143, 176, 198, 0.22);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
 }
 
-/* Header qurany: lebar tetap, kapsul menyusut lewat clip-path dan
+/* Header Alqurany: lebar tetap, kapsul menyusut lewat clip-path dan
    bergeser lewat transform. Blur tetap, layout tidak bergerak. */
 .header {
   width: calc(100% - 32px);
@@ -2091,13 +2117,13 @@ textarea {
 }
 .header-compact {
   width: calc(100% - 32px);
-  transform: translateX(calc(100vw - 228px));
+  transform: translateX(calc(100vw - 248px));
 }
 .header-compact .header-bg {
-  clip-path: inset(0 calc(100% - 196px) 0 0 round 999px);
+  clip-path: inset(0 calc(100% - 216px) 0 0 round 999px);
 }
 .header-compact.header-hidden {
-  transform: translateX(calc(100vw - 228px)) translateY(-14px);
+  transform: translateX(calc(100vw - 248px)) translateY(-14px);
 }
 .header-inner {
   transition: transform 0.4s var(--spring);
@@ -2152,7 +2178,7 @@ textarea {
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgba(51, 36, 26, 0.34);
+  background: rgba(17, 24, 31, 0.34);
   animation: picker-backdrop-in 0.25s ease;
 }
 .longpress-backdrop.longpress-closing {
@@ -2189,7 +2215,7 @@ textarea {
 }
 .longpress-button:last-child {
   color: var(--accent);
-  background: #e8e0d1;
+  background: #e8eef3;
 }
 @keyframes longpress-in {
   from { opacity: 0; transform: translateY(18px) scale(0.92); }
@@ -2215,7 +2241,7 @@ textarea {
   background: var(--glass-solid);
   -webkit-backdrop-filter: blur(22px) saturate(170%);
   backdrop-filter: blur(22px) saturate(170%);
-  box-shadow: 0 18px 44px rgba(51, 36, 26, 0.32);
+  box-shadow: 0 18px 44px rgba(17, 24, 31, 0.32);
   animation: longpress-in 0.34s var(--spring);
   will-change: transform, opacity;
 }
@@ -2230,4 +2256,24 @@ textarea {
 :root.reduce-transparency .tajweed-explain {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+
+/* Silang kecil di pojok penjelasan tajwid melayang. Cara tutup lama
+   tetap: tekan di luar, scroll, atau tekan bagian berwarna lain. */
+.tajweed-explain {
+  padding-right: 44px;
+}
+.tajweed-explain-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--muted);
+  background: rgba(91, 107, 122, 0.16);
 }

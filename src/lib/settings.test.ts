@@ -40,5 +40,8 @@ describe("DEFAULT_SETTINGS", () => {
     // Qari bawaan Abdurrahman as-Sudais untuk pengguna baru. Pilihan yang
     // sudah tersimpan tidak diubah paksa oleh loadSettings.
     expect(DEFAULT_SETTINGS.reciterId).toBe("03");
+    // Lokasi bawaan kosong: jadwal belum tampil sebelum pengguna
+    // memilih lokasi saya atau mengisi wilayah manual.
+    expect(DEFAULT_SETTINGS.prayerCity).toBe("");
   });
 });

@@ -32,7 +32,7 @@ export const DEFAULT_SETTINGS: Settings = {
   reciterId: "03",
   arabicFontSize: 32,
   translationFontSize: 16,
-  prayerCity: "Binjai",
+  prayerCity: "",
   prayerCountry: "Indonesia",
   prayerUseLocation: false,
   prayerLatitude: null,
@@ -100,10 +100,10 @@ function parseSettings(raw: string | null): Settings {
         typeof parsed.translationFontSize === "number"
           ? Math.min(22, Math.max(13, parsed.translationFontSize))
           : DEFAULT_SETTINGS.translationFontSize,
+      // Wilayah yang sudah disimpan pengguna dipertahankan apa adanya.
+      // Belum pernah memilih berarti kosong, tidak ada kota bawaan.
       prayerCity:
-        typeof parsed.prayerCity === "string" && parsed.prayerCity.trim()
-          ? parsed.prayerCity
-          : DEFAULT_SETTINGS.prayerCity,
+        typeof parsed.prayerCity === "string" ? parsed.prayerCity : "",
       prayerCountry:
         typeof parsed.prayerCountry === "string" && parsed.prayerCountry.trim()
           ? parsed.prayerCountry

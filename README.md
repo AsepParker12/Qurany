@@ -1,18 +1,20 @@
 <p align="center">
-  <img src="assets/logo.svg" alt="Qurany" width="360" />
+  <img src="assets/logo.svg" alt="Alqurany" width="360" />
 </p>
 
 <p align="center"><strong>Closer to the Quran, Every Day.</strong></p>
 
-Qurany adalah aplikasi Al-Qur'an Android (APK) yang ringan, responsif, dan
+Alqurany adalah aplikasi Al-Qur'an Android (APK) yang ringan, responsif, dan
 dirancang untuk bisa dipakai offline. Dibangun dengan React, TypeScript, Vite,
 dan Capacitor, dengan desain Liquid Glass yang tenang: kaca hanya di lapisan
 navigasi dan kontrol, area baca selalu solid dan kontras tinggi.
 
-Paletnya Pale Khaki: `#948473`, `#BEAB8F`, `#CEB890`, `#DDCEB3`, dan
-`#E8E0D1`. Tema terang turun dari khaki muda dan off white hangat dengan teks
-cokelat tua pekat. Tema gelap memakai cokelat taupe gelap dari palet yang
-sama. Hijau emerald dan forest dari tahap 1 sudah diganti atas pilihan Yaff.
+Namanya Alqurany sejak 15 Des 2026, logo kubah kuning di atas rehal merah
+dengan bulan bintang di latar putih. Latar di dalam aplikasi pola heksagon
+oranye, biru, abu, dan hitam di putih versi ringan SVG lokal, tema
+mengikutinya: putih, oranye, biru, abu. Kartu dan area baca tetap solid
+supaya tulisan kebaca, pola hanya di latar. Tema gelap biru abu gelap
+dengan aksen oranye. Warna tajwid tidak ikut berubah.
 
 ## Status: 0.5.0, data bundel Kemenag
 
@@ -73,7 +75,7 @@ Yang sudah berfungsi:
   huruf Arab dan terjemahan, tampilkan arti, qari, tajwid berwarna,
   navigasi bawah bisa dimatikan, Kurangi Transparansi, Kurangi Animasi.
   Semua tersimpan di perangkat.
-- Header qurany melayang dan berblur kaca kuat, lebar penuh di kiri di
+- Header Alqurany melayang dan berblur kaca kuat, lebar penuh di kiri di
   Beranda dan beranimasi mengecil bergeser ke kanan di menu lain, diganti kapsul nama surah di
   halaman baca. Navigasi bawah kapsul melayang berblur kuat, menutup jadi
   satu tombol saat scroll ke bawah dan membuka lagi saat scroll ke atas
@@ -162,10 +164,9 @@ baru selalu mulai dari Beranda. Posisi tidak disimpan ke localStorage
 atau Preferences, sisa simpanan versi lama dibersihkan saat mulai.
 Terakhir baca dan bookmark tetap tersimpan di SQLite. Bar tahan ayat tampil di tengah
 layar dan tertutup dengan menekan di luarnya. Penjelasan tajwid melayang
-di bawah tanpa menggeser ayat. Warna UI natural tenang di atas Pale
-Khaki, aksen cokelat khaki dan emas lembut, permukaan solid tanpa
-gradasi menyala dan tanpa blob berwarna, tema terang dan gelap.
-Pembuka aplikasi berlatar khaki terang dengan logo qurany sejak
+di bawah tanpa menggeser ayat. Warna UI mengikuti latar
+heksagon, permukaan solid tanpa gradasi menyala, tema terang dan gelap.
+Pembuka aplikasi berlatar putih dengan logo Alqurany sejak
 splash Android dan cat pertama WebView, tidak ada layar hitam kosong,
 dan Beranda tampil sebelum database dibuka. Keyboard muncul, navigasi bawah tetap
 di bawah tertutup keyboard. Kartu Wilayah tanpa tulisan status lokasi.

@@ -31,6 +31,7 @@ import {
 import { reciterName, verseAudioUrl } from "../lib/audio";
 import { murotalNative } from "../lib/murotalNative";
 import { shareNative } from "../lib/shareNative";
+import { surahIntro } from "../lib/surahIntro";
 import {
   parseVerseKey,
   type Chapter,
@@ -1400,8 +1401,8 @@ function Reader({
 
       {chapter ? (
         <p className="reader-meta">
-          {chapter.translated_name ? `${chapter.translated_name}, ` : ""}
-          {chapter.verses_count} ayat. Geser nama surah dari kanan ke kiri untuk surah berikutnya.
+          {surahIntro(chapter.chapter_number) ??
+            `${chapter.verses_count} ayat.`}
         </p>
       ) : null}
 
@@ -1415,6 +1416,14 @@ function Reader({
           className={`tajweed-explain glass${explainClosing ? " tajweed-explain-closing" : ""}`}
           role="status"
         >
+          <button
+            type="button"
+            className="tajweed-explain-close"
+            aria-label="Tutup penjelasan tajwid"
+            onClick={closeExplain}
+          >
+            ×
+          </button>
           <p className="card-text">
             <strong>{TAJWEED_RULE_INFO[explainRule]?.name ?? explainRule}</strong>
             {". "}
