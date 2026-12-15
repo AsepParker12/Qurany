@@ -72,7 +72,7 @@ import {
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.20.0";
+const APP_VERSION = "0.21.0";
 
 function LogoMark() {
   return (
@@ -254,6 +254,156 @@ function Toggle({
   );
 }
 
+// Tabel jadwal bulanan muat selebar layar. Cubitan dua jari
+// memperbesar tabelnya saja, bukan seluruh aplikasi. Saat sudah
+// besar, satu jari menggeser tabel, ketuk dua kali balik normal.
+function MonthZoom({ children }: { children: React.ReactNode }) {
+  const boxRef = useRef<HTMLDivElement | null>(null);
+  const [view, setView] = useState({ scale: 1, x: 0, y: 0 });
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  const gestureRef = useRef<{
+    mode: "pinch" | "pan" | null;
+    startDistance: number;
+    startScale: number;
+    startX: number;
+    startY: number;
+    startTouchX: number;
+    startTouchY: number;
+    lastTap: number;
+  }>({
+    mode: null,
+    startDistance: 0,
+    startScale: 1,
+    startX: 0,
+    startY: 0,
+    startTouchX: 0,
+    startTouchY: 0,
+    lastTap: 0,
+  });
+
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box) return;
+    const clampView = (next: { scale: number; x: number; y: number }) => {
+      const scale = Math.min(2.5, Math.max(1, next.scale));
+      if (scale <= 1.02) return { scale: 1, x: 0, y: 0 };
+      const table = box.firstElementChild as HTMLElement | null;
+      const width = table?.offsetWidth ?? box.clientWidth;
+      const height = table?.offsetHeight ?? box.clientHeight;
+      return {
+        scale,
+        x: Math.min(0, Math.max(box.clientWidth - width * scale, next.x)),
+        y: Math.min(0, Math.max(box.clientHeight - height * scale, next.y)),
+      };
+    };
+    const distance = (a: Touch, b: Touch) =>
+      Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    const onStart = (event: TouchEvent) => {
+      const gesture = gestureRef.current;
+      if (event.touches.length === 2) {
+        gesture.mode = "pinch";
+        gesture.startDistance = distance(event.touches[0], event.touches[1]);
+        gesture.startScale = viewRef.current.scale;
+        gesture.startX = viewRef.current.x;
+        gesture.startY = viewRef.current.y;
+        gesture.startTouchX =
+          (event.touches[0].clientX + event.touches[1].clientX) / 2;
+        gesture.startTouchY =
+          (event.touches[0].clientY + event.touches[1].clientY) / 2;
+      } else if (event.touches.length === 1 && viewRef.current.scale > 1.02) {
+        gesture.mode = "pan";
+        gesture.startX = viewRef.current.x;
+        gesture.startY = viewRef.current.y;
+        gesture.startTouchX = event.touches[0].clientX;
+        gesture.startTouchY = event.touches[0].clientY;
+      }
+    };
+    const onMove = (event: TouchEvent) => {
+      const gesture = gestureRef.current;
+      if (gesture.mode === "pinch" && event.touches.length === 2) {
+        event.preventDefault();
+        const rect = box.getBoundingClientRect();
+        const midX =
+          (event.touches[0].clientX + event.touches[1].clientX) / 2 - rect.left;
+        const midY =
+          (event.touches[0].clientY + event.touches[1].clientY) / 2 - rect.top;
+        const startMidX = gesture.startTouchX - rect.left;
+        const startMidY = gesture.startTouchY - rect.top;
+        const scale = Math.min(
+          2.5,
+          Math.max(
+            1,
+            gesture.startScale *
+              (distance(event.touches[0], event.touches[1]) /
+                Math.max(1, gesture.startDistance)),
+          ),
+        );
+        const ratio = scale / gesture.startScale;
+        setView(
+          clampView({
+            scale,
+            x: midX - (startMidX - gesture.startX) * ratio,
+            y: midY - (startMidY - gesture.startY) * ratio,
+          }),
+        );
+      } else if (gesture.mode === "pan" && event.touches.length === 1) {
+        event.preventDefault();
+        setView(
+          clampView({
+            scale: viewRef.current.scale,
+            x: gesture.startX + event.touches[0].clientX - gesture.startTouchX,
+            y: gesture.startY + event.touches[0].clientY - gesture.startTouchY,
+          }),
+        );
+      }
+    };
+    const onEnd = (event: TouchEvent) => {
+      const gesture = gestureRef.current;
+      if (event.touches.length === 0) {
+        const wasPinch = gesture.mode === "pinch";
+        gesture.mode = null;
+        if (!wasPinch && viewRef.current.scale > 1.02) {
+          const nowMs = Date.now();
+          if (nowMs - gesture.lastTap < 320) {
+            setView({ scale: 1, x: 0, y: 0 });
+            gesture.lastTap = 0;
+          } else {
+            gesture.lastTap = nowMs;
+          }
+        }
+      }
+    };
+    box.addEventListener("touchstart", onStart, { passive: true });
+    box.addEventListener("touchmove", onMove, { passive: false });
+    box.addEventListener("touchend", onEnd, { passive: true });
+    box.addEventListener("touchcancel", onEnd, { passive: true });
+    return () => {
+      box.removeEventListener("touchstart", onStart);
+      box.removeEventListener("touchmove", onMove);
+      box.removeEventListener("touchend", onEnd);
+      box.removeEventListener("touchcancel", onEnd);
+    };
+  }, []);
+
+  return (
+    <div
+      ref={boxRef}
+      className="month-scroll"
+      style={{ touchAction: view.scale > 1.02 ? "none" : "pan-y" }}
+    >
+      <div
+        className="month-zoom"
+        style={{
+          transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})`,
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   // Proses baru selalu Beranda. Posisi hanya di memori proses ini,
   // jadi keluar tanpa menghapus recent apps tetap di layar terakhir,
@@ -306,6 +456,8 @@ export default function App() {
   const [pickedCountry, setPickedCountry] = useState<CountryOption | null>(null);
   const [regionQuery, setRegionQuery] = useState("");
   const [continueOpen, setContinueOpen] = useState(false);
+  const [continueClosing, setContinueClosing] = useState(false);
+  const continueTimerRef = useRef<number | null>(null);
   const [bookmarkDialogOpen, setBookmarkDialogOpen] = useState(false);
   const [homeBookmarks, setHomeBookmarks] = useState<BookmarkEntry[]>([]);
   const [lastReadPage, setLastReadPage] = useState<number | null>(null);
@@ -794,18 +946,43 @@ export default function App() {
   // Surah, Juz, Halaman di dialog adalah pilihan cara membaca.
   // Ketuk salah satu langsung lanjut dari tanda terakhir dibaca
   // dengan mode itu, bukan cuma membuka daftarnya.
-  const openQuranMode = (mode: "surah" | "juz" | "halaman") => {
-    setContinueOpen(false);
-    updateUi({ listMode: mode });
-    if (lastRead) {
-      setOpenTarget({
-        chapter: lastRead.chapter_id,
-        verse: lastRead.verse_number,
-        mode,
-        page: mode === "halaman" ? (lastReadPage ?? undefined) : undefined,
-      });
+  // Dialog Lanjut Membaca masuk dan keluar bertransisi halus.
+  // Kurangi Animasi: langsung tertutup tanpa menunggu.
+  const closeContinue = (after?: () => void) => {
+    if (
+      document.documentElement.classList.contains("reduce-motion") ||
+      continueClosing
+    ) {
+      setContinueOpen(false);
+      setContinueClosing(false);
+      after?.();
+      return;
     }
-    setTab("quran");
+    setContinueClosing(true);
+    if (continueTimerRef.current !== null) {
+      window.clearTimeout(continueTimerRef.current);
+    }
+    continueTimerRef.current = window.setTimeout(() => {
+      continueTimerRef.current = null;
+      setContinueOpen(false);
+      setContinueClosing(false);
+      after?.();
+    }, 230);
+  };
+
+  const openQuranMode = (mode: "surah" | "juz" | "halaman") => {
+    closeContinue(() => {
+      updateUi({ listMode: mode });
+      if (lastRead) {
+        setOpenTarget({
+          chapter: lastRead.chapter_id,
+          verse: lastRead.verse_number,
+          mode,
+          page: mode === "halaman" ? (lastReadPage ?? undefined) : undefined,
+        });
+      }
+      setTab("quran");
+    });
   };
 
   // Navigasi bawah selalu bisa pindah menu langsung, termasuk dari
@@ -818,6 +995,7 @@ export default function App() {
     setIbadahOpen(false);
     setQiblaOpen(false);
     setContinueOpen(false);
+    setContinueClosing(false);
     setBookmarkDialogOpen(false);
     if (next === tab) {
       contentRef.current?.scrollTo({ top: 0 });
@@ -828,8 +1006,7 @@ export default function App() {
   };
 
   const openBookmarkDialog = () => {
-    setContinueOpen(false);
-    setBookmarkDialogOpen(true);
+    closeContinue(() => setBookmarkDialogOpen(true));
     void getBookmarkList(null)
       .then(setHomeBookmarks)
       .catch(() => setHomeBookmarks([]));
@@ -840,12 +1017,13 @@ export default function App() {
     setCountryQuery("");
     setRegionQuery("");
     setRegionsError(null);
+    setLocationMessage(null);
     setCountryOpen(true);
     if (!regionsData) {
       loadRegions()
         .then(setRegionsData)
         .catch(() =>
-          setRegionsError("Data negara gagal dimuat. Isi wilayah manual di bawah."),
+          setRegionsError("Data negara gagal dimuat. Isi wilayah manual di bawah ini."),
         );
     }
   };
@@ -907,11 +1085,12 @@ export default function App() {
     const city = cityDraft.trim();
     const country = countryDraft.trim() || "Indonesia";
     if (!city) {
-      setPrayerError("Isi nama wilayah dulu.");
+      setLocationMessage("Isi nama wilayah dulu.");
       return;
     }
     update({ prayerCity: city, prayerCountry: country, prayerUseLocation: false });
     setLocationMessage(null);
+    setCountryOpen(false);
     void loadPrayer(city, country, true);
   };
 
@@ -1123,7 +1302,10 @@ export default function App() {
               <button
                 type="button"
                 className="home-pill"
-                onClick={() => setContinueOpen(true)}
+                onClick={() => {
+                  setContinueClosing(false);
+                  setContinueOpen(true);
+                }}
               >
                 <BookIcon /> Terakhir Baca
                 {lastRead ? (
@@ -1170,11 +1352,11 @@ export default function App() {
 
             {continueOpen ? (
               <div
-                className="dialog-backdrop"
+                className={`dialog-backdrop${continueClosing ? " dialog-closing" : ""}`}
                 role="dialog"
                 aria-modal="true"
                 aria-label="Lanjut Membaca"
-                onClick={() => setContinueOpen(false)}
+                onClick={() => closeContinue()}
               >
                 <div className="dialog-card" onClick={(event) => event.stopPropagation()}>
                   <h3 className="dialog-title">Lanjut Membaca</h3>
@@ -1206,7 +1388,7 @@ export default function App() {
                     <button
                       type="button"
                       className="dialog-close"
-                      onClick={() => setContinueOpen(false)}
+                      onClick={() => closeContinue()}
                     >
                       Tutup
                     </button>
@@ -1282,9 +1464,7 @@ export default function App() {
           />
         ) : tab === "salat" ? (
           <section className="page" aria-label="Jadwal shalat">
-            <div className="salat-head">
-              <h1 className="page-title salat-title">Jadwal Shalat</h1>
-              <div className="salat-head-actions">
+            <div className="salat-head-actions glass">
                 <button
                   type="button"
                   className="salat-head-button"
@@ -1312,8 +1492,15 @@ export default function App() {
                 >
                   <PinIcon />
                 </button>
-              </div>
             </div>
+            <div className="salat-head">
+              <h1 className="page-title salat-title">Jadwal Shalat</h1>
+            </div>
+            {locationBusy || locationMessage ? (
+              <p className="card-text salat-location-message" role="status">
+                {locationBusy ? "Mencari lokasi..." : locationMessage}
+              </p>
+            ) : null}
 
             {upcoming ? (
               <div className="next-prayer-card next-prayer-static">
@@ -1345,8 +1532,8 @@ export default function App() {
                 <p className="card-text">Memuat jadwal dari Aladhan...</p>
               ) : !hasPrayerLocation ? (
                 <p className="card-text">
-                  Jadwal belum tampil. Gunakan lokasi saya, atau isi wilayah
-                  manual di bawah.
+                  Jadwal belum tampil. Pakai ikon lokasi saya, atau ikon
+                  pin untuk pilih negara dan isi wilayah manual.
                 </p>
               ) : prayerError ? (
                 <>
@@ -1416,16 +1603,6 @@ export default function App() {
             </div>
 
 
-            <button
-              type="button"
-              className="secondary-button month-open"
-              disabled={!hasPrayerLocation}
-              aria-expanded={monthOpen}
-              onClick={() => setMonthOpen((value) => !value)}
-            >
-              {monthOpen ? "Tutup jadwal bulanan" : "Jadwal bulanan"}
-            </button>
-
             {monthOpen && hasPrayerLocation ? (
               <div className="card month-card">
                 <div className="month-titlebar">
@@ -1467,7 +1644,7 @@ export default function App() {
                 ) : monthError ? (
                   <p className="card-text">{monthError}</p>
                 ) : (
-                  <div className="month-scroll">
+                  <MonthZoom key={monthOffset}>
                     <table className="month-table">
                       <thead>
                         <tr>
@@ -1495,11 +1672,14 @@ export default function App() {
                               <td>
                                 {new Intl.DateTimeFormat("id-ID", {
                                   weekday: "short",
-                                  day: "2-digit",
-                                  month: "short",
-                                }).format(date)}
+                                }).format(date)}{" "}
+                                {date.getDate()}
                               </td>
-                              <td>{day.hijriLabel ?? "-"}</td>
+                              <td>
+                                {day.hijriLabel
+                                  ? day.hijriLabel.replace(/ \d{4} H$/, "")
+                                  : "-"}
+                              </td>
                               <td>{timeOf("Imsak")}</td>
                               <td>{timeOf("Fajr")}</td>
                               <td>{timeOf("Sunrise")}</td>
@@ -1512,7 +1692,7 @@ export default function App() {
                         })}
                       </tbody>
                     </table>
-                  </div>
+                  </MonthZoom>
                 )}
               </div>
             ) : null}
@@ -1520,7 +1700,7 @@ export default function App() {
             <div className="card">
               <h2 className="card-title">Notifikasi azan</h2>
               {!hasPrayerLocation ? (
-                <p className="card-text">Pilih wilayah dulu di bawah.</p>
+                <p className="card-text">Pilih wilayah dulu lewat ikon pin.</p>
               ) : !adhanNative.isAvailable() ? (
                 <p className="card-text">Hanya di aplikasi Android.</p>
               ) : (
@@ -1620,52 +1800,6 @@ export default function App() {
                   ) : null}
                 </>
               )}
-            </div>
-
-            <div className="card">
-              <h2 className="card-title">Wilayah</h2>
-              <p className="card-text">
-                Pakai lokasimu, atau isi manual.
-              </p>
-              <button
-                type="button"
-                className="primary-button"
-                disabled={locationBusy}
-                onClick={useMyLocation}
-              >
-                {locationBusy ? "Mencari lokasi..." : "Gunakan lokasi saya"}
-              </button>
-              {locationMessage ? (
-                <p className="card-text" role="status">
-                  {locationMessage}
-                </p>
-              ) : null}
-              <button
-                type="button"
-                className="secondary-button province-open"
-                onClick={openCountryDialog}
-              >
-                Pilih Negara
-              </button>
-              <input
-                className="text-input"
-                value={cityDraft}
-                onChange={(event) => setCityDraft(event.target.value)}
-                placeholder="Kota, misalnya Mekkah"
-                autoCapitalize="words"
-                aria-label="Nama wilayah"
-              />
-              <input
-                className="text-input city-country"
-                value={countryDraft}
-                onChange={(event) => setCountryDraft(event.target.value)}
-                placeholder="Negara, misalnya Arab Saudi"
-                autoCapitalize="words"
-                aria-label="Negara"
-              />
-              <button type="button" className="primary-button" onClick={saveCity}>
-                Simpan wilayah
-              </button>
             </div>
 
             {alertDialog ? (
@@ -1841,6 +1975,39 @@ export default function App() {
                         Data negara dan daerah: Countries States Cities
                         Database, lisensi ODbL v1.0.
                       </p>
+                      <div className="manual-region">
+                        <p className="card-text">Atau isi manual:</p>
+                        <input
+                          className="text-input"
+                          value={cityDraft}
+                          onChange={(event) => setCityDraft(event.target.value)}
+                          placeholder="Kota, misalnya Mekkah"
+                          autoCapitalize="words"
+                          aria-label="Nama wilayah"
+                        />
+                        <input
+                          className="text-input city-country"
+                          value={countryDraft}
+                          onChange={(event) =>
+                            setCountryDraft(event.target.value)
+                          }
+                          placeholder="Negara, misalnya Arab Saudi"
+                          autoCapitalize="words"
+                          aria-label="Negara"
+                        />
+                        {locationMessage ? (
+                          <p className="card-text" role="status">
+                            {locationMessage}
+                          </p>
+                        ) : null}
+                        <button
+                          type="button"
+                          className="primary-button"
+                          onClick={saveCity}
+                        >
+                          Simpan wilayah
+                        </button>
+                      </div>
                       <div className="dialog-actions">
                         <button
                           type="button"

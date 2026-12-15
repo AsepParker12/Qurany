@@ -412,3 +412,40 @@ Capacitor. Belum terbukti di HP Yaff: pemutar tidak menutupi
 ayat dan kepala bacaan mengecil pas play, tabel bulanan,
 nama kota berubah sesudah lokasi saya di MIUI, ikon Jadwal
 Shalat, Pilih Negara dan daerahnya, dan posisi Terakhir baca.
+
+Koreksi lanjutan sesudah 0.20.0, belum dirilis:
+
+- Murotal auto-scroll: ayat yang bunyi digeser ke atas jadi
+  ayat paling atas, bukan tengah, arti panjang pun kelihatan
+  dari atas. Berlaku pemutar biasa dan mode latar belakang.
+- Kartu jadwal hitam tidak bertumpuk lagi. Akar masalahnya grid
+  dua kolom, tanggal dan jam besar masuk kolom kanan sempit
+  lalu menimpa nama lokasi dan tulisan Berikutnya. Sekarang
+  nama lokasi, tanggal Hijriah, WIB atau UTC, Berikutnya, jam
+  salat, dan hitung mundur tiap baris sendiri selebar kartu,
+  kartu dikecilkan ruang kosongnya.
+- Kalender jadwal bulanan muat selebar layar, tidak ke-zoom dan
+  tidak geser menyamping, tanggal dan Hijriah dipendekkan.
+  Cubitan dua jari memperbesar tabelnya saja, satu jari
+  menggeser saat besar, ketuk dua kali balik normal.
+- Kepala Alqurany tetap melayang, pas di-scroll mengecil
+  seperti navigasi bawah, animasi tetap ada, isi menu tidak
+  ketutup kapsul besar.
+- Tiga ikon Jadwal Shalat kalender, lokasi saya, dan pin
+  melayang dalam kapsul kaca lengket di kanan atas, tetap
+  kelihatan pas di-scroll.
+- Tombol Jadwal bulanan dan kartu Wilayah dihapus karena sudah
+  ada ikonnya. Isi wilayah manual tetap bisa dari ikon pin,
+  di dialog Pilih Negara bagian bawah.
+- Terakhir baca di bawah judul Al-Qur'an lebih kecil, satu
+  baris: Terakhir baca At-Taubah ayat 2.
+- Garis scroll halaman baca bisa ditekan dan ditarik buat
+  geser cepat, tekan di luar batang lompat ke posisi itu.
+- Dialog Lanjut Membaca ada transisi masuk dan keluar halus,
+  Kurangi Animasi menutup langsung tanpa menunggu.
+
+Lint, typecheck, 88 tes 14 file, build web lolos. Belum
+terbukti di HP Yaff: ayat murotal paling atas, kartu jadwal
+rapi, cubitan kalender, kepala mengecil pas scroll, ikon
+melayang lengket, manual dari pin, Terakhir baca satu baris,
+tarik garis scroll, dan transisi dialog.

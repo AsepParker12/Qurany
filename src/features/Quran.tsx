@@ -376,30 +376,30 @@ function Quran({
       <div className="quran-head">
         <div className="quran-title-wrap">
           <h1 className="page-title">Al-Qur'an</h1>
-          {hasData && lastRead ? (
-            <button
-              type="button"
-              className="card continue-card quran-continue"
-              onClick={() =>
-                setView({
-                  kind: "reader",
-                  chapter: lastRead.chapter_id,
-                  verse: lastRead.verse_number,
-                  mode: "surah",
-                })
-              }
-            >
-              <span className="card-title">Terakhir baca</span>
-              <span className="card-text">
-                {chapters.find((c) => c.chapter_number === lastRead.chapter_id)
-                  ?.name_simple ?? `Surah ${lastRead.chapter_id}`}
-                , ayat {lastRead.verse_number}
-              </span>
-            </button>
-          ) : null}
         </div>
         <KhatamCompact chapters={chapters} lastRead={lastRead} />
       </div>
+      {hasData && lastRead ? (
+        <button
+          type="button"
+          className="card continue-card quran-continue"
+          onClick={() =>
+            setView({
+              kind: "reader",
+              chapter: lastRead.chapter_id,
+              verse: lastRead.verse_number,
+              mode: "surah",
+            })
+          }
+        >
+          <span className="quran-continue-line">
+            Terakhir baca{" "}
+            {chapters.find((c) => c.chapter_number === lastRead.chapter_id)
+              ?.name_simple ?? `Surah ${lastRead.chapter_id}`}{" "}
+            ayat {lastRead.verse_number}
+          </span>
+        </button>
+      ) : null}
 
       {!hasData ? (
         <div className="card">
@@ -739,10 +739,15 @@ function EyeIcon({ off }: { off: boolean }) {
 // Garis scroll khaki di kiri halaman baca, seperti foto acuan
 // Yaff: kelihatan posisi baca di mana. Batangnya mengikuti
 // guliran .content, panjangnya sebanding bagian yang terlihat.
+// Bisa ditekan dan ditarik buat geser cepat, bukan cuma penanda.
 function ReaderScrollBar({ deps }: { deps: unknown }) {
   const [thumb, setThumb] = useState<{ top: number; height: number } | null>(
     null,
   );
+  const [dragging, setDragging] = useState(false);
+  const thumbRef = useRef<{ top: number; height: number } | null>(null);
+  thumbRef.current = thumb;
+  const dragRef = useRef<{ grabOffset: number } | null>(null);
   useEffect(() => {
     const content = document.querySelector<HTMLElement>(".content");
     if (!content) return;
@@ -776,8 +781,69 @@ function ReaderScrollBar({ deps }: { deps: unknown }) {
     };
   }, [deps]);
   if (!thumb) return null;
+
+  const scrollToPointer = (track: HTMLElement, clientY: number) => {
+    const content = document.querySelector<HTMLElement>(".content");
+    const current = thumbRef.current;
+    if (!content || !current) return;
+    const rect = track.getBoundingClientRect();
+    const thumbHeight = Math.max(28, (current.height / 100) * rect.height);
+    const grab = dragRef.current?.grabOffset ?? thumbHeight / 2;
+    const topPx = Math.min(
+      rect.height - thumbHeight,
+      Math.max(0, clientY - rect.top - grab),
+    );
+    const ratio =
+      rect.height - thumbHeight <= 0
+        ? 0
+        : topPx / (rect.height - thumbHeight);
+    content.scrollTop = ratio * (content.scrollHeight - content.clientHeight);
+  };
+
   return (
-    <div className="reader-scrollbar" aria-hidden="true">
+    <div
+      className={`reader-scrollbar${dragging ? " reader-scrollbar-dragging" : ""}`}
+      role="slider"
+      aria-label="Garis scroll, tarik untuk geser cepat"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(
+        thumb.height >= 100
+          ? 0
+          : (thumb.top / Math.max(1, 100 - thumb.height)) * 100,
+      )}
+      onPointerDown={(event) => {
+        const track = event.currentTarget;
+        const rect = track.getBoundingClientRect();
+        const thumbHeight = Math.max(28, (thumb.height / 100) * rect.height);
+        const thumbTop = (thumb.top / 100) * rect.height;
+        const y = event.clientY - rect.top;
+        // Tekan di batang: tarik dari titik itu. Tekan di luar
+        // batang: lompat ke situ, batang berpusat di jari.
+        dragRef.current = {
+          grabOffset:
+            y >= thumbTop && y <= thumbTop + thumbHeight
+              ? y - thumbTop
+              : thumbHeight / 2,
+        };
+        setDragging(true);
+        track.setPointerCapture(event.pointerId);
+        scrollToPointer(track, event.clientY);
+      }}
+      onPointerMove={(event) => {
+        if (dragRef.current) scrollToPointer(event.currentTarget, event.clientY);
+      }}
+      onPointerUp={() => {
+        dragRef.current = null;
+        setDragging(false);
+      }}
+      onPointerCancel={() => {
+        dragRef.current = null;
+        setDragging(false);
+      }}
+      onTouchStart={(event) => event.stopPropagation()}
+      onTouchMove={(event) => event.stopPropagation()}
+    >
       <span
         className="reader-scrollbar-thumb"
         style={{ top: `${thumb.top}%`, height: `${thumb.height}%` }}
@@ -1390,9 +1456,11 @@ function Reader({
         if (!isPageMode) {
           setVisibleCount((count) => Math.max(count, state.verse + 10));
         }
+        // Ayat yang bunyi digeser ke atas jadi ayat paling atas,
+        // bukan tengah, arti panjang pun kelihatan dari atas.
         document
           .getElementById(`verse-${state.chapter}-${state.verse}`)
-          ?.scrollIntoView({ block: "center", behavior: "smooth" });
+          ?.scrollIntoView({ block: "start", behavior: "smooth" });
       })
       .then((fn) => {
         remove = fn;
@@ -1506,7 +1574,7 @@ function Reader({
       window.setTimeout(() => {
         document
           .getElementById(`verse-${chapterId}-${verseNumber}`)
-          ?.scrollIntoView({ block: "center", behavior: "smooth" });
+          ?.scrollIntoView({ block: "start", behavior: "smooth" });
       }, 60);
       audio.onended = () => {
         const list = versesRef.current;
