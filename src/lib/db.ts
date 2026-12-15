@@ -129,6 +129,146 @@ CREATE TABLE IF NOT EXISTS sync_state (
 );
 `;
 
+// Data teks dan terjemahan dibundel di aplikasi (public/data/
+// quran-bundle.json, diambil sekali saat build oleh
+// scripts/fetch-bundle.mjs dari EQuran.id, sumber Kemenag RI, batas juz
+// metadata Tanzil CC BY). Seed jalan saat database belum berisi bundel,
+// jadi tab Al-Qur'an langsung penuh tanpa unduh dan tanpa internet.
+export const BUNDLE_MARKER = "bundle:equran-kemenag-v1";
+export const BUNDLE_TRANSLATION_ID = 9001;
+
+interface BundleChapter {
+  n: number;
+  name: string;
+  latin: string;
+  arti: string;
+  ayat: number;
+  tempat: string;
+  audio: Record<string, string>;
+  verses: [string, string, string][];
+}
+
+interface BundleJuz {
+  juz: number;
+  start: [number, number];
+  count: number;
+  mapping: Record<string, string>;
+}
+
+interface QuranBundle {
+  juz: BundleJuz[];
+  chapters: BundleChapter[];
+}
+
+async function seedBundleIfNeeded(db: SQLiteDBConnection): Promise<void> {
+  const state = await db.query(
+    "SELECT resources_filter FROM sync_state WHERE id = 1",
+  );
+  if (state.values?.[0]?.resources_filter === BUNDLE_MARKER) return;
+
+  const res = await fetch(`${import.meta.env.BASE_URL}data/quran-bundle.json`);
+  if (!res.ok) throw new Error("Data bundel Al-Qur'an gagal dimuat.");
+  const bundle = (await res.json()) as QuranBundle;
+  if (bundle.chapters.length !== 114 || bundle.juz.length !== 30) {
+    throw new Error("Data bundel Al-Qur'an tidak lengkap.");
+  }
+
+  // Nomor juz per ayat dari rentang batas juz bundel.
+  const juzOf = new Map<string, number>();
+  for (const bound of bundle.juz) {
+    for (const [sura, range] of Object.entries(bound.mapping)) {
+      const [from, to] = range.split("-").map(Number);
+      for (let aya = from; aya <= to; aya += 1) {
+        juzOf.set(`${sura}:${aya}`, bound.juz);
+      }
+    }
+  }
+
+  const set: { statement: string; values: unknown[] }[] = [
+    { statement: "DELETE FROM chapters", values: [] },
+    { statement: "DELETE FROM verses", values: [] },
+    { statement: "DELETE FROM translation_texts", values: [] },
+    { statement: "DELETE FROM juz_bounds", values: [] },
+    { statement: "DELETE FROM words", values: [] },
+    { statement: "DELETE FROM audio_files", values: [] },
+  ];
+  let verseId = 0;
+  for (const chapter of bundle.chapters) {
+    set.push({
+      statement:
+        "INSERT INTO chapters (id, chapter_number, name_simple, name_arabic, translated_name, verses_count, bismillah_pre) VALUES (?, ?, ?, ?, ?, ?, ?)",
+      values: [
+        chapter.n,
+        chapter.n,
+        chapter.latin,
+        chapter.name,
+        chapter.arti,
+        chapter.ayat,
+        // Data bundel tidak memuat penanda bismillah, jangan dikarang.
+        0,
+      ],
+    });
+    chapter.verses.forEach((verse, index) => {
+      verseId += 1;
+      const verseNumber = index + 1;
+      const verseKey = `${chapter.n}:${verseNumber}`;
+      set.push({
+        statement:
+          "INSERT INTO verses (id, chapter_id, verse_number, verse_key, text_uthmani, page_number, juz_number) VALUES (?, ?, ?, ?, ?, NULL, ?)",
+        values: [
+          verseId,
+          chapter.n,
+          verseNumber,
+          verseKey,
+          verse[0],
+          juzOf.get(verseKey) ?? null,
+        ],
+      });
+      set.push({
+        statement:
+          "INSERT INTO translation_texts (resource_id, verse_key, verse_id, text) VALUES (?, ?, ?, ?)",
+        values: [BUNDLE_TRANSLATION_ID, verseKey, verseId, verse[2]],
+      });
+    });
+    // URL audio per surah disimpan untuk tahap audio, belum ditampilkan.
+    for (const url of Object.values(chapter.audio)) {
+      set.push({
+        statement:
+          "INSERT INTO audio_files (resource_id, chapter_id, audio_url) VALUES (?, ?, ?)",
+        values: [BUNDLE_TRANSLATION_ID, chapter.n, url],
+      });
+    }
+  }
+  if (verseId !== 6236) throw new Error("Data bundel Al-Qur'an tidak lengkap.");
+  for (const bound of bundle.juz) {
+    set.push({
+      statement:
+        "INSERT INTO juz_bounds (juz_number, first_verse_id, last_verse_id, verses_count, verse_mapping) VALUES (?, NULL, NULL, ?, ?)",
+      values: [bound.juz, bound.count, JSON.stringify(bound.mapping)],
+    });
+  }
+  set.push({
+    statement: `INSERT INTO sync_state
+      (id, resources_filter, sync_token, last_sync_at, translation_id, reciter_id, tafsir_id, counts_json)
+      VALUES (1, ?, NULL, ?, ?, NULL, NULL, ?)
+      ON CONFLICT(id) DO UPDATE SET resources_filter = excluded.resources_filter,
+        sync_token = NULL, last_sync_at = excluded.last_sync_at,
+        translation_id = excluded.translation_id, reciter_id = NULL,
+        tafsir_id = NULL, counts_json = excluded.counts_json`,
+    values: [
+      BUNDLE_MARKER,
+      Date.now(),
+      BUNDLE_TRANSLATION_ID,
+      JSON.stringify({ chapters: 114, verses: 6236, juz: 30 }),
+    ],
+  });
+  await db.executeSet(set as never[], true);
+  if (Capacitor.getPlatform() === "web") {
+    const sqlite = new SQLiteConnection(CapacitorSQLite);
+    await sqlite.saveToStore(DB_NAME).catch(() => undefined);
+  }
+}
+
 async function openDatabase(): Promise<SQLiteDBConnection> {
   const sqlite = new SQLiteConnection(CapacitorSQLite);
   if (Capacitor.getPlatform() === "web") {
@@ -148,6 +288,7 @@ async function openDatabase(): Promise<SQLiteDBConnection> {
     : await sqlite.createConnection(DB_NAME, false, "no-encryption", DB_VERSION, false);
   await db.open();
   await db.execute(SCHEMA);
+  await seedBundleIfNeeded(db);
   return db;
 }
 

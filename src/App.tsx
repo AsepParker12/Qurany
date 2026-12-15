@@ -1,9 +1,8 @@
 import { App as CapacitorApp } from "@capacitor/app";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Quran, { type ReaderTarget } from "./features/Quran";
-import { getChapters, getCounts, getLastRead, getSyncState, type LastRead } from "./lib/db";
-import { runSync, testProxy } from "./lib/sync";
-import { countsComplete, syncDue, type Chapter } from "./lib/quran";
+import { getChapters, getLastRead, type LastRead } from "./lib/db";
+import type { Chapter } from "./lib/quran";
 import {
   countdownLabel,
   fetchPrayerDay,
@@ -11,7 +10,6 @@ import {
   type PrayerDay,
 } from "./lib/prayer";
 import {
-  DEFAULT_PROXY_URL,
   DEFAULT_SETTINGS,
   formatDateID,
   greetingForHour,
@@ -25,7 +23,7 @@ import {
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.4.1 (Tajwid berwarna)";
+const APP_VERSION = "0.5.0";
 
 function LogoMark() {
   return (
@@ -132,9 +130,6 @@ export default function App() {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [now, setNow] = useState(() => new Date());
   const [scrolled, setScrolled] = useState(false);
-  const [proxyDraft, setProxyDraft] = useState("");
-  const [proxyMessage, setProxyMessage] = useState<string | null>(null);
-  const [testingProxy, setTestingProxy] = useState(false);
   const [lastRead, setLastRead] = useState<LastRead | null>(null);
   const [chapters, setChapters] = useState<Chapter[]>([]);
   const [openTarget, setOpenTarget] = useState<ReaderTarget | null>(null);
@@ -143,9 +138,6 @@ export default function App() {
   const [prayerLoading, setPrayerLoading] = useState(true);
   const [cityDraft, setCityDraft] = useState("");
   const [countryDraft, setCountryDraft] = useState("");
-  const [settingsLoaded, setSettingsLoaded] = useState(false);
-  const [dataStatus, setDataStatus] = useState<string | null>(null);
-  const autoSyncStarted = useRef(false);
   const tabRef = useRef<Tab>("home");
   tabRef.current = tab;
 
@@ -167,48 +159,14 @@ export default function App() {
     loadSettings().then((loaded) => {
       if (!active) return;
       setSettings(loaded);
-      setProxyDraft(loaded.proxyUrl);
       setCityDraft(loaded.prayerCity);
       setCountryDraft(loaded.prayerCountry);
-      setSettingsLoaded(true);
     });
     void refreshLastRead();
     return () => {
       active = false;
     };
   }, [refreshLastRead]);
-
-  // Data Al-Qur'an diunduh sendiri saat aplikasi pertama dibuka, lalu
-  // disegarkan tiap 7 hari selagi online. Pengguna tidak perlu menekan
-  // tombol unduh. Tombol manual tetap ada di tab Al-Qur'an untuk
-  // mengulang kalau koneksi sempat putus.
-  useEffect(() => {
-    if (!settingsLoaded || autoSyncStarted.current) return;
-    autoSyncStarted.current = true;
-    void (async () => {
-      try {
-        const [counts, state] = await Promise.all([getCounts(), getSyncState()]);
-        const needsSync = !countsComplete(counts) || syncDue(state?.last_sync_at ?? null, Date.now());
-        if (!needsSync || !navigator.onLine) return;
-        setDataStatus(
-          counts.chapters > 0
-            ? "Menyegarkan data Al-Qur'an..."
-            : "Mengunduh data Al-Qur'an untuk pertama kali...",
-        );
-        const result = await runSync(settings.proxyUrl, {}, (progress) => {
-          setDataStatus(progress.stage);
-        });
-        await refreshLastRead();
-        setDataStatus(
-          result.complete
-            ? null
-            : "Data belum lengkap. Buka tab Al-Qur'an untuk mengulang unduhan.",
-        );
-      } catch {
-        setDataStatus("Data Al-Qur'an belum terunduh. Buka tab Al-Qur'an untuk mencoba lagi.");
-      }
-    })();
-  }, [settingsLoaded, settings.proxyUrl, refreshLastRead]);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
@@ -320,30 +278,6 @@ export default function App() {
     void loadPrayer(city, country, true);
   };
 
-  const saveProxy = async () => {
-    const url = proxyDraft.trim().replace(/\/+$/, "") || DEFAULT_PROXY_URL;
-    setProxyDraft(url);
-    update({ proxyUrl: url });
-    setTestingProxy(true);
-    setProxyMessage(null);
-    try {
-      const environment = await testProxy(url);
-      setProxyMessage(
-        environment === "prelive"
-          ? "Proxy terhubung, tetapi lingkungannya prelive. Data prelive hanya surah 1 dan 2, ganti QF_ENV di Worker menjadi production untuk data lengkap."
-          : "Proxy terhubung dan secret-nya sudah terpasang. Buka tab Al-Qur'an lalu tekan Unduh data sekarang.",
-      );
-    } catch (err) {
-      setProxyMessage(
-        err instanceof Error
-          ? err.message
-          : "Proxy tidak menjawab. Cek alamatnya, lalu coba lagi.",
-      );
-    } finally {
-      setTestingProxy(false);
-    }
-  };
-
   return (
     <div className="app">
       <div className="backdrop" aria-hidden="true">
@@ -434,8 +368,7 @@ export default function App() {
               <div className="card continue-empty">
                 <h2 className="card-title">Mulai membaca</h2>
                 <p className="card-text">
-                  {dataStatus ??
-                    "Belum ada bacaan terakhir. Data Al-Qur'an tersimpan di HP dan bisa dibaca offline."}
+"Belum ada bacaan terakhir. Teks dan terjemahan sudah ada di aplikasi, bisa langsung dibaca offline."
                 </p>
                 <button type="button" className="primary-button" onClick={() => setTab("quran")}>
                   Buka Al-Qur'an
@@ -465,14 +398,11 @@ export default function App() {
           </section>
         ) : tab === "quran" ? (
           <Quran
-            proxyUrl={settings.proxyUrl}
             arabicFontSize={settings.arabicFontSize}
             translationFontSize={settings.translationFontSize}
             onFontSize={(arabicFontSize, translationFontSize) =>
               update({ arabicFontSize, translationFontSize })
             }
-            tajweedEnabled={settings.tajweedEnabled}
-            onTajweedChange={(tajweedEnabled) => update({ tajweedEnabled })}
             openTarget={openTarget}
             onOpenTargetDone={() => setOpenTarget(null)}
             onLastReadChange={() => void refreshLastRead()}
@@ -563,30 +493,12 @@ export default function App() {
             <div className="card">
               <h2 className="card-title">Sumber data</h2>
               <p className="card-text">
-                Qurany sudah memakai proxy bawaannya, kamu tidak perlu mengisi
-                apa pun. Alamat di bawah hanya untuk yang mau memakai proxy
-                sendiri. Client secret Quran Foundation tinggal di Worker,
-                jangan pernah ditempel di sini.
+                Teks Arab, transliterasi, dan terjemahan Indonesia Kementerian
+                Agama Republik Indonesia, diambil lewat EQuran.id
+                (equran.id/apidev) dan dibundel di aplikasi, jadi bisa dibaca
+                tanpa internet. Batas 30 juz dari metadata Tanzil Project,
+                lisensi CC BY, tanzil.net.
               </p>
-              <input
-                className="text-input"
-                value={proxyDraft}
-                onChange={(event) => setProxyDraft(event.target.value)}
-                placeholder="https://qurany-proxy.subdomain.workers.dev"
-                inputMode="url"
-                autoCapitalize="none"
-                autoCorrect="off"
-                aria-label="Alamat proxy"
-              />
-              <button
-                type="button"
-                className="primary-button"
-                disabled={testingProxy}
-                onClick={() => void saveProxy()}
-              >
-                {testingProxy ? "Mengecek proxy..." : "Simpan dan tes koneksi"}
-              </button>
-              {proxyMessage ? <p className="card-text">{proxyMessage}</p> : null}
             </div>
 
             <div className="card">
@@ -616,16 +528,6 @@ export default function App() {
             </div>
 
             <div className="card">
-              <h2 className="card-title">Bacaan</h2>
-              <Toggle
-                label="Tajwid berwarna"
-                description="Hukum tajwid di halaman baca diberi warna sesuai tanda dari data Quran Foundation. Ketuk bagian berwarna untuk penjelasannya."
-                checked={settings.tajweedEnabled}
-                onChange={(value) => update({ tajweedEnabled: value })}
-              />
-            </div>
-
-            <div className="card">
               <h2 className="card-title">Aksesibilitas</h2>
               <Toggle
                 label="Kurangi Transparansi"
@@ -645,10 +547,10 @@ export default function App() {
               <h2 className="card-title">Tentang</h2>
               <p className="card-text">Qurany versi {APP_VERSION}</p>
               <p className="card-text">
-                Teks Al-Qur'an, terjemahan, dan data audio dari Quran Foundation.
-                Qur'an Kementerian Agama Republik Indonesia dipakai sebagai rujukan
-                verifikasi. Jadwal salat dan tanggal Hijriah dari Aladhan, metode
-                Kementerian Agama Republik Indonesia.
+                Teks dan terjemahan Kementerian Agama Republik Indonesia lewat
+                EQuran.id. Batas juz metadata Tanzil Project (CC BY). Jadwal
+                salat dan tanggal Hijriah dari Aladhan, metode Kementerian
+                Agama Republik Indonesia.
               </p>
             </div>
           </section>

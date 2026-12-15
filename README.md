@@ -14,70 +14,56 @@ Paletnya Pale Khaki: `#948473`, `#BEAB8F`, `#CEB890`, `#DDCEB3`, dan
 cokelat tua pekat. Tema gelap memakai cokelat taupe gelap dari palet yang
 sama. Hijau emerald dan forest dari tahap 1 sudah diganti atas pilihan Yaff.
 
-## Status: Tahap 3, tajwid berwarna
+## Status: 0.5.0, data bundel Kemenag
 
 Yang sudah berfungsi:
 
 - Beranda: salam sesuai waktu, jam real-time, tanggal Masehi Bahasa Indonesia,
   dan Lanjut membaca bila ada ayat terakhir yang ditandai.
-- Tab Al-Qur'an: daftar 114 surah dan 30 juz dari data sync, pencarian surah,
-  lompat ke ayat dengan format seperti `2:255`, halaman baca per ayat dengan
-  terjemahan, nomor ayat, info juz dan halaman mushaf, ukuran font Arab dan
-  terjemahan yang bisa diatur, bookmark, terakhir dibaca, riwayat, salin,
-  bagikan, dan navigasi surah sebelum atau sesudahnya. Daftar ayat panjang
-  dimuat bertahap supaya scroll tetap ringan.
-- Sync data lewat Content Sync API Quran Foundation melalui proxy Cloudflare
-  Worker di folder `worker/`. Data disimpan di SQLite perangkat dan dibaca
-  offline sesudahnya. Sync ulang berjalan setidaknya tiap 7 hari saat online.
-- Tajwid berwarna di halaman baca, hanya dari tanda `text_uthmani_tajweed`
-  per kata pada data `quran_core:1` hasil Content Sync. Qurany tidak
-  menentukan hukum tajwid sendiri dan tidak menambah kategori: warna hanya
-  untuk tanda yang ada di data, legenda mengikuti hukum yang muncul di surah
-  yang dibuka, dan hukum yang tidak ditandai data seperti izhar halqi dan
-  izhar syafawi tidak diwarnai, hanya dijelaskan di legenda. Ketuk bagian
-  berwarna untuk penjelasan hukumnya. Saklarnya ada di halaman baca dan di
-  Pengaturan, pilihan tersimpan di perangkat. Sebelum data tersync, ayat
-  tampil tanpa warna dan keadaannya dijelaskan apa adanya.
+- Tab Al-Qur'an: daftar 114 surah dan 30 juz dari data bundel, pencarian
+  surah, lompat ke ayat dengan format seperti `2:255`, halaman baca per ayat
+  dengan terjemahan, nomor ayat, info juz, ukuran font Arab dan terjemahan
+  yang bisa diatur, bookmark, terakhir dibaca, riwayat, salin, bagikan, dan
+  navigasi surah sebelum atau sesudahnya. Daftar ayat panjang dimuat
+  bertahap supaya scroll tetap ringan.
+- Teks Arab, transliterasi, dan terjemahan dibundel di aplikasi
+  (`public/data/quran-bundle.json`, diambil sekali saat build oleh
+  `scripts/fetch-bundle.mjs`), di-seed ke SQLite saat pertama dibuka, lalu
+  langsung bisa dibaca offline tanpa unduh dan tanpa internet. Info halaman
+  mushaf per ayat tidak ada di data bundel, jadi tidak ditampilkan.
+- Tajwid berwarna disembunyikan sejak 0.5.0: data kata tajwid dari sync lama
+  tidak ada lagi, dan saklar serta legendanya baru tampil lagi sesudah ada
+  data tajwid terverifikasi untuk teks bundel ini.
 - Beranda ringkas: logo simple, tanggal kecil di kiri, salat berikutnya dan
   hitung mundurnya, jadwal lengkap di menu Salat dari Aladhan metode
   Kementerian Agama RI.
-- Pengaturan: alamat proxy, tema Terang, Gelap, atau Sistem, tajwid berwarna,
+- Pengaturan: atribusi sumber data, tema Terang, Gelap, atau Sistem,
   Kurangi Transparansi, Kurangi Animasi. Semua tersimpan di perangkat.
 - Bottom navigation kapsul melayang dan header kaca yang mengecil saat scroll.
 - GitHub Actions membangun APK debug dan menerbitkannya ke Release.
 
-Sebelum kredensial Quran Foundation dan proxy Cloudflare terpasang, tab
-Al-Qur'an menampilkan keadaan belum terhubung apa adanya. Tidak ada teks ayat
-contoh dan tidak ada data palsu di aplikasi.
 
 Yang belum ada, dan memang belum ditampilkan supaya tidak ada tombol kosong:
-mode mushaf per halaman (data layout `mushafs:4` sudah disync, font Utsmani
-Hafs dipasang sesudah akun Developer Console aktif, sesuai syarat Quran
-Foundation), audio murottal, kiblat, alarm azan, dan fitur ibadah.
-Semuanya menyusul per tahap.
+mode mushaf per halaman, tajwid berwarna, audio murottal (URL audio per
+surah sudah ikut dibundel untuk tahap itu), kiblat, alarm azan, dan fitur
+ibadah. Semuanya menyusul per tahap.
 
 ## Sumber data
 
-- **Quran Foundation** untuk teks Al-Qur'an, terjemahan, tajwid, dan audio,
-  diambil apa adanya lewat Content Sync API. Teks ayat, arti, huruf, bacaan,
-  dan tajwid tidak diubah. Client secret tidak pernah masuk APK: aplikasi
-  memanggil proxy Worker, secret hanya ada di Worker.
-- **Qur'an Kementerian Agama Republik Indonesia** sebagai rujukan verifikasi.
-  Terjemahan Bahasa Indonesia edisi Kementerian Agama dipilih dari daftar
-  resource resmi saat sync pertama, bukan dari ID tebakan.
-- **Aladhan** untuk jadwal salat, tanggal Hijriah, dan kiblat, mulai tahap 5.
+- **Kementerian Agama Republik Indonesia lewat EQuran.id** untuk teks Arab,
+  transliterasi, dan terjemahan Indonesia. Data diambil sekali saat build
+  dari EQuran.id API v2 (gratis tanpa API key, sumber Al-Quran Kemenag RI
+  menurut equran.id/apidev) oleh `scripts/fetch-bundle.mjs`, divalidasi 114
+  surah dan 6.236 ayat, lalu dibundel di aplikasi. Teks ayat dan arti tidak
+  diubah satu huruf pun.
+- **Metadata Tanzil Project** (tanzil.net, lisensi CC BY) untuk batas 30 juz.
+- **Aladhan** untuk jadwal salat dan tanggal Hijriah, metode Kementerian
+  Agama Republik Indonesia.
 
-Data Al-Qur'an tidak dibundel di APK atau repo ini. Catatan riset API ada di
-`docs/quran-foundation-api.md`.
-
-## Pasang proxy
-
-Panduan langkah demi langkah ada di `worker/README.md`. Ringkasnya: buat akun
-Quran Foundation Developer Console tipe Backend/server app, buat akun
-Cloudflare gratis, deploy folder `worker/` dengan wrangler, pasang
-`QF_CLIENT_ID` dan `QF_CLIENT_SECRET` sebagai secret Worker, lalu tempel
-alamat Worker ke Pengaturan, Sumber data, di aplikasi. Client secret jangan
-dikirim ke chat dan jangan ditulis di repo.
+Jalur lama Content Sync Quran Foundation lewat proxy Cloudflare Worker di
+folder `worker/` sudah tidak dipakai untuk teks dan terjemahan sejak 0.5.0,
+atas keputusan Yaff 15 Des 2026 supaya data lengkap dan langsung terlihat
+tanpa unduh. Catatan riset API lama ada di `docs/quran-foundation-api.md`.
 
 ## Build lokal (Android Studio)
 
@@ -110,14 +96,13 @@ npm run lint
 npm run typecheck
 npm run test
 npm run build
-cd worker && npm run typecheck
 ```
 
 ## Tahapan
 
 1. Fondasi, Liquid Glass, navigasi, GitHub Actions, APK debug. (selesai)
-2. Proxy Worker, Content Sync, SQLite, halaman baca. (sekarang)
-3. Tajwid berwarna.
+2. Proxy Worker, Content Sync, SQLite, halaman baca. (selesai, jalur sync diganti bundel di 0.5.0)
+3. Tajwid berwarna. (pernah jalan dari data sync, disembunyikan sejak 0.5.0 sampai ada data terverifikasi untuk teks bundel)
 4. Audio murottal.
 5. Jadwal salat, lokasi, kiblat.
 6. Alarm azan native.
