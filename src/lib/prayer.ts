@@ -187,3 +187,61 @@ export function countdownLabel(next: NextPrayer, now: Date): string {
     ? `${hours} jam lagi`
     : `${hours} jam ${minutes} menit lagi`;
 }
+
+export async function fetchPrayerDayByCoords(
+  latitude: number,
+  longitude: number,
+  label: string,
+  date: Date,
+  force = false,
+): Promise<PrayerDay> {
+  const city = label.trim() || "Lokasi saya";
+  if (!force) {
+    const cached = readCache(city, "Indonesia", date);
+    if (cached) return cached;
+  }
+  const url =
+    `https://api.aladhan.com/v1/timings/${aladhanDate(date)}` +
+    `?latitude=${latitude}&longitude=${longitude}&method=20`;
+  let response: Response;
+  try {
+    response = await fetch(url);
+  } catch {
+    throw new Error("Tidak bisa menghubungi Aladhan. Cek koneksi internetmu.");
+  }
+  if (!response.ok) {
+    throw new Error(`Aladhan menjawab ${response.status} untuk lokasimu.`);
+  }
+  const payload = (await response.json()) as AladhanResponse;
+  const day = parsePrayerDay(payload, city, "Indonesia", date);
+  try {
+    window.localStorage.setItem(CACHE_KEY, JSON.stringify(day));
+  } catch {
+    // Cache gagal bukan masalah, jadwal tetap ditampilkan.
+  }
+  return day;
+}
+
+// Nama kota dari koordinat lewat BigDataCloud, gratis tanpa kunci.
+// Gagal apa pun mengembalikan null, pemanggil menampilkan "Lokasi saya".
+export async function reverseGeocodeCity(
+  latitude: number,
+  longitude: number,
+): Promise<string | null> {
+  try {
+    const response = await fetch(
+      "https://api.bigdatacloud.net/data/reverse-geocode-client" +
+        `?latitude=${latitude}&longitude=${longitude}&localityLanguage=id`,
+    );
+    if (!response.ok) return null;
+    const data = (await response.json()) as {
+      city?: string;
+      locality?: string;
+      principalSubdivision?: string;
+    };
+    const name = data.city || data.locality || data.principalSubdivision;
+    return name?.trim() ? name.trim() : null;
+  } catch {
+    return null;
+  }
+}

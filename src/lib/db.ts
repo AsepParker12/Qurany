@@ -402,6 +402,44 @@ export async function getBookmarks(): Promise<Set<string>> {
   return new Set(rows.map((row) => row.verse_key));
 }
 
+export interface BookmarkEntry {
+  verse_key: string;
+  chapter_id: number;
+  verse_number: number;
+  chapter_name: string;
+  translation: string | null;
+  created_at: number;
+}
+
+export async function getBookmarkList(
+  translationId: number | null,
+): Promise<BookmarkEntry[]> {
+  const rows = await query<Record<string, unknown>>(
+    `SELECT b.verse_key, b.chapter_id, b.verse_number, b.created_at,
+            c.name_simple AS chapter_name, t.text AS translation
+       FROM bookmarks b
+       LEFT JOIN chapters c ON c.chapter_number = b.chapter_id
+       LEFT JOIN translation_texts t
+         ON t.verse_key = b.verse_key AND t.resource_id = ?
+      ORDER BY b.created_at DESC`,
+    [translationId ?? -1],
+  );
+  return rows.map((row) => ({
+    verse_key: String(row.verse_key),
+    chapter_id: Number(row.chapter_id),
+    verse_number: Number(row.verse_number),
+    chapter_name: row.chapter_name ? String(row.chapter_name) : `Surah ${row.chapter_id}`,
+    translation: row.translation ? String(row.translation) : null,
+    created_at: Number(row.created_at ?? 0),
+  }));
+}
+
+export async function removeBookmark(verseKey: string): Promise<void> {
+  const db = await getDb();
+  await db.run("DELETE FROM bookmarks WHERE verse_key = ?", [verseKey]);
+  await saveWebStore();
+}
+
 export async function toggleBookmark(
   verseKey: string,
   chapterId: number,

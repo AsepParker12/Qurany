@@ -15,6 +15,10 @@ export interface Settings {
   translationFontSize: number;
   prayerCity: string;
   prayerCountry: string;
+  prayerUseLocation: boolean;
+  prayerLatitude: number | null;
+  prayerLongitude: number | null;
+  prayerLocationLabel: string;
   showTranslation: boolean;
   showBottomNav: boolean;
 }
@@ -30,6 +34,10 @@ export const DEFAULT_SETTINGS: Settings = {
   translationFontSize: 16,
   prayerCity: "Binjai",
   prayerCountry: "Indonesia",
+  prayerUseLocation: false,
+  prayerLatitude: null,
+  prayerLongitude: null,
+  prayerLocationLabel: "",
   showTranslation: true,
   showBottomNav: true,
 };
@@ -100,6 +108,23 @@ function parseSettings(raw: string | null): Settings {
         typeof parsed.prayerCountry === "string" && parsed.prayerCountry.trim()
           ? parsed.prayerCountry
           : DEFAULT_SETTINGS.prayerCountry,
+      prayerUseLocation: parsed.prayerUseLocation === true,
+      prayerLatitude:
+        typeof parsed.prayerLatitude === "number" &&
+        parsed.prayerLatitude >= -90 &&
+        parsed.prayerLatitude <= 90
+          ? parsed.prayerLatitude
+          : null,
+      prayerLongitude:
+        typeof parsed.prayerLongitude === "number" &&
+        parsed.prayerLongitude >= -180 &&
+        parsed.prayerLongitude <= 180
+          ? parsed.prayerLongitude
+          : null,
+      prayerLocationLabel:
+        typeof parsed.prayerLocationLabel === "string"
+          ? parsed.prayerLocationLabel
+          : "",
       showTranslation: parsed.showTranslation !== false,
       showBottomNav: parsed.showBottomNav !== false,
     };

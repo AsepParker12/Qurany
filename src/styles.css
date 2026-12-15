@@ -1830,3 +1830,186 @@ button.next-prayer-card:active {
 .legend-explain {
   margin: 2px 4px 10px 30px;
 }
+
+/* Batch 15 Des 2026: bookmark, toast, tahan ayat, header ke kanan,
+   urutan geser surah kanan ke kiri, panel pilih surah smooth. */
+.header-compact {
+  transform: translateX(calc(100vw - 228px));
+}
+.header-compact.header-hidden {
+  transform: translateX(calc(100vw - 228px)) translateY(-14px);
+}
+.segmented-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+.bookmark-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+.bookmark-main {
+  flex: 1;
+  min-width: 0;
+}
+.bookmark-snippet {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.bookmark-delete {
+  flex: none;
+  align-self: center;
+  padding: 9px 13px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 13.5px;
+  color: #9c2b1e;
+  background: rgba(156, 43, 30, 0.1);
+  transition: transform 0.2s var(--spring);
+}
+.bookmark-delete:active {
+  transform: scale(0.94);
+}
+.toast {
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 104px);
+  transform: translateX(-50%);
+  padding: 11px 20px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--ink);
+  box-shadow: 0 16px 40px rgba(46, 36, 24, 0.28);
+  animation: toast-in 0.32s var(--spring);
+  pointer-events: none;
+  white-space: nowrap;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(16px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+.longpress-bar {
+  position: sticky;
+  bottom: 96px;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 22px;
+  box-shadow: 0 16px 40px rgba(46, 36, 24, 0.28);
+  animation: toast-in 0.32s var(--spring);
+}
+.longpress-label {
+  font-weight: 800;
+  font-size: 14px;
+  margin-right: auto;
+}
+.longpress-button {
+  padding: 9px 14px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 13.5px;
+  color: var(--accent);
+  background: rgba(148, 132, 115, 0.18);
+  transition: transform 0.2s var(--spring);
+}
+.longpress-button:active {
+  transform: scale(0.94);
+}
+.verse-card {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.verse-selectable,
+.verse-selectable .verse-arabic,
+.verse-selectable .verse-translation {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+/* Urutan kanan ke kiri: surah berikutnya masuk dari kiri. */
+.surah-pill-next .surah-pill-name {
+  animation-name: surah-name-prev;
+}
+.surah-pill-prev .surah-pill-name {
+  animation-name: surah-name-next;
+}
+/* Panel pilih surah: masuk dan keluar smooth. */
+.surah-picker-backdrop {
+  animation: picker-backdrop-in 0.3s ease;
+}
+.surah-picker {
+  animation: picker-panel-in 0.42s var(--spring);
+}
+.surah-picker-backdrop.surah-picker-closing {
+  animation: picker-backdrop-out 0.28s ease forwards;
+}
+.surah-picker.surah-picker-closing {
+  animation: picker-panel-out 0.28s ease-in forwards;
+}
+@keyframes picker-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes picker-backdrop-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes picker-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-26px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes picker-panel-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-22px) scale(0.96);
+  }
+}
+
+/* Teks UI tidak bisa disalin sembarangan. Input tetap bisa, ayat hanya
+   saat mode Pilih teks aktif. */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+/* Kartu salat berikutnya di menu Salat: isi di tengah vertikal. */
+.next-prayer-static {
+  align-content: center;
+  min-height: 118px;
+  padding: 18px 16px;
+  row-gap: 4px;
+}
+.next-prayer-static .next-prayer-main {
+  align-self: center;
+}

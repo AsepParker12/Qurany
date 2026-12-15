@@ -8,7 +8,9 @@ import type { Chapter } from "./lib/quran";
 import {
   countdownLabel,
   fetchPrayerDay,
+  fetchPrayerDayByCoords,
   nextPrayer,
+  reverseGeocodeCity,
   type PrayerDay,
 } from "./lib/prayer";
 import {
@@ -21,11 +23,16 @@ import {
   type Settings,
   type ThemeMode,
 } from "./lib/settings";
+import {
+  loadUiStateSync,
+  saveUiState,
+  type UiState,
+} from "./lib/uiState";
 
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.8.0";
+const APP_VERSION = "0.8.1";
 
 function LogoMark() {
   return (
@@ -128,7 +135,10 @@ function Toggle({
 }
 
 export default function App() {
-  const [tab, setTab] = useState<Tab>("home");
+  const [initialUi] = useState<UiState>(() => loadUiStateSync());
+  const [tab, setTab] = useState<Tab>(initialUi.tab);
+  const [uiState, setUiState] = useState<UiState>(initialUi);
+  const uiStateRef = useRef<UiState>(initialUi);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [now, setNow] = useState(() => new Date());
   const [scrolled, setScrolled] = useState(false);
@@ -143,11 +153,19 @@ export default function App() {
   const [prayerError, setPrayerError] = useState<string | null>(null);
   const [prayerLoading, setPrayerLoading] = useState(true);
   const [cityDraft, setCityDraft] = useState("");
+  const [locationBusy, setLocationBusy] = useState(false);
+  const [locationMessage, setLocationMessage] = useState<string | null>(null);
   const [legendOpen, setLegendOpen] = useState(false);
   const [legendRule, setLegendRule] = useState<string | null>(null);
   const [countryDraft, setCountryDraft] = useState("");
   const tabRef = useRef<Tab>("home");
   tabRef.current = tab;
+
+  const persistUi = useCallback((patch: Partial<UiState>) => {
+    uiStateRef.current = { ...uiStateRef.current, ...patch };
+    setUiState(uiStateRef.current);
+    saveUiState(uiStateRef.current);
+  }, []);
 
   const refreshLastRead = useCallback(async () => {
     try {
@@ -217,9 +235,55 @@ export default function App() {
     [],
   );
 
+  const loadPrayerCoords = useCallback(
+    async (latitude: number, longitude: number, label: string, force = false) => {
+      setPrayerLoading(true);
+      try {
+        const day = await fetchPrayerDayByCoords(
+          latitude,
+          longitude,
+          label,
+          new Date(),
+          force,
+        );
+        setPrayerDay(day);
+        setPrayerError(null);
+      } catch (err) {
+        setPrayerDay(null);
+        setPrayerError(
+          err instanceof Error ? err.message : "Jadwal salat gagal dimuat.",
+        );
+      } finally {
+        setPrayerLoading(false);
+      }
+    },
+    [],
+  );
+
   useEffect(() => {
-    void loadPrayer(settings.prayerCity, settings.prayerCountry);
-  }, [loadPrayer, settings.prayerCity, settings.prayerCountry]);
+    if (
+      settings.prayerUseLocation &&
+      settings.prayerLatitude !== null &&
+      settings.prayerLongitude !== null
+    ) {
+      void loadPrayerCoords(
+        settings.prayerLatitude,
+        settings.prayerLongitude,
+        settings.prayerLocationLabel || "Lokasi saya",
+      );
+    } else {
+      void loadPrayer(settings.prayerCity, settings.prayerCountry);
+    }
+  }, [
+    loadPrayer,
+    loadPrayerCoords,
+    settings.prayerCity,
+    settings.prayerCountry,
+    settings.prayerUseLocation,
+    settings.prayerLatitude,
+    settings.prayerLongitude,
+    settings.prayerLocationLabel,
+  ]);
 
   useEffect(() => {
     let remove: (() => Promise<void>) | undefined;
@@ -236,6 +300,10 @@ export default function App() {
       void remove?.();
     };
   }, []);
+
+  useEffect(() => {
+    persistUi({ tab });
+  }, [tab, persistUi]);
 
   useEffect(() => {
     contentRef.current?.scrollTo({ top: 0 });
@@ -302,11 +370,53 @@ export default function App() {
     const city = cityDraft.trim();
     const country = countryDraft.trim() || "Indonesia";
     if (!city) {
-      setPrayerError("Isi nama kota dulu, contohnya Binjai.");
+      setPrayerError("Isi nama wilayah dulu, contohnya Binjai.");
       return;
     }
-    update({ prayerCity: city, prayerCountry: country });
+    update({ prayerCity: city, prayerCountry: country, prayerUseLocation: false });
+    setLocationMessage(null);
     void loadPrayer(city, country, true);
+  };
+
+  const useMyLocation = () => {
+    if (!("geolocation" in navigator)) {
+      setLocationMessage(
+        "Perangkat ini tidak mendukung lokasi. Isi wilayah manual di bawah.",
+      );
+      return;
+    }
+    setLocationBusy(true);
+    setLocationMessage("Meminta izin lokasi...");
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const latitude = position.coords.latitude;
+        const longitude = position.coords.longitude;
+        void (async () => {
+          const cityName = await reverseGeocodeCity(latitude, longitude);
+          const label =
+            cityName ??
+            `Lokasi saya (${latitude.toFixed(3)}, ${longitude.toFixed(3)})`;
+          update({
+            prayerUseLocation: true,
+            prayerLatitude: latitude,
+            prayerLongitude: longitude,
+            prayerLocationLabel: label,
+          });
+          setLocationMessage(`Jadwal dihitung dari lokasimu: ${label}.`);
+          setLocationBusy(false);
+          void loadPrayerCoords(latitude, longitude, label, true);
+        })();
+      },
+      (err) => {
+        setLocationBusy(false);
+        setLocationMessage(
+          err.code === err.PERMISSION_DENIED
+            ? "Izin lokasi ditolak. Jadwal tetap memakai wilayah manual di bawah. Izinkan lokasi di pengaturan HP kalau mau memakai lokasi saya."
+            : "Lokasi tidak terbaca. Coba lagi, atau isi wilayah manual di bawah.",
+        );
+      },
+      { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 },
+    );
   };
 
   return (
@@ -445,6 +555,13 @@ export default function App() {
             openTarget={openTarget}
             onOpenTargetDone={() => setOpenTarget(null)}
             onLastReadChange={() => void refreshLastRead()}
+            onMarkReadDone={() => {
+              void refreshLastRead();
+              setTab("home");
+            }}
+            initialListMode={uiState.listMode}
+            initialReader={uiState.reader}
+            onPositionChange={(position) => persistUi(position)}
           />
         ) : tab === "salat" ? (
           <section className="page" aria-label="Jadwal salat">
@@ -480,7 +597,18 @@ export default function App() {
                   <button
                     type="button"
                     className="secondary-button"
-                    onClick={() => void loadPrayer(settings.prayerCity, settings.prayerCountry, true)}
+                    onClick={() =>
+                      settings.prayerUseLocation &&
+                      settings.prayerLatitude !== null &&
+                      settings.prayerLongitude !== null
+                        ? void loadPrayerCoords(
+                            settings.prayerLatitude,
+                            settings.prayerLongitude,
+                            settings.prayerLocationLabel || "Lokasi saya",
+                            true,
+                          )
+                        : void loadPrayer(settings.prayerCity, settings.prayerCountry, true)
+                    }
                   >
                     Coba lagi
                   </button>
@@ -499,18 +627,39 @@ export default function App() {
             </div>
 
             <div className="card">
-              <h2 className="card-title">Kota</h2>
+              <h2 className="card-title">Wilayah</h2>
               <p className="card-text">
-                Jadwal dihitung Aladhan dengan metode Kementerian Agama Republik
-                Indonesia. Ganti kota kalau kamu lagi di tempat lain.
+                Pakai lokasimu, atau isi manual.
               </p>
+              <button
+                type="button"
+                className="primary-button"
+                disabled={locationBusy}
+                onClick={useMyLocation}
+              >
+                {locationBusy ? "Mencari lokasi..." : "Gunakan lokasi saya"}
+              </button>
+              {settings.prayerUseLocation ? (
+                <p className="card-text">
+                  Sedang memakai lokasi saya
+                  {settings.prayerLocationLabel
+                    ? `: ${settings.prayerLocationLabel}`
+                    : ""}
+                  . Simpan wilayah manual di bawah untuk kembali ke wilayah.
+                </p>
+              ) : null}
+              {locationMessage ? (
+                <p className="card-text" role="status">
+                  {locationMessage}
+                </p>
+              ) : null}
               <input
                 className="text-input"
                 value={cityDraft}
                 onChange={(event) => setCityDraft(event.target.value)}
-                placeholder="Nama kota, contohnya Binjai"
+                placeholder="Nama wilayah, contohnya Binjai"
                 autoCapitalize="words"
-                aria-label="Nama kota"
+                aria-label="Nama wilayah"
               />
               <input
                 className="text-input city-country"

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  getBookmarkList,
   getBookmarks,
   getChapters,
   getCounts,
@@ -8,8 +9,10 @@ import {
   getLastRead,
   getSyncState,
   getVerses,
+  removeBookmark,
   setLastRead,
   toggleBookmark,
+  type BookmarkEntry,
   type HistoryEntry,
   type JuzBound,
   type LastRead,
@@ -27,6 +30,7 @@ import {
 } from "../lib/tajweed";
 import { reciterName, verseAudioUrl } from "../lib/audio";
 import { murotalNative } from "../lib/murotalNative";
+import { shareNative } from "../lib/shareNative";
 import {
   parseVerseKey,
   type Chapter,
@@ -49,11 +53,18 @@ interface QuranProps {
   openTarget: ReaderTarget | null;
   onOpenTargetDone: () => void;
   onLastReadChange: () => void;
+  onMarkReadDone: () => void;
+  initialListMode: "surah" | "juz" | "bookmark";
+  initialReader: ReaderTarget | null;
+  onPositionChange: (position: {
+    listMode: "surah" | "juz" | "bookmark";
+    reader: ReaderTarget | null;
+  }) => void;
 }
 
 type View =
   | { kind: "list" }
-  | { kind: "reader"; chapter: number; verse: number };
+  | { kind: "reader"; chapter: number; verse: number; fromJuz?: boolean };
 
 const PAGE_SIZE = 40;
 
@@ -67,6 +78,10 @@ export default function Quran({
   openTarget,
   onOpenTargetDone,
   onLastReadChange,
+  onMarkReadDone,
+  initialListMode,
+  initialReader,
+  onPositionChange,
 }: QuranProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -74,8 +89,15 @@ export default function Quran({
   const [chapters, setChapters] = useState<Chapter[]>([]);
   const [juzBounds, setJuzBounds] = useState<JuzBound[]>([]);
   const [translationId, setTranslationId] = useState<number | null>(null);
-  const [view, setView] = useState<View>({ kind: "list" });
-  const [listMode, setListMode] = useState<"surah" | "juz">("surah");
+  const [view, setView] = useState<View>(
+    initialReader
+      ? { kind: "reader", chapter: initialReader.chapter, verse: initialReader.verse }
+      : { kind: "list" },
+  );
+  const [listMode, setListMode] = useState<"surah" | "juz" | "bookmark">(
+    initialListMode,
+  );
+  const [bookmarkList, setBookmarkList] = useState<BookmarkEntry[]>([]);
   const [search, setSearch] = useState("");
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [lastRead, setLastReadState] = useState<LastRead | null>(null);
@@ -90,6 +112,7 @@ export default function Quran({
         getHistory(),
         getLastRead(),
       ]);
+    setBookmarkList(await getBookmarkList(state?.translation_id ?? null));
     setCounts(nextCounts);
     setChapters(nextChapters);
     setJuzBounds(nextJuz);
@@ -124,6 +147,16 @@ export default function Quran({
       onOpenTargetDone();
     }
   }, [openTarget, onOpenTargetDone]);
+
+  useEffect(() => {
+    onPositionChange({
+      listMode,
+      reader:
+        view.kind === "reader"
+          ? { chapter: view.chapter, verse: view.verse }
+          : null,
+    });
+  }, [listMode, view, onPositionChange]);
 
   const hasData = counts.chapters > 0 && counts.verses > 0;
   const readerIsOpen = view.kind === "reader";
@@ -173,6 +206,14 @@ export default function Quran({
         onBack={() => setView({ kind: "list" })}
         onNavigate={(chapterNumber) =>
           setView({ kind: "reader", chapter: chapterNumber, verse: 1 })
+        }
+        bismillahUnnumbered={view.fromJuz === true && view.chapter === 1}
+        onMarkReadDone={onMarkReadDone}
+        onVisibleVerse={(verse) =>
+          onPositionChange({
+            listMode,
+            reader: { chapter: view.chapter, verse },
+          })
         }
         onLastReadChange={() => {
           void refresh();
@@ -230,10 +271,10 @@ export default function Quran({
             </button>
           ) : null}
 
-          <div className="segmented segmented-2 glass" role="tablist" aria-label="Daftar">
+          <div className="segmented segmented-3 glass" role="tablist" aria-label="Daftar">
             <span
               className="segmented-indicator"
-              style={{ transform: `translateX(${listMode === "surah" ? 0 : 100}%)` }}
+              style={{ transform: `translateX(${listMode === "surah" ? 0 : listMode === "juz" ? 100 : 200}%)` }}
               aria-hidden="true"
             />
             <button
@@ -253,6 +294,15 @@ export default function Quran({
               onClick={() => setListMode("juz")}
             >
               Juz
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={listMode === "bookmark"}
+              className={`segmented-item${listMode === "bookmark" ? " segmented-active" : ""}`}
+              onClick={() => setListMode("bookmark")}
+            >
+              Bookmark
             </button>
           </div>
 
@@ -282,7 +332,56 @@ export default function Quran({
             </button>
           ) : null}
 
-          {listMode === "surah" ? (
+          {listMode === "bookmark" ? (
+            <div className="list-card">
+              {bookmarkList.length === 0 ? (
+                <p className="card-text list-empty">
+                  Belum ada bookmark. Ketuk Bookmark di ayat yang mau disimpan.
+                </p>
+              ) : (
+                bookmarkList.map((bookmark) => (
+                  <div key={bookmark.verse_key} className="bookmark-row">
+                    <button
+                      type="button"
+                      className="list-row bookmark-main"
+                      onClick={() =>
+                        setView({
+                          kind: "reader",
+                          chapter: bookmark.chapter_id,
+                          verse: bookmark.verse_number,
+                        })
+                      }
+                    >
+                      <span className="list-number">{bookmark.verse_number}</span>
+                      <span className="list-main">
+                        <span className="list-title">
+                          {bookmark.chapter_name}, ayat {bookmark.verse_number}
+                        </span>
+                        {bookmark.translation ? (
+                          <span className="list-sub bookmark-snippet">
+                            {bookmark.translation}
+                          </span>
+                        ) : null}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      className="bookmark-delete"
+                      aria-label={`Hapus bookmark ${bookmark.chapter_name} ayat ${bookmark.verse_number}`}
+                      onClick={async () => {
+                        await removeBookmark(bookmark.verse_key);
+                        setBookmarkList((prev) =>
+                          prev.filter((item) => item.verse_key !== bookmark.verse_key),
+                        );
+                      }}
+                    >
+                      Hapus
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          ) : listMode === "surah" ? (
             <div className="list-card">
               {filteredChapters.length === 0 ? (
                 <p className="card-text list-empty">
@@ -333,6 +432,7 @@ export default function Quran({
                           kind: "reader",
                           chapter: first.chapter,
                           verse: first.from,
+                          fromJuz: true,
                         });
                       }
                     }}
@@ -342,7 +442,11 @@ export default function Quran({
                       <span className="list-title">Juz {bound.juz_number}</span>
                       <span className="list-sub">
                         {first
-                          ? `Mulai ${first.chapter}:${first.from}, ${bound.verses_count} ayat`
+                          ? `Mulai ${
+                              chapters.find(
+                                (c) => c.chapter_number === first.chapter,
+                              )?.name_simple ?? `Surah ${first.chapter}`
+                            }${first.from > 1 ? ` ayat ${first.from}` : ""}, ${bound.verses_count} ayat`
                           : "Batas juz tidak terbaca dari data"}
                       </span>
                     </span>
@@ -415,6 +519,9 @@ function Reader({
   onBack,
   onNavigate,
   onLastReadChange,
+  onMarkReadDone,
+  bismillahUnnumbered,
+  onVisibleVerse,
 }: {
   chapterNumber: number;
   chapter: Chapter | null;
@@ -429,6 +536,9 @@ function Reader({
   onBack: () => void;
   onNavigate: (chapter: number) => void;
   onLastReadChange: () => void;
+  onMarkReadDone: () => void;
+  bismillahUnnumbered: boolean;
+  onVisibleVerse: (verse: number) => void;
 }) {
   const [verses, setVerses] = useState<Verse[]>([]);
   const [loading, setLoading] = useState(true);
@@ -437,6 +547,19 @@ function Reader({
   const [bookmarks, setBookmarks] = useState<Set<string>>(new Set());
   const [jump, setJump] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  const [longPressVerse, setLongPressVerse] = useState<Verse | null>(null);
+  const [selectVerseKey, setSelectVerseKey] = useState<string | null>(null);
+  const longPressTimerRef = useRef<number | null>(null);
+
+  const showToast = useCallback((message: string) => {
+    setToast(message);
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => setToast(null), 2200);
+  }, []);
   const [tajweed, setTajweed] = useState<TajweedBundle | null>(null);
   const [explainRule, setExplainRule] = useState<string | null>(null);
   const [bismillah, setBismillah] = useState<Verse | null>(null);
@@ -447,6 +570,21 @@ function Reader({
   const [hideActions, setHideActions] = useState(false);
   const [toolbarCompact, setToolbarCompact] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerClosing, setPickerClosing] = useState(false);
+  const closePicker = useCallback(() => {
+    const reduceMotion = document.documentElement.classList.contains(
+      "reduce-motion",
+    );
+    if (reduceMotion) {
+      setPickerOpen(false);
+      return;
+    }
+    setPickerClosing(true);
+    window.setTimeout(() => {
+      setPickerOpen(false);
+      setPickerClosing(false);
+    }, 280);
+  }, []);
   const [currentVerse, setCurrentVerse] = useState(initialVerse);
   const [swipeDirection, setSwipeDirection] = useState<"next" | "prev" | null>(null);
   const [dragX, setDragX] = useState(0);
@@ -474,7 +612,7 @@ function Reader({
   // Bismillah pembuka surah selain Al-Fatihah dan At-Taubah: teks dan arti
   // diambil apa adanya dari ayat 1:1 di bundel, bukan ayat surah ini.
   useEffect(() => {
-    if (chapterNumber === 1 || chapterNumber === 9) {
+    if (chapterNumber === 9 || (chapterNumber === 1 && !bismillahUnnumbered)) {
       setBismillah(null);
       return;
     }
@@ -489,7 +627,7 @@ function Reader({
     return () => {
       active = false;
     };
-  }, [chapterNumber, translationId]);
+  }, [chapterNumber, translationId, bismillahUnnumbered]);
 
   // Toolbar: scroll ke bawah, Kembali, kolom ayat, dan Cari menyusut ke
   // samping, mata dan murotal memisah tetap melayang. Scroll ke atas lagi
@@ -589,7 +727,10 @@ function Reader({
             const verseNumber = Number(
               (entry.target as HTMLElement).dataset.verseNumber,
             );
-            if (verseNumber > 0) setCurrentVerse(verseNumber);
+            if (verseNumber > 0) {
+              setCurrentVerse(verseNumber);
+              onVisibleVerse(verseNumber);
+            }
           }
         }
       },
@@ -597,11 +738,17 @@ function Reader({
     );
     cards.forEach((card) => observer.observe(card));
     return () => observer.disconnect();
-  }, [visibleCount, verses.length, chapterNumber]);
+  }, [visibleCount, verses.length, chapterNumber, onVisibleVerse]);
 
   const visibleVerses = useMemo(
-    () => verses.slice(0, visibleCount),
-    [verses, visibleCount],
+    () =>
+      verses
+        .slice(0, visibleCount)
+        .filter(
+          (verse) =>
+            !(bismillahUnnumbered && verse.chapter_id === 1 && verse.verse_number === 1),
+        ),
+    [verses, visibleCount, bismillahUnnumbered],
   );
 
   const clearPlayer = useCallback(() => {
@@ -654,6 +801,9 @@ function Reader({
     stopAudioRef.current();
     setToolbarCompact(false);
     setPickerOpen(false);
+    setPickerClosing(false);
+    setLongPressVerse(null);
+    setSelectVerseKey(null);
   }, [chapterNumber]);
 
   // Tanpa mode latar belakang, keluar aplikasi menghentikan murotal.
@@ -877,8 +1027,9 @@ function Reader({
 
   const markRead = async (verse: Verse) => {
     await setLastRead(verse.chapter_id, verse.verse_number);
-    setNotice(`Terakhir dibaca disimpan di ${verse.verse_key}.`);
+    setLongPressVerse(null);
     onLastReadChange();
+    onMarkReadDone();
   };
 
   const copyVerse = async (verse: Verse) => {
@@ -887,7 +1038,7 @@ function Reader({
       : `${verse.text_uthmani}\n(${verse.verse_key})`;
     try {
       await navigator.clipboard.writeText(text);
-      setNotice(`Ayat ${verse.verse_key} tersalin.`);
+      showToast("Teks tersalin");
     } catch {
       setNotice("Salin gagal di perangkat ini. Coba tombol bagikan.");
     }
@@ -897,9 +1048,16 @@ function Reader({
     const text = verse.translation
       ? `${verse.text_uthmani}\n${verse.translation}\n(${verse.verse_key})`
       : `${verse.text_uthmani}\n(${verse.verse_key})`;
-    if (navigator.share) {
+    const title = `${chapter?.name_simple ?? `Surah ${verse.chapter_id}`} ayat ${verse.verse_number}`;
+    if (shareNative.isAvailable()) {
       try {
-        await navigator.share({ text });
+        await shareNative.share(title, text);
+      } catch {
+        setNotice("Bagikan gagal dibuka di perangkat ini. Coba tombol Salin.");
+      }
+    } else if (navigator.share) {
+      try {
+        await navigator.share({ title, text });
       } catch {
         // Pengguna membatalkan bagikan, tidak perlu pesan.
       }
@@ -996,9 +1154,9 @@ function Reader({
         <button
           type="button"
           className="surah-pill-arrow"
-          disabled={chapterNumber <= 1}
-          onClick={() => goSurah("prev")}
-          aria-label="Surah sebelumnya"
+          disabled={chapterNumber >= 114}
+          onClick={() => goSurah("next")}
+          aria-label="Surah berikutnya"
         >
           ‹
         </button>
@@ -1021,9 +1179,9 @@ function Reader({
         <button
           type="button"
           className="surah-pill-arrow"
-          disabled={chapterNumber >= 114}
-          onClick={() => goSurah("next")}
-          aria-label="Surah berikutnya"
+          disabled={chapterNumber <= 1}
+          onClick={() => goSurah("prev")}
+          aria-label="Surah sebelumnya"
         >
           ›
         </button>
@@ -1040,14 +1198,14 @@ function Reader({
 
       {pickerOpen ? (
         <div
-          className="surah-picker-backdrop"
+          className={`surah-picker-backdrop${pickerClosing ? " surah-picker-closing" : ""}`}
           role="dialog"
           aria-modal="true"
           aria-label="Pilih surah"
-          onClick={() => setPickerOpen(false)}
+          onClick={closePicker}
         >
           <div
-            className="surah-picker glass"
+            className={`surah-picker glass${pickerClosing ? " surah-picker-closing" : ""}`}
             onClick={(event) => event.stopPropagation()}
           >
             <div className="surah-picker-head">
@@ -1055,7 +1213,7 @@ function Reader({
               <button
                 type="button"
                 className="secondary-button"
-                onClick={() => setPickerOpen(false)}
+                onClick={closePicker}
               >
                 Tutup
               </button>
@@ -1067,7 +1225,7 @@ function Reader({
                   type="button"
                   className={`surah-picker-item${item.chapter_number === chapterNumber ? " surah-picker-active" : ""}`}
                   onClick={() => {
-                    setPickerOpen(false);
+                    closePicker();
                     if (item.chapter_number !== chapterNumber) {
                       setSwipeDirection(
                         item.chapter_number > chapterNumber ? "next" : "prev",
@@ -1235,7 +1393,33 @@ function Reader({
               key={verse.verse_key}
               id={`verse-${verse.chapter_id}-${verse.verse_number}`}
               data-verse-number={verse.verse_number}
-              className={`verse-card${playingVerse === verse.verse_number ? " verse-playing" : ""}`}
+              className={`verse-card${playingVerse === verse.verse_number ? " verse-playing" : ""}${selectVerseKey === verse.verse_key ? " verse-selectable" : ""}`}
+              onPointerDown={() => {
+                if (!hideActions) return;
+                if (longPressTimerRef.current !== null) {
+                  window.clearTimeout(longPressTimerRef.current);
+                }
+                longPressTimerRef.current = window.setTimeout(() => {
+                  setLongPressVerse(verse);
+                }, 550);
+              }}
+              onPointerUp={() => {
+                if (longPressTimerRef.current !== null) {
+                  window.clearTimeout(longPressTimerRef.current);
+                  longPressTimerRef.current = null;
+                }
+              }}
+              onPointerLeave={() => {
+                if (longPressTimerRef.current !== null) {
+                  window.clearTimeout(longPressTimerRef.current);
+                  longPressTimerRef.current = null;
+                }
+              }}
+              onContextMenu={(event) => {
+                if (hideActions && selectVerseKey !== verse.verse_key) {
+                  event.preventDefault();
+                }
+              }}
             >
               <div className="verse-head">
                 <span className="verse-info">
@@ -1330,6 +1514,59 @@ function Reader({
           ) : null}
         </div>
       )}
+
+      {longPressVerse ? (
+        <div className="longpress-bar glass" role="menu" aria-label="Pilihan ayat">
+          <span className="longpress-label">
+            {chapter?.name_simple ?? `Surah ${chapterNumber}`} ayat{" "}
+            {longPressVerse.verse_number}
+          </span>
+          <button
+            type="button"
+            className="longpress-button"
+            onClick={() => void markRead(longPressVerse)}
+          >
+            Tandai terakhir dibaca
+          </button>
+          <button
+            type="button"
+            className="longpress-button"
+            onClick={() => {
+              const verse = longPressVerse;
+              setSelectVerseKey(verse.verse_key);
+              setLongPressVerse(null);
+              window.setTimeout(() => {
+                const card = document.getElementById(
+                  `verse-${verse.chapter_id}-${verse.verse_number}`,
+                );
+                const arabic = card?.querySelector(".verse-arabic");
+                if (arabic) {
+                  const range = document.createRange();
+                  range.selectNodeContents(arabic);
+                  const selection = window.getSelection();
+                  selection?.removeAllRanges();
+                  selection?.addRange(range);
+                }
+              }, 60);
+            }}
+          >
+            Pilih teks
+          </button>
+          <button
+            type="button"
+            className="longpress-button"
+            onClick={() => setLongPressVerse(null)}
+          >
+            Tutup
+          </button>
+        </div>
+      ) : null}
+
+      {toast ? (
+        <div className="toast glass" role="status">
+          {toast}
+        </div>
+      ) : null}
 
       {playingVerse !== null ? (
         <div

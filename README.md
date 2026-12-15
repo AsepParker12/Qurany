@@ -20,11 +20,18 @@ Yang sudah berfungsi:
 
 - Beranda: salam sesuai waktu, tanggal Masehi dan Hijriah kecil di kiri,
   salat berikutnya, dan kartu Terakhir baca yang simple.
-- Tab Al-Qur'an: daftar 114 surah dan 30 juz dari data bundel, pencarian
+- Tab Al-Qur'an: daftar 114 surah, 30 juz, dan daftar bookmark dari data
+  bundel dan SQLite lokal, pencarian
   surah, lompat ke ayat dengan format seperti `2:255`, halaman baca per ayat
   dengan terjemahan yang bisa dimatikan di Pengaturan, nomor ayat dengan
-  info juz di atasnya, bookmark, terakhir dibaca, riwayat, salin, dan
-  bagikan. Bismillah tampil di awal setiap surah seperti mushaf, kecuali
+  info juz di atasnya, bookmark, terakhir dibaca, riwayat, salin dengan
+  pemberitahuan "Teks tersalin", dan bagikan lewat lembar bagikan Android.
+  Tandai terakhir dibaca langsung kembali ke Beranda. Di mode sembunyi
+  tombol, ayat ditahan lama memunculkan bar Tandai terakhir dibaca dan
+  Pilih teks. Dibuka dari tab Juz, bismillah Al-Fatihah tampil sebagai
+  pembuka tanpa nomor ayat dan penomoran ayat tidak bergeser. Posisi
+  terakhir, tab, surah, dan ayat yang terlihat, disimpan di perangkat,
+  jadi aplikasi dibuka lagi kembali ke layar yang sama. Bismillah tampil di awal setiap surah seperti mushaf, kecuali
   At-Taubah, dan di Al-Fatihah tetap ayat 1 sesuai data. Nama surah di atas
   bisa digeser dari kanan ke kiri untuk surah berikutnya, ada pemilih 114
   surah buat loncat langsung. Toolbar melayang berisi tombol kembali,
@@ -56,13 +63,18 @@ Yang sudah berfungsi:
   terverifikasi, file audionya tidak dibundel.
 - Beranda ringkas: logo simple, tanggal kecil di kiri, salat berikutnya dan
   hitung mundurnya, jadwal lengkap di menu Salat dari Aladhan metode
-  Kementerian Agama RI.
+  Kementerian Agama RI. Wilayah bisa dari lokasi pengguna lewat tombol
+  Gunakan lokasi saya, nama wilayah dari reverse geocode BigDataCloud
+  gratis tanpa kunci, atau isi manual. Izin lokasi ditolak menampilkan
+  pesan jelas dan jadwal tetap memakai wilayah manual. Teks UI tidak
+  bisa diseleksi sembarangan, kecuali kolom input dan ayat saat mode
+  Pilih teks aktif.
 - Pengaturan: tema Terang (bawaan), Gelap, atau Sistem, font dan ukuran
   huruf Arab dan terjemahan, tampilkan arti, qari, tajwid berwarna,
   navigasi bawah bisa dimatikan, Kurangi Transparansi, Kurangi Animasi.
   Semua tersimpan di perangkat.
-- Header qurany melayang dan berblur kaca kuat, lebar penuh di Beranda dan
-  beranimasi mengecil ke kiri di menu lain, diganti kapsul nama surah di
+- Header qurany melayang dan berblur kaca kuat, lebar penuh di kiri di
+  Beranda dan beranimasi mengecil bergeser ke kanan di menu lain, diganti kapsul nama surah di
   halaman baca. Navigasi bawah kapsul melayang berblur kuat, menutup jadi
   satu tombol saat scroll ke bawah dan membuka lagi saat scroll ke atas
   atau tombolnya diketuk.
