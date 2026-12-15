@@ -24,7 +24,7 @@ import {
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.6.0";
+const APP_VERSION = "0.6.1";
 
 function LogoMark() {
   return (

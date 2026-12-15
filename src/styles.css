@@ -1170,9 +1170,9 @@ button.next-prayer-card:active {
 }
 
 .tj-unused-end { color: var(--accent); }
-.tj-hamzat_wasl { color: #7d6c55; }
-.tj-lam_shamsiyyah { color: #8d7a5f; }
-.tj-silent { color: #a08c6d; }
+.tj-hamzat_wasl { color: #5f4a2e; }
+.tj-lam_shamsiyyah { color: #6e5426; }
+.tj-silent { color: #7a5c33; }
 .tj-madd_2 { color: #b3402e; }
 .tj-madd_munfasil { color: #c75b12; }
 .tj-madd_muttasil { color: #9c2b1e; }
@@ -1189,9 +1189,9 @@ button.next-prayer-card:active {
 .tj-iqlab { color: #a86200; }
 .tj-ghunnah { color: #0f7a6d; }
 
-:root[data-theme="dark"] .tj-hamzat_wasl { color: #c4b096; }
-:root[data-theme="dark"] .tj-lam_shamsiyyah { color: #d3be9f; }
-:root[data-theme="dark"] .tj-silent { color: #b3a184; }
+:root[data-theme="dark"] .tj-hamzat_wasl { color: #e0c9a6; }
+:root[data-theme="dark"] .tj-lam_shamsiyyah { color: #ecd3a3; }
+:root[data-theme="dark"] .tj-silent { color: #d9bd8f; }
 :root[data-theme="dark"] .tj-madd_2 { color: #ff9a82; }
 :root[data-theme="dark"] .tj-madd_munfasil { color: #ffb27a; }
 :root[data-theme="dark"] .tj-madd_muttasil { color: #ff8570; }
@@ -1276,7 +1276,8 @@ button.next-prayer-card:active {
 .tj-waqf_washlu_aula { color: #15803d; }
 .tj-waqf_la_waqfa { color: #16a34a; font-weight: 700; }
 .tj-izhar_halqi { color: #6d28d9; }
-.tj-izhar_syafawi { color: #be185d; }
+.tj-maddah_mark { color: #ea580c; }
+.tj-ruku_mark { color: #0f766e; }
 :root[data-theme="dark"] .tj-waqf_lazim { color: #fca5a5; }
 :root[data-theme="dark"] .tj-waqf_aula { color: #f87171; }
 :root[data-theme="dark"] .tj-waqf_muanaqah { color: #93c5fd; }
@@ -1284,4 +1285,5 @@ button.next-prayer-card:active {
 :root[data-theme="dark"] .tj-waqf_washlu_aula { color: #86efac; }
 :root[data-theme="dark"] .tj-waqf_la_waqfa { color: #4ade80; }
 :root[data-theme="dark"] .tj-izhar_halqi { color: #c4b5fd; }
-:root[data-theme="dark"] .tj-izhar_syafawi { color: #f9a8d4; }
+:root[data-theme="dark"] .tj-maddah_mark { color: #fdba74; }
+:root[data-theme="dark"] .tj-ruku_mark { color: #5eead4; }

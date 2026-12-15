@@ -17,7 +17,9 @@ import {
 import {
   applyColorSpans,
   buildLegend,
+  findExtraMarkSpans,
   findIzharSpans,
+  findSuperscriptAlefSpans,
   findWaqfSpans,
   loadTajweedBundle,
   IZHAR_NOTE,
@@ -450,6 +452,8 @@ function Reader({
       return [
         ...findWaqfSpans(verse.text_uthmani),
         ...findIzharSpans(verse.text_uthmani, existing),
+        ...findSuperscriptAlefSpans(verse.text_uthmani, existing),
+        ...findExtraMarkSpans(verse.text_uthmani, existing),
       ];
     },
     [tajweed],

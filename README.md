@@ -33,8 +33,10 @@ Yang sudah berfungsi:
   mushaf per ayat tidak ada di data bundel, jadi tidak ditampilkan.
 - Tajwid berwarna di atas teks bundel Kemenag: anotasi cpfair/quran-tajweed
   (CC BY 4.0) terverifikasi huruf per huruf, warna tanda waqaf mengikuti
-  Pedoman Tajwid Sistem Warna LPMQ, izhar halqi dan syafawi diwarnai
-  sebagai ekstra di luar pedoman itu. Legenda mengikuti hukum yang muncul
+  Pedoman Tajwid Sistem Warna LPMQ, izhar halqi diwarnai sebagai
+  ekstra di luar pedoman itu, alif kecil tegak diwarnai mad asli.
+  Mim mati tidak diwarnai karena bacaan normal, kecuali ketemu mim
+  atau ba. Legenda mengikuti hukum yang muncul
   di surah yang dibuka, ketuk bagian berwarna untuk penjelasan.
 - Murotal per ayat dan per surah, streaming online dari EQuran.id, enam
   qari bisa dipilih di Pengaturan. Ayat yang diputar disorot dan

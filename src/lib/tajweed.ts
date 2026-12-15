@@ -150,10 +150,15 @@ export const TAJWEED_RULE_INFO: Record<string, TajweedRuleInfo> = {
     explanation:
       "Nun sukun atau tanwin bertemu huruf tenggorokan, jadi bunyi nun-nya dibaca jelas tanpa dengung. Warna ini ekstra di luar Pedoman Tajwid Sistem Warna LPMQ.",
   },
-  izhar_syafawi: {
-    name: "Izhar syafawi",
+  maddah_mark: {
+    name: "Tanda maddah",
     explanation:
-      "Mim sukun bertemu huruf selain ba dan mim, jadi bunyi mim-nya dibaca jelas. Warna ini ekstra di luar Pedoman Tajwid Sistem Warna LPMQ.",
+      "Tanda gelombang ini artinya mad dipanjangkan lebih dari dua harakat. Panjang pastinya mengikuti hukum mad di kata itu, bisa mad jaiz munfasil, mad wajib muttasil, atau mad lazim.",
+  },
+  ruku_mark: {
+    name: "Tanda ruku",
+    explanation:
+      "Ain kecil di akhir ayat ini tanda akhir satu ruku, yaitu satu bagian bacaan. Ini penanda bagian, bukan hukum tajwid, jadi cara membacanya tidak berubah.",
   },
 };
 
@@ -242,9 +247,9 @@ export interface TajweedLegendEntry {
 /**
  * Legenda dibangun dari hukum yang benar-benar muncul di span surah yang
  * sedang dibuka, urut sesuai kemunculan pertamanya. Hukum yang tidak
- * ditandai data tidak masuk legenda sebagai warna. Izhar halqi dan izhar
- * syafawi termasuk yang tidak ditandai, jadi keduanya hanya dijelaskan
- * sebagai catatan, bukan diwarnai.
+ * ditandai data tidak masuk legenda sebagai warna. Hukum ekstra yang
+ * ditandai dari teks sendiri (waqaf, izhar halqi, alif kecil tegak)
+ * masuk lewat extraRules.
  */
 export function buildLegend(
   chapterSpans: TajweedSpan[][],
@@ -365,11 +370,13 @@ function letterUnits(text: string): LetterUnit[] {
 }
 
 /**
- * Izhar halqi dan izhar syafawi ditandai dari teks bundel sendiri.
- * Izhar halqi: nun sukun atau tanwin, huruf berikutnya huruf
- * tenggorokan (hamzah dan bentuknya, ha, ain, ha besar, ghain, kha;
- * alif berharakat di awal kata dihitung hamzah). Izhar syafawi: mim
- * sukun, huruf berikutnya bukan ba dan bukan mim. Hamzah washal
+ * Izhar halqi ditandai dari teks bundel sendiri: nun sukun atau
+ * tanwin, huruf berikutnya huruf tenggorokan (hamzah dan bentuknya,
+ * ha, ain, ha besar, ghain, kha; alif berharakat di awal kata
+ * dihitung hamzah). Mim sukun sengaja tidak diwarnai, karena itu
+ * bacaan normal; yang istimewa hanya mim sukun ketemu mim (idgham
+ * mimi) dan ketemu ba (ikhfa syafawi), keduanya sudah ditandai data
+ * cpfair. Hamzah washal
  * dilewati, yang menentukan huruf sesudahnya karena washal tidak
  * dibunyikan saat disambung. Ayat terakhir tidak dinilai ke ayat
  * berikutnya. Span yang tumpang tindih dengan span tajwid cpfair yang
@@ -391,7 +398,6 @@ export function findIzharSpans(
     }
     const tanwin = unit.marks.some((mark) => TANWIN.has(mark));
     const nunSukun = unit.letter === "\u0646" && unit.marks.includes(SUKUN);
-    const mimSukun = unit.letter === "\u0645" && unit.marks.includes(SUKUN);
     let rule: string | null = null;
     if (
       (tanwin || nunSukun) &&
@@ -400,12 +406,6 @@ export function findIzharSpans(
           next.marks.some((mark) => VOWELS.has(mark))))
     ) {
       rule = "izhar_halqi";
-    } else if (
-      mimSukun &&
-      next.letter !== "\u0628" &&
-      next.letter !== "\u0645"
-    ) {
-      rule = "izhar_syafawi";
     }
     if (!rule) continue;
     const overlaps = existing.some(
@@ -417,4 +417,66 @@ export function findIzharSpans(
 }
 
 export const IZHAR_NOTE =
-  "Warna tanda waqaf mengikuti Pedoman Tajwid Sistem Warna LPMQ. Izhar halqi dan izhar syafawi diwarnai sebagai ekstra di luar pedoman itu, ditandai dari teks ayatnya sendiri.";
+  "Warna tanda waqaf mengikuti Pedoman Tajwid Sistem Warna LPMQ. Izhar halqi diwarnai sebagai ekstra di luar pedoman itu, ditandai dari teks ayatnya sendiri. Mim mati tidak diwarnai karena itu bacaan normal, kecuali ketemu mim atau ba yang memang ada hukumnya sendiri.";
+
+/**
+ * Alif kecil tegak (U+0670) adalah tanda mad asli dua harakat dari
+ * karakternya sendiri, misalnya di lafaz Allah dan ar-Rahman. Span
+ * cpfair tidak menandainya di semua posisi, jadi tanda ini diwarnai
+ * madd_2 langsung dari karakternya, kecuali yang sudah tercakup span
+ * cpfair yang ada supaya tidak tumpang tindih.
+ */
+export function findSuperscriptAlefSpans(
+  text: string,
+  existing: { start: number; end: number }[] = [],
+): ColorSpan[] {
+  const spans: ColorSpan[] = [];
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] !== "\u0670") continue;
+    const covered = existing.some(
+      (span) => span.start <= i && i < span.end,
+    );
+    if (!covered) spans.push({ start: i, end: i + 1, rule: "madd_2" });
+  }
+  return spans;
+}
+
+/**
+ * Tanda lain yang hukumnya jelas dari karakternya sendiri dan belum
+ * tercakup span cpfair, diwarnai langsung dari karakternya:
+ * - Maddah U+0653 dan maddah kecil U+06E4: tanda mad dipanjangkan
+ *   lebih dari dua harakat. Panjang pastinya tergantung hukum mad di
+ *   kata itu (munfasil, muttasil, atau lazim), jadi kategorinya
+ *   sendiri, "maddah_mark", bukan ditebak ke salah satu hukum mad.
+ * - Dammah terbalik U+0657 dan alif kecil bawah U+0656 pada ha:
+ *   mad dua harakat, diwarnai "madd_2" seperti mad asli.
+ * - Ain kecil U+08D6: tanda akhir ruku di akhir ayat, penanda
+ *   bagian bacaan, bukan iqlab. Di bundel 542 dari 562 tanda ini
+ *   persis di akhir ayat dan tidak berkorelasi dengan span iqlab,
+ *   jadi kategorinya sendiri, "ruku_mark".
+ * Tanda yang sudah tercakup span cpfair dilewati supaya tidak
+ * tumpang tindih.
+ */
+const EXTRA_MARKS: Record<string, string> = {
+  "\u0653": "maddah_mark",
+  "\u06e4": "maddah_mark",
+  "\u0657": "madd_2",
+  "\u0656": "madd_2",
+  "\u08d6": "ruku_mark",
+};
+
+export function findExtraMarkSpans(
+  text: string,
+  existing: { start: number; end: number }[] = [],
+): ColorSpan[] {
+  const spans: ColorSpan[] = [];
+  for (let i = 0; i < text.length; i++) {
+    const rule = EXTRA_MARKS[text[i]];
+    if (!rule) continue;
+    const covered = existing.some(
+      (span) => span.start <= i && i < span.end,
+    );
+    if (!covered) spans.push({ start: i, end: i + 1, rule });
+  }
+  return spans;
+}
