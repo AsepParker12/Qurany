@@ -408,7 +408,11 @@ button {
   width: calc((100% - 12px) / 2);
   border-radius: 999px;
   background: var(--deep);
-  transition: transform 0.5s var(--spring);
+  /* Tanpa overshoot: easing spring lama melampaui target, jadi pas
+     pindah ke menu paling kanan indikatornya keluar kapsul dan
+     bertumpuk menu sebelah, kelihatan seperti navigasi ikut
+     bergerak padahal halaman belum digeser. */
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .nav-item {
@@ -1572,6 +1576,7 @@ button.next-prayer-card:active {
   left: 16px;
   right: 16px;
   margin: 0 auto;
+  overflow: hidden;
   transform: none;
   transform-origin: left bottom;
   transition:

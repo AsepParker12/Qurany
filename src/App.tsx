@@ -1,5 +1,12 @@
 import { App as CapacitorApp } from "@capacitor/app";
-import { useCallback, useEffect, useRef, useState, type UIEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type UIEvent,
+} from "react";
 import Quran, { type ReaderTarget } from "./features/Quran";
 import { RECITERS } from "./lib/audio";
 import { IZHAR_NOTE, TAJWEED_RULE_INFO } from "./lib/tajweed";
@@ -33,7 +40,7 @@ import {
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.10.1";
+const APP_VERSION = "0.10.2";
 
 function LogoMark() {
   return (
@@ -336,18 +343,26 @@ export default function App() {
     updateUi({ tab });
   }, [tab, updateUi]);
 
-  useEffect(() => {
-    contentRef.current?.scrollTo({ top: 0 });
+  const scrolledRef = useRef(false);
+  const navCollapsedRef = useRef(false);
+  const tabChangedAtRef = useRef(0);
+
+  // Pindah menu: navigasi selalu penuh dan diam. Reset jalan sebelum
+  // cat pertama (useLayoutEffect), bukan sesudahnya, supaya state
+  // mengecil dari halaman sebelumnya tidak sempat tampil lalu
+  // membuka beranimasi bertumpuk tombol mengecil di menu baru
+  // padahal halaman itu belum digeser sama sekali.
+  useLayoutEffect(() => {
+    tabChangedAtRef.current = performance.now();
     lastScrollTopRef.current = 0;
     scrolledRef.current = false;
     navCollapsedRef.current = false;
     setScrolled(false);
     setNavCollapsed(false);
+    contentRef.current?.scrollTo({ top: 0 });
     if (tab !== "quran") setReaderOpen(false);
   }, [tab]);
 
-  const scrolledRef = useRef(false);
-  const navCollapsedRef = useRef(false);
   const handleContentScroll = (event: UIEvent<HTMLElement>) => {
     const top = event.currentTarget.scrollTop;
     const delta = top - lastScrollTopRef.current;
@@ -356,9 +371,15 @@ export default function App() {
       scrolledRef.current = nextScrolled;
       setScrolled(nextScrolled);
     }
+    // Scroll yang dipicu pindah menu sendiri (reset ke atas, tinggi
+    // konten berubah lalu posisi dijepit browser) bukan geseran
+    // pengguna, jangan sampai membuat navigasi mengecil. Mengecil
+    // hanya dari scroll ke bawah beneran di halaman ini.
+    const settlingAfterTabChange =
+      performance.now() - tabChangedAtRef.current < 400;
     let nextCollapsed = navCollapsedRef.current;
     if (top < 80) nextCollapsed = false;
-    else if (delta > 10) nextCollapsed = true;
+    else if (delta > 10 && !settlingAfterTabChange) nextCollapsed = true;
     else if (delta < -10) nextCollapsed = false;
     if (nextCollapsed !== navCollapsedRef.current) {
       navCollapsedRef.current = nextCollapsed;
@@ -933,7 +954,10 @@ export default function App() {
           <button
             type="button"
             className={`nav-collapsed-button glass${navCollapsed ? " nav-collapsed-visible" : ""}`}
-            onClick={() => setNavCollapsed(false)}
+            onClick={() => {
+              navCollapsedRef.current = false;
+              setNavCollapsed(false);
+            }}
             aria-label="Buka navigasi"
             aria-hidden={!navCollapsed}
             tabIndex={navCollapsed ? 0 : -1}

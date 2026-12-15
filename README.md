@@ -79,7 +79,11 @@ Yang sudah berfungsi:
   Beranda dan beranimasi mengecil bergeser ke kanan di menu lain, diganti kapsul nama surah di
   halaman baca. Navigasi bawah kapsul melayang berblur kuat, menutup jadi
   satu tombol saat scroll ke bawah dan membuka lagi saat scroll ke atas
-  atau tombolnya diketuk.
+  atau tombolnya diketuk. Pindah menu navigasi selalu penuh dan diam,
+  indikator menu tidak melampaui kapsul, mengecil hanya sesudah scroll
+  ke bawah beneran di halaman itu. Logo di ikon launcher dikecilkan
+  dengan ruang aman sekelilingnya supaya bulan bintang tidak ketutup
+  tepi ikon, logo di dalam aplikasi tetap ukuran semula.
 - GitHub Actions membangun APK debug dan menerbitkannya ke Release.
 
 
