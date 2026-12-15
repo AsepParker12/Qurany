@@ -40,7 +40,7 @@ function HistoryIcon() {
 
 // Tasbih Digital seperti video acuan Yaff: preset enam dzikir di
 // atas, angka besar, tombol TAP bulat besar, RESET, riwayat.
-// Label ketik sendiri tetap bisa di bawah. Khatam ringkas di
+// Label ketik sendiri di bawah enam pilihan itu. Khatam ringkas di
 // kanan judul Al-Qur'an, bukan di sini.
 export default function Ibadah() {
   const [state, setState] = useState<WorshipState>(DEFAULT_WORSHIP);
@@ -126,6 +126,20 @@ export default function Ibadah() {
         ))}
       </div>
 
+      <input
+        className="text-input tasbih-custom"
+        value={tasbih.label}
+        maxLength={80}
+        onChange={(event) =>
+          update({
+            ...stateRef.current,
+            tasbih: { ...stateRef.current.tasbih, label: event.target.value },
+          })
+        }
+        placeholder="Atau tulis dzikir sendiri"
+        aria-label="Label dzikir sendiri"
+      />
+
       <p className={`tasbih-big-count${reached ? " tasbih-big-reached" : ""}`}>
         {tasbih.count}
       </p>
@@ -207,19 +221,6 @@ export default function Ibadah() {
         ))}
       </div>
 
-      <input
-        className="text-input tasbih-custom"
-        value={tasbih.label}
-        maxLength={80}
-        onChange={(event) =>
-          update({
-            ...stateRef.current,
-            tasbih: { ...stateRef.current.tasbih, label: event.target.value },
-          })
-        }
-        placeholder="Atau tulis dzikir sendiri"
-        aria-label="Label dzikir sendiri"
-      />
 
       {historyOpen ? (
         <div

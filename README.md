@@ -449,3 +449,52 @@ terbukti di HP Yaff: ayat murotal paling atas, kartu jadwal
 rapi, cubitan kalender, kepala mengecil pas scroll, ikon
 melayang lengket, manual dari pin, Terakhir baca satu baris,
 tarik garis scroll, dan transisi dialog.
+
+Koreksi lanjutan sesudah 0.21.0, belum dirilis:
+
+- Kartu Notifikasi azan, Tes azan Subuh, dan Tes azan biasa
+  dihapus dari menu Salat. Alarm azan tetap jalan, pengaturan
+  Suara Adzan, Notifikasi Salat, dan Getar per salat tetap di
+  dialog ketuk baris jadwal, tombol izin notifikasi dan alarm
+  tepat waktu tampil di dialog itu bila izin belum diberikan.
+  Berhenti azan dari notifikasi azan. Menu Salat muat satu
+  layar tidak di-scroll, daftar jam mengisi sisa ruang.
+  Kalender bulanan terbuka tetap bisa di-scroll.
+- Ikon kalender, lokasi saya, dan pin sejajar judul Jadwal
+  Shalat di atas kartu hitam, tidak menutupi kartu. Kepala
+  Jadwal Shalat lengket di bawah kepala Alqurany pas halaman
+  masih bisa di-scroll.
+- Kepala Alqurany pas di-scroll menyusut jadi satu tombol
+  kecil berisi logo saja seperti navigasi bawah yang menyusut,
+  di kanan menu lain dan di kiri Beranda. Ketuk membesar lagi,
+  scroll turun lagi menyusut lagi.
+- Judul Al-Qur'an naik sedikit. Terakhir baca di bawahnya dua
+  baris kecil: Terakhir baca, lalu Surah At-Taubah ayat 2.
+- Tasbih muat satu layar tidak bisa di-scroll. Kembali ke
+  Beranda tombol panah pojok atas kiri, kolom Atau tulis
+  dzikir sendiri di bawah enam pilihan tasbih, angka dan
+  tombol TAP mengikuti tinggi layar, target 33, 99, 100, Bebas
+  tetap di atas navigasi bawah.
+
+- Murotal latar belakang tidak mati lagi pas pindah menu.
+  Akar masalahnya cleanup komponen halaman baca menghentikan
+  service native tiap komponen lepas, padahal pindah ke
+  Pengaturan atau Salat melepas komponen itu. Sekarang mode
+  latar belakang tetap bunyi walau pindah menu mana pun dan
+  ganti surah yang dibuka, berhenti hanya bila tombol Latar
+  belakang dimatikan, Berhenti ditekan, atau surah selesai.
+  Balik ke halaman baca, snapshot keadaan native memulihkan
+  pemutar, tombol Latar belakang nyala, dan ayat yang sedang
+  bunyi, kontrol Jeda, Sebelumnya, Berikutnya, Berhenti
+  nyambung lagi termasuk bila surah yang dibuka beda dengan
+  yang bunyi. Berhenti dari notifikasi atau surah selesai
+  membersihkan pemutar lewat tanda active di keadaan native.
+
+Lint, typecheck, 88 tes 14 file, build web lolos, Java
+Murotal lolos javac terhadap android.jar SDK 37 dan
+Capacitor. Belum terbukti di HP Yaff: Salat dan Tasbih
+benar-benar muat satu layar di Redmi 10C, kepala menyusut
+jadi tombol kecil dan ketuk membesar, ikon sejajar judul
+tidak menutupi kartu, Terakhir baca dua baris, dan murotal
+latar belakang tetap bunyi pindah Pengaturan dan Salat lalu
+kontrolnya nyambung lagi balik ke Al-Qur'an.

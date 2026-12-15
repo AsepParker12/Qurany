@@ -72,7 +72,7 @@ import {
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.21.0";
+const APP_VERSION = "0.22.0";
 
 function LogoMark() {
   return (
@@ -438,8 +438,9 @@ export default function App() {
   const [legendRule, setLegendRule] = useState<string | null>(null);
   const [countryDraft, setCountryDraft] = useState("");
   const [adhanStatus, setAdhanStatus] = useState<AdhanStatus | null>(null);
-  const [adhanMessage, setAdhanMessage] = useState<string | null>(null);
-  const [adhanStopped, setAdhanStopped] = useState(false);
+  // Kepala Alqurany menyusut jadi satu tombol kecil pas scroll,
+  // ketuk membesar lagi sampai scroll turun berikutnya.
+  const [headerPinned, setHeaderPinned] = useState(false);
   const [alertDialog, setAlertDialog] = useState<{
     key: string;
     label: string;
@@ -683,8 +684,8 @@ export default function App() {
     settings.prayerLocationLabel,
   ]);
 
-  // Tombol Berhenti hanya tampil pas azan benar-benar bunyi, jadi
-  // status native dicek berkala selama menu Salat terbuka.
+  // Status izin azan dicek berkala selama menu Salat terbuka,
+  // buat tombol izin di dialog pengaturan per salat.
   useEffect(() => {
     if (tab !== "salat" || !adhanNative.isAvailable()) return;
     const check = () =>
@@ -697,11 +698,6 @@ export default function App() {
     return () => window.clearInterval(timer);
   }, [tab]);
 
-  useEffect(() => {
-    if (!adhanStopped) return;
-    const timer = window.setTimeout(() => setAdhanStopped(false), 2500);
-    return () => window.clearTimeout(timer);
-  }, [adhanStopped]);
 
   useEffect(() => {
     let remove: (() => Promise<void>) | undefined;
@@ -754,6 +750,7 @@ export default function App() {
     navCollapsedRef.current = false;
     gestureRef.current = { touching: false, lastY: 0, down: 0, up: 0 };
     setScrolled(false);
+    setHeaderPinned(false);
     setNavCollapsed(false);
     contentRef.current?.scrollTo({ top: 0 });
     if (tab !== "quran") setReaderOpen(false);
@@ -779,7 +776,10 @@ export default function App() {
     if (scrollDelta > 0) {
       gesture.down += scrollDelta;
       gesture.up = 0;
-      if (gesture.down > 56 && top > 120) setNavCollapsedBoth(true);
+      if (gesture.down > 56 && top > 120) {
+        setNavCollapsedBoth(true);
+        setHeaderPinned(false);
+      }
     } else if (scrollDelta < 0) {
       gesture.up += -scrollDelta;
       gesture.down = 0;
@@ -831,7 +831,10 @@ export default function App() {
       scrolledRef.current = nextScrolled;
       setScrolled(nextScrolled);
     }
-    if (top < 80) setNavCollapsedBoth(false);
+    if (top < 80) {
+      setNavCollapsedBoth(false);
+      setHeaderPinned(false);
+    }
     lastScrollTopRef.current = top;
   };
 
@@ -1155,8 +1158,17 @@ export default function App() {
       <header
         className={`header${tab !== "home" || qiblaOpen || ibadahOpen ? " header-compact" : ""}${
           readerOpen ? " header-hidden" : ""
-        }${scrolled ? " header-shrunk" : ""}`}
+        }${scrolled && !headerPinned ? " header-shrunk" : ""}`}
         aria-hidden={readerOpen}
+        role={scrolled && !headerPinned && !readerOpen ? "button" : undefined}
+        aria-label={
+          scrolled && !headerPinned && !readerOpen
+            ? "Buka kepala Alqurany"
+            : undefined
+        }
+        onClick={() => {
+          if (scrolled && !headerPinned) setHeaderPinned(true);
+        }}
       >
         <span className="header-bg glass" aria-hidden="true" />
         <span className="header-inner">
@@ -1168,7 +1180,7 @@ export default function App() {
       <main
         ref={contentRef}
         className={`content${readerOpen ? " content-reader" : ""}${
-          tab === "home" && (qiblaOpen || !ibadahOpen)
+          tab === "home" || (tab === "salat" && !monthOpen)
             ? " content-fit"
             : ""
         }`}
@@ -1191,18 +1203,19 @@ export default function App() {
         onWheel={(event) => noteUserScroll(event.deltaY)}
       >
         {tab === "home" && ibadahOpen ? (
-          <section className="page" aria-label="Tasbih">
-            <div className="home-head">
+          <section className="page page-fit tasbih-page" aria-label="Tasbih">
+            <div className="subpage-head tasbih-page-head">
+              <button
+                type="button"
+                className="subpage-back"
+                onClick={() => setIbadahOpen(false)}
+                aria-label="Kembali ke Beranda"
+              >
+                ‹
+              </button>
               <h1 className="page-title salat-title">Tasbih</h1>
             </div>
             <Ibadah />
-            <button
-              type="button"
-              className="secondary-button"
-              onClick={() => setIbadahOpen(false)}
-            >
-              Kembali ke Beranda
-            </button>
           </section>
         ) : tab === "home" && qiblaOpen ? (
           <section className="page page-fit qibla-page" aria-label="Kiblat">
@@ -1463,8 +1476,13 @@ export default function App() {
             onPositionChange={updateUi}
           />
         ) : tab === "salat" ? (
-          <section className="page" aria-label="Jadwal shalat">
-            <div className="salat-head-actions glass">
+          <section
+            className={`page${monthOpen ? "" : " page-fit salat-page"}`}
+            aria-label="Jadwal shalat"
+          >
+            <div className="salat-head">
+              <h1 className="page-title salat-title">Jadwal Shalat</h1>
+              <div className="salat-head-actions glass">
                 <button
                   type="button"
                   className="salat-head-button"
@@ -1492,9 +1510,7 @@ export default function App() {
                 >
                   <PinIcon />
                 </button>
-            </div>
-            <div className="salat-head">
-              <h1 className="page-title salat-title">Jadwal Shalat</h1>
+              </div>
             </div>
             {locationBusy || locationMessage ? (
               <p className="card-text salat-location-message" role="status">
@@ -1697,111 +1713,6 @@ export default function App() {
               </div>
             ) : null}
 
-            <div className="card">
-              <h2 className="card-title">Notifikasi azan</h2>
-              {!hasPrayerLocation ? (
-                <p className="card-text">Pilih wilayah dulu lewat ikon pin.</p>
-              ) : !adhanNative.isAvailable() ? (
-                <p className="card-text">Hanya di aplikasi Android.</p>
-              ) : (
-                <>
-                  <p className="card-text adhan-status" role="status">
-                    {adhanStatus?.notificationsGranted &&
-                    adhanStatus.exactAlarmGranted
-                      ? "Aktif"
-                      : "Tidak aktif"}
-                  </p>
-                  {adhanStatus && !adhanStatus.notificationsGranted ? (
-                    <button
-                      type="button"
-                      className="secondary-button"
-                      onClick={() =>
-                        void adhanNative.requestNotifications().then(() =>
-                          adhanNative.getStatus().then(setAdhanStatus),
-                        )
-                      }
-                    >
-                      Izinkan notifikasi
-                    </button>
-                  ) : null}
-                  {adhanStatus && !adhanStatus.exactAlarmGranted ? (
-                    <button
-                      type="button"
-                      className="secondary-button"
-                      onClick={() => void adhanNative.openExactAlarmSettings()}
-                    >
-                      Izinkan alarm tepat waktu
-                    </button>
-                  ) : null}
-                  <div className="adhan-actions">
-                    <button
-                      type="button"
-                      className="primary-button"
-                      onClick={() => {
-                        setAdhanMessage(null);
-                        setAdhanStopped(false);
-                        void adhanNative
-                          .requestNotifications()
-                          .then(() => adhanNative.test(true))
-                          .then(() => adhanNative.getStatus().then(setAdhanStatus))
-                          .catch((err: unknown) =>
-                            setAdhanMessage(
-                              err instanceof Error ? err.message : "Tes azan gagal.",
-                            ),
-                          );
-                      }}
-                    >
-                      Tes azan Subuh
-                    </button>
-                    <button
-                      type="button"
-                      className="primary-button"
-                      onClick={() => {
-                        setAdhanMessage(null);
-                        setAdhanStopped(false);
-                        void adhanNative
-                          .requestNotifications()
-                          .then(() => adhanNative.test(false))
-                          .then(() => adhanNative.getStatus().then(setAdhanStatus))
-                          .catch((err: unknown) =>
-                            setAdhanMessage(
-                              err instanceof Error ? err.message : "Tes azan gagal.",
-                            ),
-                          );
-                      }}
-                    >
-                      Tes azan biasa
-                    </button>
-                  </div>
-                  {adhanStatus?.playing ? (
-                    <button
-                      type="button"
-                      className="primary-button adhan-stop"
-                      onClick={() => {
-                        void adhanNative.stop().then((wasPlaying) => {
-                          setAdhanStatus((prev) =>
-                            prev ? { ...prev, playing: false, playingLabel: "" } : prev,
-                          );
-                          if (wasPlaying) setAdhanStopped(true);
-                        });
-                      }}
-                    >
-                      Berhenti
-                    </button>
-                  ) : adhanStopped ? (
-                    <p className="card-text adhan-stopped" role="status">
-                      Azan berhenti.
-                    </p>
-                  ) : null}
-                  {adhanMessage ? (
-                    <p className="card-text" role="status">
-                      {adhanMessage}
-                    </p>
-                  ) : null}
-                </>
-              )}
-            </div>
-
             {alertDialog ? (
               <div
                 className="dialog-backdrop"
@@ -1848,6 +1759,32 @@ export default function App() {
                       </button>
                     );
                   })}
+                  {adhanNative.isAvailable() &&
+                  adhanStatus &&
+                  !adhanStatus.notificationsGranted ? (
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      onClick={() =>
+                        void adhanNative.requestNotifications().then(() =>
+                          adhanNative.getStatus().then(setAdhanStatus),
+                        )
+                      }
+                    >
+                      Izinkan notifikasi
+                    </button>
+                  ) : null}
+                  {adhanNative.isAvailable() &&
+                  adhanStatus &&
+                  !adhanStatus.exactAlarmGranted ? (
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      onClick={() => void adhanNative.openExactAlarmSettings()}
+                    >
+                      Izinkan alarm tepat waktu
+                    </button>
+                  ) : null}
                   <div className="dialog-actions">
                     <button
                       type="button"

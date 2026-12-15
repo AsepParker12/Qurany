@@ -3657,7 +3657,7 @@ textarea {
    kiri di screenshot: isi flex pemutar lebih lebar dari layar
    sehingga kotaknya meluber ke kiri dan kanan. */
 .mini-player {
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 74px);
   width: 100%;
   max-width: 100%;
   margin-inline: 0;
@@ -4130,4 +4130,202 @@ textarea {
   .dialog-closing .dialog-card {
     animation: none;
   }
+}
+
+/* Koreksi Yaff 15 Des 2026 malam sesudah 0.21.0: kartu
+   Notifikasi azan dan tes azan dihapus, ikon Jadwal Shalat
+   sejajar judul di atas kartu hitam, kepala Alqurany menyusut
+   jadi satu tombol kecil, Terakhir baca dua baris, Tasbih satu
+   layar. */
+
+/* Kepala Alqurany menyusut seperti navigasi bawah jadi satu
+   tombol kecil: kapsul tinggal selebar logo, tulisan hilang,
+   ketuk membesar lagi. Di menu lain tombolnya di kanan, di
+   Beranda di kiri. */
+.header-shrunk {
+  transform: translateY(-2px);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.header-shrunk .header-bg {
+  clip-path: inset(2px calc(100% - 58px) 2px 0 round 999px);
+}
+.header-compact.header-shrunk {
+  transform: translateX(calc(100vw - 90px)) translateY(-2px);
+}
+.header-compact.header-shrunk .header-bg {
+  clip-path: inset(2px calc(100% - 58px) 2px 0 round 999px);
+}
+.header-compact.header-shrunk.header-hidden {
+  transform: translateX(calc(100vw - 90px)) translateY(-16px);
+}
+.header-shrunk .header-inner {
+  transform: none;
+  padding: 12px 10px;
+}
+.header .wordmark {
+  transition: opacity 0.25s ease;
+}
+.header-shrunk .wordmark {
+  opacity: 0;
+}
+
+/* Ikon kalender, lokasi saya, pin sejajar judul Jadwal Shalat
+   di atas kartu hitam, tidak menutupi kartu. Kepala ini lengket
+   di bawah kepala Alqurany pas halaman masih bisa di-scroll,
+   misalnya kalender bulanan terbuka. */
+.salat-head {
+  position: sticky;
+  top: calc(env(safe-area-inset-top, 0px) + 84px);
+  z-index: 5;
+  min-height: 54px;
+  margin: 0;
+  padding: 4px 4px 4px 16px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(38px) saturate(160%);
+  backdrop-filter: blur(38px) saturate(160%);
+  border: 1px solid var(--glass-border);
+}
+:root.reduce-transparency .salat-head {
+  background: var(--glass-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.salat-head .salat-title {
+  max-width: none;
+  font-size: 26px;
+  white-space: nowrap;
+}
+.salat-head-actions {
+  position: static;
+  align-self: auto;
+  margin-bottom: 0;
+  padding: 2px;
+}
+.salat-head-button {
+  width: 42px;
+  height: 42px;
+}
+
+/* Menu Salat muat satu layar sesudah kartu Notifikasi azan
+   dihapus: daftar jam mengisi sisa ruang di atas navigasi. */
+.salat-page {
+  gap: 12px;
+}
+.salat-page .prayer-list-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+.salat-page .prayer-row {
+  padding-top: 9px;
+  padding-bottom: 9px;
+}
+
+/* Judul Al-Qur'an naik sedikit, Terakhir baca dua baris kecil
+   di bawahnya. */
+.quran-head {
+  margin-top: -18px;
+}
+.quran-continue {
+  margin-top: -6px;
+  padding: 10px 16px;
+  border-radius: 20px;
+}
+.quran-continue-line {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.quran-continue-sub {
+  display: block;
+  margin-top: 1px;
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Tasbih satu layar tidak bisa di-scroll: kembali pojok atas
+   kiri, kolom dzikir sendiri di bawah enam pilihan, angka dan
+   tombol TAP mengikuti tinggi layar, target tetap di atas
+   navigasi bawah. */
+.tasbih-page {
+  gap: 10px;
+}
+.tasbih-page-head {
+  margin-top: 2px;
+}
+.tasbih-page .tasbih-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px;
+  overflow: hidden;
+}
+.tasbih-page .tasbih-head .card-title {
+  margin-bottom: 0;
+}
+.tasbih-page .tasbih-history-button {
+  width: 40px;
+  height: 40px;
+}
+.tasbih-page .tasbih-presets {
+  margin-top: 2px;
+  padding: 8px;
+  gap: 6px;
+}
+.tasbih-page .tasbih-preset {
+  min-height: 38px;
+  padding: 5px 3px;
+  font-size: 13px;
+}
+.tasbih-page .tasbih-custom {
+  margin-top: 8px;
+  padding: 10px 16px;
+}
+.tasbih-page .tasbih-big-count {
+  margin-top: 8px;
+  font-size: clamp(48px, 7.5dvh, 76px);
+}
+.tasbih-page .tasbih-big-label {
+  margin-top: 2px;
+  font-size: 16.5px;
+}
+.tasbih-page .tasbih-target-line {
+  margin-top: 1px;
+  margin-bottom: 0;
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+.tasbih-page .tasbih-tap {
+  width: min(52vw, 20dvh, 200px);
+  margin: 10px auto 4px;
+  font-size: 26px;
+}
+.tasbih-page .tasbih-actions {
+  margin: 6px 0 10px;
+  gap: 8px;
+}
+.tasbih-page .tasbih-reset {
+  min-height: 42px;
+  padding: 8px 18px;
+}
+.tasbih-page .segmented {
+  margin-bottom: 0;
+}
+.tasbih-page .segmented-item {
+  padding-top: 9px;
+  padding-bottom: 9px;
+}
+.header-shrunk.header-hidden {
+  pointer-events: none;
 }

@@ -30,12 +30,13 @@ import org.json.JSONException;
 )
 public class MurotalPlugin extends Plugin {
 
-    private final MurotalService.StateListener stateListener = (playing, verse, chapter) -> {
+    private final MurotalService.StateListener stateListener = (playing, verse, chapter, active) -> {
         JSObject data = new JSObject();
         data.put("playing", playing);
         data.put("verse", verse);
         data.put("chapter", chapter);
         data.put("background", true);
+        data.put("active", active);
         notifyListeners("state", data);
     };
 
@@ -61,7 +62,7 @@ public class MurotalPlugin extends Plugin {
         if ("state".equals(call.getString("eventName"))) {
             MurotalService.StateSnapshot snapshot = MurotalService.currentSnapshot();
             if (snapshot != null) {
-                stateListener.onState(snapshot.playing, snapshot.verse, snapshot.chapter);
+                stateListener.onState(snapshot.playing, snapshot.verse, snapshot.chapter, true);
             }
         }
     }

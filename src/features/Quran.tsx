@@ -392,10 +392,11 @@ function Quran({
             })
           }
         >
-          <span className="quran-continue-line">
-            Terakhir baca{" "}
+          <span className="quran-continue-line">Terakhir baca</span>
+          <span className="quran-continue-sub">
+            Surah{" "}
             {chapters.find((c) => c.chapter_number === lastRead.chapter_id)
-              ?.name_simple ?? `Surah ${lastRead.chapter_id}`}{" "}
+              ?.name_simple ?? lastRead.chapter_id}{" "}
             ayat {lastRead.verse_number}
           </span>
         </button>
@@ -1403,20 +1404,29 @@ function Reader({
     [clearPlayer],
   );
 
+  // Pindah menu (Pengaturan, Salat, Beranda, daftar surah) melepas
+  // komponen ini. Mode latar belakang yang aktif TIDAK boleh ikut
+  // berhenti: pemutaran ada di foreground service native, bukan di
+  // komponen ini. Berhenti hanya bila tombol Latar belakang
+  // dimatikan, Berhenti ditekan, atau surah selesai. Balik ke
+  // halaman baca, keadaan native diterima lagi lewat listener state
+  // (snapshot langsung dikirim plugin) dan kontrolnya nyambung lagi.
+  // Tanpa mode latar belakang, audio web dijeda saat komponen lepas.
   useEffect(() => {
     return () => {
       audioRef.current?.pause();
       preloadRef.current?.audio.pause();
-      if (backgroundRef.current) {
-        void murotalNative.stop().catch(() => undefined);
-      }
     };
   }, []);
 
   const stopAudioRef = useRef(stopAudio);
   stopAudioRef.current = stopAudio;
   useEffect(() => {
-    stopAudioRef.current();
+    // Ganti surah yang dibuka tidak menghentikan murotal latar
+    // belakang yang sedang bunyi dari surah lain.
+    if (!backgroundRef.current) {
+      stopAudioRef.current();
+    }
     setToolbarCompact(false);
     setPickerOpen(false);
     setPickerClosing(false);
@@ -1444,6 +1454,23 @@ function Reader({
     void murotalNative
       .addStateListener((state) => {
         if (!active) return;
+        if (!state.active) {
+          // Berhenti dari notifikasi atau surah selesai. Bila
+          // berhenti dari tombol di sini, backgroundRef sudah mati
+          // duluan dan keadaan pemutar sudah diatur tombol itu,
+          // jadi jangan ditimpa.
+          if (backgroundRef.current) {
+            backgroundRef.current = false;
+            setBackgroundMode(false);
+            clearPlayer();
+          }
+          return;
+        }
+        // Service native jalan berarti mode latar belakang nyala,
+        // termasuk snapshot saat balik dari menu lain: pemutar dan
+        // tombolnya harus menunjukkan itu lagi, bukan mati.
+        backgroundRef.current = true;
+        setBackgroundMode(true);
         playingVerseRef.current = state.verse;
         playingChapterRef.current = state.chapter;
         setPlayingVerse(state.verse);
@@ -1470,7 +1497,7 @@ function Reader({
       active = false;
       remove?.();
     };
-  }, [isPageMode]);
+  }, [isPageMode, clearPlayer]);
 
   const chapterNameOf = useCallback(
     (chapterId: number) =>
@@ -1651,6 +1678,36 @@ function Reader({
     }
   };
 
+  // Sebelumnya/Berikutnya: bila ayat yang bunyi ada di daftar yang
+  // dibuka, lompat lewat daftar itu (bisa lintas surah di mode
+  // Halaman). Bila surah yang bunyi beda dengan yang dibuka, misalnya
+  // habis pindah menu lalu membuka surah lain, perintahnya langsung
+  // ke service native supaya kontrolnya tetap nyambung.
+  const stepAudio = (direction: "prev" | "next") => {
+    const index =
+      playingVerse !== null && playingChapter !== null
+        ? verses.findIndex(
+            (verse) =>
+              verse.chapter_id === playingChapter &&
+              verse.verse_number === playingVerse,
+          )
+        : -1;
+    const target = direction === "prev" ? verses[index - 1] : verses[index + 1];
+    if (index >= 0 && target) {
+      playVerse(target.chapter_id, target.verse_number);
+      return;
+    }
+    if (backgroundMode) {
+      const action =
+        direction === "prev" ? murotalNative.previous() : murotalNative.next();
+      void action.catch(() =>
+        setNotice(
+          "Audio gagal diputar. Murotal streaming dari EQuran.id, jadi perlu internet.",
+        ),
+      );
+    }
+  };
+
   const toggleBackground = () => {
     if (!murotalNative.isAvailable()) return;
     if (!backgroundMode) {
@@ -1774,6 +1831,11 @@ function Reader({
             verse.verse_number === playingVerse,
         )
       : -1;
+  const playingVersesCount =
+    playingChapter !== null
+      ? chapters.find((item) => item.chapter_number === playingChapter)
+          ?.verses_count
+      : undefined;
 
   const renderArabic = (verse: Verse) =>
     tajweedEnabled && tajweed
@@ -2376,11 +2438,12 @@ function Reader({
           <button
             type="button"
             className="mini-player-button"
-            disabled={playingIndex <= 0}
-            onClick={() => {
-              const prev = verses[playingIndex - 1];
-              if (prev) playVerse(prev.chapter_id, prev.verse_number);
-            }}
+            disabled={
+              playingIndex >= 0
+                ? playingIndex <= 0
+                : !backgroundMode || playingVerse <= 1
+            }
+            onClick={() => stepAudio("prev")}
             aria-label="Ayat sebelumnya"
           >
             Sebelumnya
@@ -2395,11 +2458,14 @@ function Reader({
           <button
             type="button"
             className="mini-player-button"
-            disabled={playingIndex < 0 || playingIndex >= verses.length - 1}
-            onClick={() => {
-              const next = verses[playingIndex + 1];
-              if (next) playVerse(next.chapter_id, next.verse_number);
-            }}
+            disabled={
+              playingIndex >= 0
+                ? playingIndex >= verses.length - 1
+                : !backgroundMode ||
+                  (playingVersesCount !== undefined &&
+                    playingVerse >= playingVersesCount)
+            }
+            onClick={() => stepAudio("next")}
             aria-label="Ayat berikutnya"
           >
             Berikutnya

@@ -18,6 +18,9 @@ export interface MurotalNativeState {
   verse: number;
   chapter: number;
   background: boolean;
+  // Service masih jalan (bunyi atau jeda). false berarti berhenti
+  // dari notifikasi atau surah selesai, pemutar harus dibersihkan.
+  active: boolean;
 }
 
 export interface MurotalStartOptions {

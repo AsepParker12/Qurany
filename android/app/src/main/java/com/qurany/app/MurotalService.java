@@ -64,7 +64,9 @@ public class MurotalService extends Service {
 
     /** Keadaan yang diteruskan ke plugin, lalu ke JS sebagai event "state". */
     public interface StateListener {
-        void onState(boolean playing, int verse, int chapter);
+        // active false: service berhenti (tombol Berhenti di
+        // notifikasi atau surah selesai), bukan sekadar jeda.
+        void onState(boolean playing, int verse, int chapter, boolean active);
     }
 
     public static final class StateSnapshot {
@@ -565,13 +567,13 @@ public class MurotalService extends Service {
     private void finishPlayback() {
         // Surah selesai: kabari JS, lalu service mati sendiri.
         userWantsPlay = false;
-        emitState();
+        emitState(false);
         stopAndSelfInternal();
     }
 
     private void stopAndSelf() {
         userWantsPlay = false;
-        emitState();
+        emitState(false);
         stopAndSelfInternal();
     }
 
@@ -965,13 +967,13 @@ public class MurotalService extends Service {
             // diam-diam tidak tampil, pemutaran tidak terpengaruh.
             notificationManager.notify(NOTIFICATION_ID, buildNotification());
         }
-        emitState();
+        emitState(true);
     }
 
-    private void emitState() {
+    private void emitState(boolean active) {
         StateListener listener = stateListener;
         if (listener != null && !urls.isEmpty()) {
-            listener.onState(isEffectivelyPlaying(), currentIndex + 1, chapter);
+            listener.onState(isEffectivelyPlaying(), currentIndex + 1, chapter, active);
         }
     }
 }
