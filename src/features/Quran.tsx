@@ -33,6 +33,7 @@ import { murotalNative } from "../lib/murotalNative";
 import { shareNative } from "../lib/shareNative";
 import { surahIntro } from "../lib/surahIntro";
 import VerseSearch from "./VerseSearch";
+import KhatamCompact from "./KhatamCompact";
 import {
   parseVerseKey,
   type Chapter,
@@ -258,7 +259,10 @@ function Quran({
 
   return (
     <section className="page" aria-label="Al-Qur'an">
-      <h1 className="page-title">Al-Qur'an</h1>
+      <div className="quran-head">
+        <h1 className="page-title">Al-Qur'an</h1>
+        <KhatamCompact chapters={chapters} lastRead={lastRead} />
+      </div>
 
       {!hasData ? (
         <div className="card">

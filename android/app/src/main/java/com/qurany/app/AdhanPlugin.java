@@ -59,6 +59,8 @@ public class AdhanPlugin extends Plugin {
         result.put("notificationsGranted", AdhanService.notificationsGranted(getContext()));
         result.put("scheduledCount", AdhanScheduler.storedCount(getContext()));
         result.put("nextTriggerMillis", AdhanScheduler.nextTriggerMillis(getContext()));
+        result.put("playing", AdhanService.isPlaying());
+        result.put("playingLabel", AdhanService.playingLabel());
         call.resolve(result);
     }
 
@@ -157,6 +159,7 @@ public class AdhanPlugin extends Plugin {
 
     @PluginMethod
     public void stop(PluginCall call) {
+        boolean wasPlaying = AdhanService.isPlaying();
         Intent service = new Intent(getContext(), AdhanService.class);
         service.setAction(AdhanService.ACTION_STOP);
         try {
@@ -164,6 +167,8 @@ public class AdhanPlugin extends Plugin {
         } catch (Exception ignored) {
             // Service tidak jalan, berhenti adalah no-op.
         }
-        call.resolve();
+        JSObject result = new JSObject();
+        result.put("wasPlaying", wasPlaying);
+        call.resolve(result);
     }
 }

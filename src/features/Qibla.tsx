@@ -8,6 +8,7 @@ import {
   smoothHeading,
   turnLabel,
 } from "../lib/qibla";
+import { compassNative } from "../lib/compassNative";
 
 interface OrientationEvent extends DeviceOrientationEvent {
   webkitCompassHeading?: number;
@@ -19,10 +20,7 @@ type SensorState = "waiting" | "live" | "none" | "denied";
 function KaabaIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        d="M12 3 21 7.5v9L12 21l-9-4.5v-9Z"
-        fill="currentColor"
-      />
+      <path d="M12 3 21 7.5v9L12 21l-9-4.5v-9Z" fill="currentColor" />
       <path
         d="M3 7.5 12 12l9-4.5M12 12v9"
         fill="none"
@@ -33,10 +31,10 @@ function KaabaIcon() {
   );
 }
 
-// Kompas kiblat. Koordinat dari wilayah tersimpan atau lokasi saya,
-// sudut dihitung lokal. Sensor dibaca dari DeviceOrientation, jarum
-// dihaluskan supaya tidak loncat-loncat. HP tanpa sensor kompas
-// tetap dapat sudutnya, pesannya jujur.
+// Kompas kiblat, menu sendiri dari Akses cepat Beranda. Di Android
+// sensornya native, heading pertama datang hampir seketika.
+// DeviceOrientation WebView lama kebacanya di MIUI, hanya cadangan
+// untuk web. Sudut dan jarak tampil langsung tanpa menunggu sensor.
 export default function Qibla({
   latitude,
   longitude,
@@ -57,29 +55,25 @@ export default function Qibla({
   const targetRef = useRef<number | null>(null);
 
   useEffect(() => {
-    let gotEvent = false;
-    const onOrientation = (raw: Event) => {
-      const event = raw as OrientationEvent;
-      let next: number | null = null;
-      if (typeof event.webkitCompassHeading === "number") {
-        next = event.webkitCompassHeading;
-        if (typeof event.webkitCompassAccuracy === "number") {
-          setAccuracy(event.webkitCompassAccuracy);
-        }
-      } else if (event.alpha !== null && event.alpha !== undefined) {
-        // alpha berlawanan arah jarum jam dari utara.
-        next = normalizeDegrees(360 - event.alpha);
-      }
-      if (next === null || Number.isNaN(next)) return;
-      gotEvent = true;
+    let active = true;
+    let removeNative: (() => Promise<void>) | null = null;
+
+    const applyHeading = (next: number) => {
+      if (!active || Number.isNaN(next)) return;
       setSensor("live");
+      // Heading pertama langsung tampil, jangan dihaluskan dari nol.
+      if (headingRef.current === null) {
+        headingRef.current = next;
+        setHeading(next);
+        return;
+      }
       targetRef.current = next;
       if (rafRef.current === null) {
         const step = () => {
           rafRef.current = null;
           const target = targetRef.current;
-          if (target === null) return;
-          const smoothed = smoothHeading(headingRef.current, target, 0.22);
+          if (target === null || !active) return;
+          const smoothed = smoothHeading(headingRef.current, target, 0.35);
           headingRef.current = smoothed;
           setHeading(smoothed);
           if (Math.abs(relativeAngle(target, smoothed)) > 0.4) {
@@ -89,6 +83,57 @@ export default function Qibla({
         rafRef.current = window.requestAnimationFrame(step);
       }
     };
+
+    if (compassNative.isAvailable()) {
+      void compassNative
+        .start((data) => {
+          setAccuracy(data.accuracy);
+          applyHeading(normalizeDegrees(data.heading));
+        })
+        .then((result) => {
+          if (!active) {
+            void result.remove();
+            return;
+          }
+          removeNative = result.remove;
+          if (!result.available) setSensor("none");
+        })
+        .catch(() => {
+          if (active) setSensor("none");
+        });
+      // Native tidak menjawab sama sekali dalam 2 detik berarti
+      // sensornya memang tidak ada, jangan menggantung.
+      const timeout = window.setTimeout(() => {
+        if (active && headingRef.current === null) {
+          setSensor((prev) => (prev === "live" ? prev : "none"));
+        }
+      }, 2000);
+      return () => {
+        active = false;
+        window.clearTimeout(timeout);
+        if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
+        void removeNative?.();
+      };
+    }
+
+    let gotEvent = false;
+    const onOrientation = (raw: Event) => {
+      const event = raw as OrientationEvent;
+      let next: number | null = null;
+      if (typeof event.webkitCompassHeading === "number") {
+        next = event.webkitCompassHeading;
+        if (typeof event.webkitCompassAccuracy === "number") {
+          // Samakan skala dengan akurasi native: di atas 25 derajat
+          // berarti rendah.
+          setAccuracy(event.webkitCompassAccuracy > 25 ? 1 : 3);
+        }
+      } else if (event.alpha !== null && event.alpha !== undefined) {
+        next = normalizeDegrees(360 - event.alpha);
+      }
+      if (next === null) return;
+      gotEvent = true;
+      applyHeading(next);
+    };
     const orientationCtor = window.DeviceOrientationEvent as
       | (typeof DeviceOrientationEvent & {
           requestPermission?: () => Promise<string>;
@@ -96,7 +141,9 @@ export default function Qibla({
       | undefined;
     if (!orientationCtor) {
       setSensor("none");
-      return;
+      return () => {
+        active = false;
+      };
     }
     if (typeof orientationCtor.requestPermission === "function") {
       setNeedsPermission(true);
@@ -104,18 +151,14 @@ export default function Qibla({
     window.addEventListener("deviceorientationabsolute", onOrientation);
     window.addEventListener("deviceorientation", onOrientation);
     const timeout = window.setTimeout(() => {
-      if (!gotEvent) {
-        setSensor((prev) => (prev === "live" ? prev : "none"));
-      }
-    }, 3500);
+      if (!gotEvent) setSensor((prev) => (prev === "live" ? prev : "none"));
+    }, 2000);
     return () => {
+      active = false;
       window.removeEventListener("deviceorientationabsolute", onOrientation);
       window.removeEventListener("deviceorientation", onOrientation);
       window.clearTimeout(timeout);
-      if (rafRef.current !== null) {
-        window.cancelAnimationFrame(rafRef.current);
-        rafRef.current = null;
-      }
+      if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
     };
   }, []);
 
@@ -174,9 +217,8 @@ export default function Qibla({
       </div>
 
       <p className="card-text qibla-main">
-        Kiblat dari {label}: {Math.round(bearing)}° dari utara (
-        {directionLabel(bearing)}), jarak ke Ka'bah sekitar{" "}
-        {distance.toLocaleString("id-ID")} km.
+        {label} · {Math.round(bearing)}° {directionLabel(bearing)} ·{" "}
+        {distance.toLocaleString("id-ID")} km
       </p>
 
       {sensor === "live" && heading !== null ? (
@@ -184,41 +226,24 @@ export default function Qibla({
           <p className="card-text qibla-turn" role="status">
             {turnLabel(bearing, heading)}
           </p>
-          <p className="card-text">
-            HP menghadap {Math.round(heading)}° ({directionLabel(heading)}).
-            {accuracy !== null && accuracy > 25
-              ? " Sensor kurang akurat, kalibrasi dengan menggerakkan HP membentuk angka 8 beberapa kali, jauhkan dari magnet dan besi."
-              : " Kalau jarum terasa meleset, gerakkan HP membentuk angka 8 beberapa kali untuk kalibrasi, jauhkan dari magnet dan besi."}
-          </p>
+          {accuracy !== null && accuracy <= 1 ? (
+            <p className="card-text">Kalibrasi: gerakkan HP membentuk angka 8.</p>
+          ) : null}
         </>
       ) : needsPermission && sensor !== "denied" ? (
-        <>
-          <p className="card-text">
-            Izinkan sensor gerak supaya kompasnya bergerak mengikuti HP.
-          </p>
-          <button
-            type="button"
-            className="primary-button"
-            onClick={() => void requestSensor()}
-          >
-            Izinkan kompas
-          </button>
-        </>
-      ) : sensor === "denied" ? (
+        <button
+          type="button"
+          className="primary-button"
+          onClick={() => void requestSensor()}
+        >
+          Izinkan kompas
+        </button>
+      ) : sensor === "denied" || sensor === "none" ? (
         <p className="card-text">
-          Izin sensor ditolak, kompas tidak bergerak. Arah kiblatnya tetap{" "}
-          {Math.round(bearing)}° dari utara, hadapkan HP ke{" "}
-          {directionLabel(bearing)}.
-        </p>
-      ) : sensor === "none" ? (
-        <p className="card-text">
-          Sensor kompas tidak terbaca di HP ini, jarum tidak bergerak.
-          Arah kiblatnya {Math.round(bearing)}° dari utara, hadapkan HP ke{" "}
-          {directionLabel(bearing)}. Coba juga gerakkan HP membentuk angka 8
-          lalu buka lagi menu ini.
+          Sensor tidak terbaca. Hadapkan HP ke {directionLabel(bearing)}.
         </p>
       ) : (
-        <p className="card-text">Membaca sensor kompas...</p>
+        <p className="card-text">Membaca sensor...</p>
       )}
     </div>
   );

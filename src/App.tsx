@@ -49,7 +49,7 @@ import {
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.13.0";
+const APP_VERSION = "0.14.0";
 
 function LogoMark() {
   return (
@@ -119,12 +119,11 @@ function TasbihIcon() {
   );
 }
 
-function KhatamIcon() {
+function QiblaIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="2.2" />
-      <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" strokeWidth="2.2" />
-      <circle cx="12" cy="12" r="1.6" fill="currentColor" />
+      <path d="m15.5 8.5-2 5-5 2 2-5Z" fill="currentColor" />
     </svg>
   );
 }
@@ -186,6 +185,9 @@ export default function App() {
   const [ibadahOpen, setIbadahOpen] = useState(false);
   const ibadahOpenRef = useRef(false);
   ibadahOpenRef.current = ibadahOpen;
+  const [qiblaOpen, setQiblaOpen] = useState(false);
+  const qiblaOpenRef = useRef(false);
+  qiblaOpenRef.current = qiblaOpen;
   const [navCollapsed, setNavCollapsed] = useState(false);
   const contentRef = useRef<HTMLElement | null>(null);
   const lastScrollTopRef = useRef(0);
@@ -203,6 +205,7 @@ export default function App() {
   const [countryDraft, setCountryDraft] = useState("");
   const [adhanStatus, setAdhanStatus] = useState<AdhanStatus | null>(null);
   const [adhanMessage, setAdhanMessage] = useState<string | null>(null);
+  const [adhanStopped, setAdhanStopped] = useState(false);
   const tabRef = useRef<Tab>("home");
   tabRef.current = tab;
 
@@ -414,19 +417,33 @@ export default function App() {
     settings.prayerLocationLabel,
   ]);
 
+  // Tombol Berhenti hanya tampil pas azan benar-benar bunyi, jadi
+  // status native dicek berkala selama menu Salat terbuka.
   useEffect(() => {
     if (tab !== "salat" || !adhanNative.isAvailable()) return;
-    void adhanNative
-      .getStatus()
-      .then(setAdhanStatus)
-      .catch(() => {});
+    const check = () =>
+      void adhanNative
+        .getStatus()
+        .then(setAdhanStatus)
+        .catch(() => {});
+    check();
+    const timer = window.setInterval(check, 1000);
+    return () => window.clearInterval(timer);
   }, [tab]);
+
+  useEffect(() => {
+    if (!adhanStopped) return;
+    const timer = window.setTimeout(() => setAdhanStopped(false), 2500);
+    return () => window.clearTimeout(timer);
+  }, [adhanStopped]);
 
   useEffect(() => {
     let remove: (() => Promise<void>) | undefined;
     CapacitorApp.addListener("backButton", () => {
       if (ibadahOpenRef.current) {
         setIbadahOpen(false);
+      } else if (qiblaOpenRef.current) {
+        setQiblaOpen(false);
       } else if (tabRef.current !== "home") {
         setTab("home");
       } else {
@@ -446,7 +463,17 @@ export default function App() {
 
   const scrolledRef = useRef(false);
   const navCollapsedRef = useRef(false);
-  const tabChangedAtRef = useRef(0);
+  // Navigasi hanya ciut dari gestur geser pengguna beneran, bukan
+  // dari event scroll apa pun. Event scroll juga datang dari muat
+  // data async, perubahan tinggi konten, auto-scroll murotal, dan
+  // lompat ayat, itu yang bikin navigasi naik sendiri padahal
+  // halaman tidak digeser pengguna.
+  const gestureRef = useRef({
+    touching: false,
+    lastY: 0,
+    down: 0,
+    up: 0,
+  });
 
   // Pindah menu: navigasi selalu penuh dan diam. Reset jalan sebelum
   // cat pertama (useLayoutEffect), bukan sesudahnya, supaya state
@@ -454,39 +481,51 @@ export default function App() {
   // membuka beranimasi bertumpuk tombol mengecil di menu baru
   // padahal halaman itu belum digeser sama sekali.
   useLayoutEffect(() => {
-    tabChangedAtRef.current = performance.now();
     lastScrollTopRef.current = 0;
     scrolledRef.current = false;
     navCollapsedRef.current = false;
+    gestureRef.current = { touching: false, lastY: 0, down: 0, up: 0 };
     setScrolled(false);
     setNavCollapsed(false);
     contentRef.current?.scrollTo({ top: 0 });
     if (tab !== "quran") setReaderOpen(false);
-    if (tab !== "home") setIbadahOpen(false);
+    if (tab !== "home") {
+      setIbadahOpen(false);
+      setQiblaOpen(false);
+    }
   }, [tab]);
+
+  const setNavCollapsedBoth = (value: boolean) => {
+    if (navCollapsedRef.current === value) return;
+    navCollapsedRef.current = value;
+    setNavCollapsed(value);
+  };
+
+  // Akumulasi jarak geser pengguna. Ciut hanya sesudah geser turun
+  // beneran cukup jauh dan halaman sudah turun, buka lagi sesudah
+  // geser naik. Sentuhan kecil atau layout berubah tidak cukup.
+  const noteUserScroll = (scrollDelta: number) => {
+    const gesture = gestureRef.current;
+    const top = contentRef.current?.scrollTop ?? 0;
+    if (scrollDelta > 0) {
+      gesture.down += scrollDelta;
+      gesture.up = 0;
+      if (gesture.down > 56 && top > 120) setNavCollapsedBoth(true);
+    } else if (scrollDelta < 0) {
+      gesture.up += -scrollDelta;
+      gesture.down = 0;
+      if (gesture.up > 24) setNavCollapsedBoth(false);
+    }
+  };
 
   const handleContentScroll = (event: UIEvent<HTMLElement>) => {
     const top = event.currentTarget.scrollTop;
-    const delta = top - lastScrollTopRef.current;
     const nextScrolled = top > 24;
     if (nextScrolled !== scrolledRef.current) {
       scrolledRef.current = nextScrolled;
       setScrolled(nextScrolled);
     }
-    // Scroll yang dipicu pindah menu sendiri (reset ke atas, tinggi
-    // konten berubah lalu posisi dijepit browser) bukan geseran
-    // pengguna, jangan sampai membuat navigasi mengecil. Mengecil
-    // hanya dari scroll ke bawah beneran di halaman ini.
-    const settlingAfterTabChange =
-      performance.now() - tabChangedAtRef.current < 400;
-    let nextCollapsed = navCollapsedRef.current;
-    if (top < 80) nextCollapsed = false;
-    else if (delta > 10 && !settlingAfterTabChange) nextCollapsed = true;
-    else if (delta < -10) nextCollapsed = false;
-    if (nextCollapsed !== navCollapsedRef.current) {
-      navCollapsedRef.current = nextCollapsed;
-      setNavCollapsed(nextCollapsed);
-    }
+    if (top < 80) setNavCollapsedBoth(false);
     lastScrollTopRef.current = top;
   };
 
@@ -612,24 +651,81 @@ export default function App() {
         ref={contentRef}
         className={`content${readerOpen ? " content-reader" : ""}`}
         onScroll={handleContentScroll}
+        onTouchStart={(event) => {
+          gestureRef.current.touching = true;
+          gestureRef.current.lastY = event.touches[0]?.clientY ?? 0;
+          gestureRef.current.down = 0;
+          gestureRef.current.up = 0;
+        }}
+        onTouchMove={(event) => {
+          const y = event.touches[0]?.clientY ?? gestureRef.current.lastY;
+          // Jari naik berarti halaman turun.
+          noteUserScroll(gestureRef.current.lastY - y);
+          gestureRef.current.lastY = y;
+        }}
+        onTouchEnd={() => {
+          gestureRef.current.touching = false;
+        }}
+        onWheel={(event) => noteUserScroll(event.deltaY)}
       >
         {tab === "home" && ibadahOpen ? (
-          <section className="page" aria-label="Tasbih dan khatam">
+          <section className="page" aria-label="Tasbih">
             <div className="home-head">
-              <h1 className="page-title salat-title">Tasbih &amp; Khatam</h1>
+              <h1 className="page-title salat-title">Tasbih</h1>
             </div>
-            <Ibadah
-              chapters={chapters}
-              lastRead={lastRead}
-              onContinueReading={() => {
-                setIbadahOpen(false);
-                openLastRead();
-              }}
-            />
+            <Ibadah />
             <button
               type="button"
               className="secondary-button"
               onClick={() => setIbadahOpen(false)}
+            >
+              Kembali ke Beranda
+            </button>
+          </section>
+        ) : tab === "home" && qiblaOpen ? (
+          <section className="page" aria-label="Kiblat">
+            <div className="home-head">
+              <h1 className="page-title salat-title">Kiblat</h1>
+            </div>
+            <div className="card">
+              {!hasPrayerLocation ? (
+                <>
+                  <p className="card-text">Pilih wilayah dulu di menu Salat.</p>
+                  <button
+                    type="button"
+                    className="primary-button"
+                    onClick={() => setTab("salat")}
+                  >
+                    Ke menu Salat
+                  </button>
+                </>
+              ) : settings.prayerUseLocation &&
+                settings.prayerLatitude !== null &&
+                settings.prayerLongitude !== null ? (
+                <Qibla
+                  latitude={settings.prayerLatitude}
+                  longitude={settings.prayerLongitude}
+                  label={settings.prayerLocationLabel || "lokasi saya"}
+                />
+              ) : prayerDay &&
+                prayerDay.latitude !== null &&
+                prayerDay.longitude !== null ? (
+                <Qibla
+                  latitude={prayerDay.latitude}
+                  longitude={prayerDay.longitude}
+                  label={prayerDay.city}
+                />
+              ) : (
+                <p className="card-text">
+                  Koordinat {settings.prayerCity} belum terbaca. Buka menu
+                  Salat, lalu kembali ke sini.
+                </p>
+              )}
+            </div>
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => setQiblaOpen(false)}
             >
               Kembali ke Beranda
             </button>
@@ -737,9 +833,9 @@ export default function App() {
                 <span className="quick-icon"><TasbihIcon /></span>
                 <span>Tasbih</span>
               </button>
-              <button type="button" className="quick-item" onClick={() => { setIbadahOpen(true); void refreshLastRead(); }}>
-                <span className="quick-icon"><KhatamIcon /></span>
-                <span>Khatam</span>
+              <button type="button" className="quick-item" onClick={() => setQiblaOpen(true)}>
+                <span className="quick-icon"><QiblaIcon /></span>
+                <span>Kiblat</span>
               </button>
             </div>
           </section>
@@ -817,7 +913,8 @@ export default function App() {
               ) : prayerDay ? (
                 prayerDay.times.map((time) => {
                   const isNext = upcoming?.label === time.label && !upcoming.tomorrow;
-                  const obligatory = time.key !== "Sunrise";
+                  const obligatory =
+                    time.key !== "Sunrise" && time.key !== "Imsak";
                   const soundOn = settings.adhanSound[time.key] === true;
                   return (
                     <div key={time.key} className={`prayer-row${isNext ? " prayer-row-next" : ""}`}>
@@ -847,7 +944,9 @@ export default function App() {
                               <span className="switch-thumb" />
                             </span>
                           </button>
-                        ) : null}
+                        ) : (
+                          <span className="adhan-switch-spacer" aria-hidden="true" />
+                        )}
                       </span>
                     </div>
                   );
@@ -857,100 +956,40 @@ export default function App() {
 
 
             <div className="card">
-              <h2 className="card-title">Kiblat</h2>
-              {!hasPrayerLocation ? (
-                <p className="card-text">
-                  Arah kiblat butuh lokasimu. Gunakan lokasi saya, atau isi
-                  wilayah manual di kartu Wilayah di bawah dulu.
-                </p>
-              ) : settings.prayerUseLocation &&
-                settings.prayerLatitude !== null &&
-                settings.prayerLongitude !== null ? (
-                <Qibla
-                  latitude={settings.prayerLatitude}
-                  longitude={settings.prayerLongitude}
-                  label={settings.prayerLocationLabel || "lokasi saya"}
-                />
-              ) : prayerDay &&
-                prayerDay.latitude !== null &&
-                prayerDay.longitude !== null ? (
-                <Qibla
-                  latitude={prayerDay.latitude}
-                  longitude={prayerDay.longitude}
-                  label={prayerDay.city}
-                />
-              ) : (
-                <p className="card-text">
-                  Koordinat {settings.prayerCity} belum terbaca. Coba muat
-                  ulang jadwalnya, atau gunakan lokasi saya di kartu Wilayah
-                  di bawah.
-                </p>
-              )}
-            </div>
-
-            <div className="card">
               <h2 className="card-title">Alarm azan</h2>
               <p className="card-text">
-                Notifikasi waktu salat selalu muncul. Saklar di tiap waktu
-                salat hanya mengatur bunyi azannya: nyala berarti azan
-                berkumandang penuh, mati berarti notifikasi saja tanpa
-                bunyi.
+                Notifikasi selalu muncul. Saklar jadwal = bunyi azan.
               </p>
               {!hasPrayerLocation ? (
-                <p className="card-text">
-                  Pilih lokasi saya atau isi wilayah manual dulu di bawah,
-                  baru alarm bisa dipasang.
-                </p>
+                <p className="card-text">Pilih wilayah dulu di bawah.</p>
               ) : !adhanNative.isAvailable() ? (
-                <p className="card-text">
-                  Alarm azan hanya tersedia di aplikasi Android Alqurany.
-                </p>
+                <p className="card-text">Hanya di aplikasi Android.</p>
               ) : (
                 <>
-                  <p className="card-text">
-                    Jadwal dipasang {ADHAN_DAYS_AHEAD} hari ke depan. Buka
-                    aplikasi berkala supaya jadwal berikutnya ikut
-                    terpasang. HP restart atau ganti zona waktu, alarm
-                    dipasang ulang sendiri.
-                  </p>
                   {adhanStatus && !adhanStatus.notificationsGranted ? (
-                    <>
-                      <p className="card-text">
-                        Izin notifikasi belum diberikan, notifikasi waktu
-                        salat tidak akan muncul.
-                      </p>
-                      <button
-                        type="button"
-                        className="secondary-button"
-                        onClick={() =>
-                          void adhanNative.requestNotifications().then(() =>
-                            adhanNative.getStatus().then(setAdhanStatus),
-                          )
-                        }
-                      >
-                        Izinkan notifikasi
-                      </button>
-                    </>
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      onClick={() =>
+                        void adhanNative.requestNotifications().then(() =>
+                          adhanNative.getStatus().then(setAdhanStatus),
+                        )
+                      }
+                    >
+                      Izinkan notifikasi
+                    </button>
                   ) : null}
                   {adhanStatus && !adhanStatus.exactAlarmGranted ? (
-                    <>
-                      <p className="card-text">
-                        Izin alarm tepat waktu belum diberikan, azan bisa
-                        terlambat atau tidak bunyi.
-                      </p>
-                      <button
-                        type="button"
-                        className="secondary-button"
-                        onClick={() => void adhanNative.openExactAlarmSettings()}
-                      >
-                        Izinkan alarm tepat waktu
-                      </button>
-                    </>
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      onClick={() => void adhanNative.openExactAlarmSettings()}
+                    >
+                      Izinkan alarm tepat waktu
+                    </button>
                   ) : null}
                   <p className="card-text">
-                    Di HP Xiaomi atau Redmi (MIUI), nyalakan juga autostart
-                    Alqurany dan matikan hemat baterai untuk aplikasi ini,
-                    supaya azan tidak dibunuh sistem.
+                    Xiaomi/Redmi: nyalakan autostart, matikan hemat baterai.
                   </p>
                   <div className="adhan-actions">
                     <button
@@ -958,7 +997,7 @@ export default function App() {
                       className="secondary-button"
                       onClick={() => void adhanNative.openAutostartSettings()}
                     >
-                      Pengaturan autostart
+                      Autostart
                     </button>
                     <button
                       type="button"
@@ -974,9 +1013,11 @@ export default function App() {
                       className="primary-button"
                       onClick={() => {
                         setAdhanMessage(null);
+                        setAdhanStopped(false);
                         void adhanNative
                           .requestNotifications()
                           .then(() => adhanNative.test(true))
+                          .then(() => adhanNative.getStatus().then(setAdhanStatus))
                           .catch((err: unknown) =>
                             setAdhanMessage(
                               err instanceof Error ? err.message : "Tes azan gagal.",
@@ -991,9 +1032,11 @@ export default function App() {
                       className="primary-button"
                       onClick={() => {
                         setAdhanMessage(null);
+                        setAdhanStopped(false);
                         void adhanNative
                           .requestNotifications()
                           .then(() => adhanNative.test(false))
+                          .then(() => adhanNative.getStatus().then(setAdhanStatus))
                           .catch((err: unknown) =>
                             setAdhanMessage(
                               err instanceof Error ? err.message : "Tes azan gagal.",
@@ -1003,14 +1046,27 @@ export default function App() {
                     >
                       Tes azan biasa
                     </button>
+                  </div>
+                  {adhanStatus?.playing ? (
                     <button
                       type="button"
-                      className="secondary-button"
-                      onClick={() => void adhanNative.stop()}
+                      className="primary-button adhan-stop"
+                      onClick={() => {
+                        void adhanNative.stop().then((wasPlaying) => {
+                          setAdhanStatus((prev) =>
+                            prev ? { ...prev, playing: false, playingLabel: "" } : prev,
+                          );
+                          if (wasPlaying) setAdhanStopped(true);
+                        });
+                      }}
                     >
                       Berhenti
                     </button>
-                  </div>
+                  ) : adhanStopped ? (
+                    <p className="card-text adhan-stopped" role="status">
+                      Azan berhenti.
+                    </p>
+                  ) : null}
                   {adhanMessage ? (
                     <p className="card-text" role="status">
                       {adhanMessage}

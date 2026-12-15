@@ -22,6 +22,8 @@ export interface AdhanStatus {
   notificationsGranted: boolean;
   scheduledCount: number;
   nextTriggerMillis: number;
+  playing: boolean;
+  playingLabel: string;
 }
 
 const OBLIGATORY_KEYS = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
@@ -76,7 +78,7 @@ interface AdhanPlugin {
   openAppSettings(): Promise<void>;
   openAutostartSettings(): Promise<void>;
   test(options: { fajr: boolean; label: string }): Promise<void>;
-  stop(): Promise<void>;
+  stop(): Promise<{ wasPlaying: boolean }>;
 }
 
 const nativePlugin = registerPlugin<AdhanPlugin>("Adhan");
@@ -135,8 +137,9 @@ export const adhanNative = {
     await nativePlugin.test({ fajr, label: fajr ? "Subuh" : "Zuhur" });
   },
 
-  async stop(): Promise<void> {
+  async stop(): Promise<boolean> {
     ensureNative();
-    await nativePlugin.stop();
+    const result = await nativePlugin.stop();
+    return result.wasPlaying;
   },
 };

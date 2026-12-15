@@ -10,13 +10,15 @@ dan Capacitor, dengan desain Liquid Glass yang tenang: kaca hanya di lapisan
 navigasi dan kontrol, area baca selalu solid dan kontras tinggi.
 
 Namanya Alqurany sejak 15 Des 2026, logo kubah kuning di atas rehal merah
-dengan bulan bintang di latar putih. Tema palet referensi Yaff: abu terang
-#C9D0D6, abu #6F7780, hijau lime terang #C7FF2E, hitam #0A0A0A, dan
-putih tulang #F7F7F1. Latar putih tulang dengan bentuk organik
-melengkung lime dan hitam di pojok pojok, versi SVG lokal ringan.
-Lime hanya aksen tombol dan penanda dengan tulisan hitam di atasnya.
-Kartu dan area baca tetap solid putih tulang supaya tulisan kebaca,
-bentuk latar hanya di pojok. Tema gelap hitam #0A0A0A aksen lime.
+dengan bulan bintang di latar putih. Tema Yaff: putih tulang #F7F7F1, hitam #0A0A0A, abu, dan aksen
+khaki sedang #9A8A70, tidak gelap tidak terang. Latar putih tulang
+dengan bentuk organik melengkung khaki dan hitam di pojok pojok,
+versi SVG lokal ringan. Khaki aksen tombol dan penanda dengan
+tulisan hitam di atasnya. Kartu dan area baca tetap solid putih
+tulang supaya tulisan kebaca, bentuk latar hanya di pojok. Tema
+gelap hitam #0A0A0A aksen khaki. Tulisan abu sekunder digelapkan
+supaya jelas terbaca orang tua, terang cokelat abu gelap dan gelap
+krem terang.
 Warna tajwid tidak ikut berubah.
 
 ## Status: 0.5.0, data bundel Kemenag
@@ -171,10 +173,10 @@ baru selalu mulai dari Beranda. Posisi tidak disimpan ke localStorage
 atau Preferences, sisa simpanan versi lama dibersihkan saat mulai.
 Terakhir baca dan bookmark tetap tersimpan di SQLite. Bar tahan ayat tampil di tengah
 layar dan tertutup dengan menekan di luarnya. Penjelasan tajwid melayang
-di bawah tanpa menggeser ayat. Warna UI palet abu terang, abu, hijau
-lime terang, hitam, dan putih tulang, latar bentuk organik melengkung
-lime dan hitam di pojok pojok, permukaan bacaan solid putih tulang,
-tema gelap hitam aksen lime.
+di bawah tanpa menggeser ayat. Warna UI putih tulang, hitam, abu, dan
+khaki sedang, latar bentuk organik melengkung khaki dan hitam di
+pojok pojok, permukaan bacaan solid putih tulang, tema gelap hitam
+aksen khaki.
 Pembuka aplikasi berlatar putih tulang dengan logo Alqurany sejak
 splash Android dan cat pertama WebView, tidak ada layar hitam kosong,
 dan Beranda tampil sebelum database dibuka. Keyboard muncul, navigasi bawah tetap
@@ -200,7 +202,8 @@ hemat baterai MIUI. Belum dites di HP Yaff.
 
 ## Kiblat dan pencarian ayat 15 Des 2026
 
-Kartu Kiblat di menu Salat: kompas arah Ka'bah dari koordinat lokasi
+Menu Kiblat sendiri dari Akses cepat Beranda: kompas arah Ka'bah
+dari koordinat lokasi
 saya, atau koordinat wilayah manual dari meta Aladhan. Sudut derajat
 dari utara, arah mata angin, dan jarak ke Ka'bah ditampilkan, hitungan
 lokal tanpa internet. Jarum kompas dari sensor HP dihaluskan, penanda
@@ -220,7 +223,7 @@ di HP Yaff.
 
 ## Tasbih dan khatam 15 Des 2026
 
-Halaman Tasbih & Khatam dibuka dari Akses cepat Beranda. Tasbih
+Halaman Tasbih dibuka dari Akses cepat Beranda. Tasbih
 penghitung besar gampang diketuk dengan getar halus tiap ketuk bila
 HP mendukung, target 33, 99, 100, atau bebas, tanda target tercapai,
 label dzikir diketik sendiri pengguna dan bawaan kosong, hitungan
@@ -228,10 +231,24 @@ tersimpan lokal, riwayat ketukan hari ini, mundur 1, dan ulang dari
 awal dengan konfirmasi. Aplikasi tidak menyediakan daftar dzikir,
 doa, atau Asmaul Husna karena data JSON dari Yaff belum ada.
 
-Khatam target 30, 60, 90 hari atau target sendiri, hitungan hari
-mulai dari hari target dipilih. Progres dari tanda terakhir dibaca
-yang benar-benar ditandai pengguna: sudah sampai surah dan ayat
-mana, persen dari 6.236 ayat, sisa ayat, sisa hari, dan perkiraan
-ayat per hari biar selesai tepat waktu, termasuk pesan bila target
-sudah lewat. Tombol Lanjut baca membuka tanda terakhir dibaca.
-Data tersimpan lokal di perangkat. Belum dites di HP Yaff.
+Khatam ringkas di kanan judul Al-Qur'an, halaman khatam sendiri
+dihapus: persen progres, sisa hari, batang progres, pilih target
+30, 60, atau 90 hari, dan perkiraan ayat per hari, tanpa bacaan
+berlebih. Progres dari tanda terakhir dibaca yang benar-benar
+ditandai pengguna. Data tersimpan lokal. Belum dites di HP Yaff.
+
+## Koreksi 15 Des 2026 sore
+
+Atas tes HP Yaff: tombol Berhenti azan hanya tampil pas azan
+benar-benar bunyi, ditekan langsung berhenti dan muncul tulisan
+"Azan berhenti." sebentar. Tulisan alarm azan dipangkas singkat.
+Jadwal salat balik rapi seperti semula, saklar azan kecil di kanan
+jam, dan Imsak ditambah dari data Aladhan yang sama. Kiblat menu
+sendiri dari Akses cepat Beranda dengan sensor kompas native
+Android (rotation vector, cadangan accelerometer dan magnetometer)
+supaya cepat kebaca di MIUI, DeviceOrientation hanya cadangan web.
+Warna ijo stabilo diganti khaki sedang termasuk bentuk latarnya.
+Navigasi bawah hanya ciut dari gestur geser pengguna beneran,
+bukan event scroll dari muat data atau perubahan layout, dan blur
+kacanya ditambah dengan latar kaca lebih tembus supaya blur
+kelihatan. Belum dites di HP Yaff.

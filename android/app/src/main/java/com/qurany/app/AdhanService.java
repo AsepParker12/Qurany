@@ -42,6 +42,19 @@ public class AdhanService extends Service {
     private static final int NOTIFICATION_ID = 4201;
     private static final int NOTIFY_ONLY_BASE_ID = 4300;
 
+    // Keadaan bunyi untuk tombol Berhenti di aplikasi: tombol hanya
+    // tampil pas azan benar-benar bunyi.
+    private static volatile boolean playing = false;
+    private static volatile String playingLabel = "";
+
+    public static boolean isPlaying() {
+        return playing;
+    }
+
+    public static String playingLabel() {
+        return playingLabel;
+    }
+
     private MediaPlayer player;
     private PowerManager.WakeLock wakeLock;
     private AudioManager audioManager;
@@ -171,11 +184,11 @@ public class AdhanService extends Service {
             startForeground(NOTIFICATION_ID, notification);
         }
 
-        playAdhan(fajr);
+        playAdhan(fajr, label);
         return START_NOT_STICKY;
     }
 
-    private void playAdhan(boolean fajr) {
+    private void playAdhan(boolean fajr, String label) {
         stopPlayback();
 
         PowerManager power = (PowerManager) getSystemService(Context.POWER_SERVICE);
@@ -203,10 +216,14 @@ public class AdhanService extends Service {
         int resource = fajr ? R.raw.azan_subuh : R.raw.azan_biasa;
         player = MediaPlayer.create(this, resource, attributes, 0);
         if (player == null) {
+            playing = false;
+            playingLabel = "";
             stopForeground(STOP_FOREGROUND_REMOVE);
             stopSelf();
             return;
         }
+        playing = true;
+        playingLabel = label;
         player.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK);
         player.setOnCompletionListener(mp -> {
             stopPlayback();
@@ -223,6 +240,8 @@ public class AdhanService extends Service {
     }
 
     private void stopPlayback() {
+        playing = false;
+        playingLabel = "";
         if (player != null) {
             try {
                 if (player.isPlaying()) {

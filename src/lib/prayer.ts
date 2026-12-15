@@ -20,6 +20,7 @@ export interface PrayerDay {
 }
 
 const ORDER: { key: string; label: string }[] = [
+  { key: "Imsak", label: "Imsak" },
   { key: "Fajr", label: "Subuh" },
   { key: "Sunrise", label: "Terbit" },
   { key: "Dhuhr", label: "Zuhur" },
@@ -124,7 +125,7 @@ function readCache(city: string, country: string, date: Date): PrayerDay | null 
       parsed.city.toLowerCase() === city.toLowerCase() &&
       parsed.country.toLowerCase() === country.toLowerCase() &&
       Array.isArray(parsed.times) &&
-      parsed.times.length > 0 &&
+      parsed.times.some((time) => time.key === "Imsak") &&
       typeof parsed.latitude === "number" &&
       typeof parsed.longitude === "number"
     ) {

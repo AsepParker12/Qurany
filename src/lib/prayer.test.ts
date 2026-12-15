@@ -5,6 +5,7 @@ const payload = {
   code: 200,
   data: {
     timings: {
+      Imsak: "04:50",
       Fajr: "05:00",
       Sunrise: "06:24",
       Dhuhr: "12:21",
@@ -21,6 +22,7 @@ describe("parsePrayerDay", () => {
   it("mengurutkan jadwal dan membaca Hijriah", () => {
     const day = parsePrayerDay(payload, "Binjai", "Indonesia", new Date(2026, 11, 15));
     expect(day.times.map((time) => time.label)).toEqual([
+      "Imsak",
       "Subuh",
       "Terbit",
       "Zuhur",

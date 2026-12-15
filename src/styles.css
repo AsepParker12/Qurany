@@ -12,7 +12,7 @@
   --accent-2: #6f7780;
   --accent-3: #c9d0d6;
   --deep: #0a0a0a;
-  --gold: #c7ff2e;
+  --gold: #9a8a70;
   --bg: #f7f7f1;
   --surface: #f7f7f1;
   --ink: #0a0a0a;
@@ -37,7 +37,7 @@
   --accent-2: #6f7780;
   --accent-3: #c9d0d6;
   --deep: #0a0a0a;
-  --gold: #c7ff2e;
+  --gold: #9a8a70;
   --bg: #f7f7f1;
   --surface: #f7f7f1;
   --ink: #0a0a0a;
@@ -55,11 +55,11 @@
   --surface: #161616;
   --ink: #f7f7f1;
   --muted: #c9d0d6;
-  --accent: #c7ff2e;
+  --accent: #9a8a70;
   --accent-2: #c9d0d6;
   --accent-3: #6f7780;
-  --deep: #c7ff2e;
-  --gold: #c7ff2e;
+  --deep: #9a8a70;
+  --gold: #9a8a70;
   --glass-bg: rgba(22, 40, 63, 0.6);
   --glass-border: rgba(255, 255, 255, 0.2);
   --glass-solid: #161616;
@@ -221,7 +221,7 @@ button {
 }
 
 :root[data-theme="dark"] .tagline {
-  color: #c7ff2e;
+  color: #9a8a70;
 }
 
 .page-title {
@@ -509,7 +509,7 @@ button {
 }
 
 :root[data-theme="dark"] .secondary-button {
-  color: #c7ff2e;
+  color: #9a8a70;
 }
 
 .secondary-button:active {
@@ -603,7 +603,7 @@ button {
 }
 
 :root[data-theme="dark"] .list-number {
-  color: #c7ff2e;
+  color: #9a8a70;
 }
 
 .list-main {
@@ -650,7 +650,7 @@ button {
 }
 
 :root[data-theme="dark"] .history-item {
-  color: #c7ff2e;
+  color: #9a8a70;
 }
 
 .back-button {
@@ -665,7 +665,7 @@ button {
 }
 
 :root[data-theme="dark"] .back-button {
-  color: #c7ff2e;
+  color: #9a8a70;
 }
 
 .reader-meta {
@@ -784,7 +784,7 @@ button {
 }
 
 :root[data-theme="dark"] .verse-action {
-  color: #c7ff2e;
+  color: #9a8a70;
 }
 
 .verse-action:active {
@@ -970,7 +970,7 @@ button.next-prayer-card:active {
 }
 
 :root[data-theme="dark"] .progress-ring {
-  color: #c7ff2e;
+  color: #9a8a70;
 }
 
 .progress-ring svg {
@@ -1111,7 +1111,7 @@ button.next-prayer-card:active {
 }
 
 :root[data-theme="dark"] .prayer-row-next {
-  color: #c7ff2e;
+  color: #9a8a70;
 }
 
 .prayer-row-next .prayer-time {
@@ -2283,19 +2283,18 @@ textarea {
   background: rgba(91, 107, 122, 0.16);
 }
 
-/* Tema palet referensi Yaff 15 Des 2026: #C9D0D6 abu terang,
-   #6F7780 abu, #C7FF2E hijau lime terang, #0A0A0A hitam, dan
-   #F7F7F1 putih tulang. Latar bentuk organik melengkung lime dan
-   hitam di pojok pojok seperti foto referensi, versi SVG lokal
-   ringan. Lime hanya aksen tombol dan penanda dengan tulisan
-   hitam di atasnya. Kartu bacaan solid, tajwid tidak diubah. */
+/* Tema Yaff 15 Des 2026: putih tulang, hitam, abu, aksen khaki
+   sedang #9A8A70 (tidak gelap, tidak terang), latar bentuk organik
+   khaki dan hitam di pojok. Ijo stabilo ditolak Yaff, biru Facebook
+   dibatalkan. Tulisan di atas khaki hitam biar terbaca. Kartu
+   bacaan solid, tajwid tidak diubah. */
 :root,
 :root[data-theme="light"] {
   --accent: #0a0a0a;
   --accent-2: #6f7780;
   --accent-3: #c9d0d6;
   --deep: #0a0a0a;
-  --gold: #c7ff2e;
+  --gold: #9a8a70;
   --bg: #f7f7f1;
   --surface: #f7f7f1;
   --ink: #0a0a0a;
@@ -2312,11 +2311,11 @@ textarea {
   --surface: #161616;
   --ink: #f7f7f1;
   --muted: #c9d0d6;
-  --accent: #c7ff2e;
+  --accent: #9a8a70;
   --accent-2: #c9d0d6;
   --accent-3: #6f7780;
-  --deep: #c7ff2e;
-  --gold: #c7ff2e;
+  --deep: #9a8a70;
+  --gold: #9a8a70;
   --glass-bg: rgba(10, 10, 10, 0.62);
   --glass-border: rgba(201, 208, 214, 0.28);
   --glass-solid: #161616;
@@ -2328,14 +2327,14 @@ textarea {
   background: var(--bg);
 }
 .backdrop::before {
-  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22420%22%20height%3D%22840%22%20viewBox%3D%220%200%20420%20840%22%3E%3Cpath%20d%3D%22M0%200%20H196%20C156%2054%20112%2030%2076%2080%20C42%20126%200%20104%200%20154%20Z%22%20fill%3D%22%23C7FF2E%22%2F%3E%3Cpath%20d%3D%22M420%20196%20C386%20222%20372%20276%20382%20340%20C404%20314%20420%20292%20420%20258%20Z%22%20fill%3D%22%23C7FF2E%22%2F%3E%3Cpath%20d%3D%22M424%20322%20C394%20354%20368%20394%20360%20448%22%20fill%3D%22none%22%20stroke%3D%22%230A0A0A%22%20stroke-width%3D%2234%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M420%20840%20V694%20C362%20686%20332%20728%20302%20780%20C278%20822%20302%20840%20344%20840%20Z%22%20fill%3D%22%230A0A0A%22%2F%3E%3Cpath%20d%3D%22M0%20840%20V786%20C46%20796%2072%20818%2086%20840%20Z%22%20fill%3D%22%23C9D0D6%22%20fill-opacity%3D%220.85%22%2F%3E%3C%2Fsvg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22420%22%20height%3D%22840%22%20viewBox%3D%220%200%20420%20840%22%3E%3Cpath%20d%3D%22M0%200%20H196%20C156%2054%20112%2030%2076%2080%20C42%20126%200%20104%200%20154%20Z%22%20fill%3D%22%239A8A70%22%2F%3E%3Cpath%20d%3D%22M420%20196%20C386%20222%20372%20276%20382%20340%20C404%20314%20420%20292%20420%20258%20Z%22%20fill%3D%22%239A8A70%22%2F%3E%3Cpath%20d%3D%22M424%20322%20C394%20354%20368%20394%20360%20448%22%20fill%3D%22none%22%20stroke%3D%22%230A0A0A%22%20stroke-width%3D%2234%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M420%20840%20V694%20C362%20686%20332%20728%20302%20780%20C278%20822%20302%20840%20344%20840%20Z%22%20fill%3D%22%230A0A0A%22%2F%3E%3Cpath%20d%3D%22M0%20840%20V786%20C46%20796%2072%20818%2086%20840%20Z%22%20fill%3D%22%23C9D0D6%22%20fill-opacity%3D%220.85%22%2F%3E%3C%2Fsvg%3E");
   background-size: cover;
   background-position: center top;
   background-repeat: no-repeat;
   opacity: 1;
 }
 :root[data-theme="dark"] .backdrop::before {
-  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22420%22%20height%3D%22840%22%20viewBox%3D%220%200%20420%20840%22%3E%3Cpath%20d%3D%22M0%200%20H196%20C156%2054%20112%2030%2076%2080%20C42%20126%200%20104%200%20154%20Z%22%20fill%3D%22%23C7FF2E%22%2F%3E%3Cpath%20d%3D%22M420%20196%20C386%20222%20372%20276%20382%20340%20C404%20314%20420%20292%20420%20258%20Z%22%20fill%3D%22%23C7FF2E%22%2F%3E%3Cpath%20d%3D%22M424%20322%20C394%20354%20368%20394%20360%20448%22%20fill%3D%22none%22%20stroke%3D%22%236F7780%22%20stroke-width%3D%2234%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M420%20840%20V694%20C362%20686%20332%20728%20302%20780%20C278%20822%20302%20840%20344%20840%20Z%22%20fill%3D%22%236F7780%22%2F%3E%3Cpath%20d%3D%22M0%20840%20V786%20C46%20796%2072%20818%2086%20840%20Z%22%20fill%3D%22%23C9D0D6%22%20fill-opacity%3D%220.5%22%2F%3E%3C%2Fsvg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22420%22%20height%3D%22840%22%20viewBox%3D%220%200%20420%20840%22%3E%3Cpath%20d%3D%22M0%200%20H196%20C156%2054%20112%2030%2076%2080%20C42%20126%200%20104%200%20154%20Z%22%20fill%3D%22%239A8A70%22%2F%3E%3Cpath%20d%3D%22M420%20196%20C386%20222%20372%20276%20382%20340%20C404%20314%20420%20292%20420%20258%20Z%22%20fill%3D%22%239A8A70%22%2F%3E%3Cpath%20d%3D%22M424%20322%20C394%20354%20368%20394%20360%20448%22%20fill%3D%22none%22%20stroke%3D%22%236F7780%22%20stroke-width%3D%2234%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M420%20840%20V694%20C362%20686%20332%20728%20302%20780%20C278%20822%20302%20840%20344%20840%20Z%22%20fill%3D%22%236F7780%22%2F%3E%3Cpath%20d%3D%22M0%20840%20V786%20C46%20796%2072%20818%2086%20840%20Z%22%20fill%3D%22%23C9D0D6%22%20fill-opacity%3D%220.5%22%2F%3E%3C%2Fsvg%3E");
 }
 .wordmark-y {
   color: var(--ink);
@@ -2344,7 +2343,7 @@ textarea {
   color: var(--ink);
 }
 :root[data-theme="dark"] .tagline {
-  color: #c7ff2e;
+  color: #9a8a70;
 }
 .card,
 .list-card,
@@ -2368,22 +2367,22 @@ textarea {
   box-shadow: 0 14px 30px rgba(10, 10, 10, 0.22);
 }
 .next-prayer-label {
-  color: #c7ff2e;
+  color: #9a8a70;
 }
 .next-prayer-count {
   color: #c9d0d6;
 }
 .next-prayer-chevron {
-  background: #c7ff2e;
-  border-color: #c7ff2e;
+  background: #9a8a70;
+  border-color: #9a8a70;
   color: #0a0a0a;
 }
 .primary-button {
-  background: #c7ff2e;
+  background: #9a8a70;
   color: #0a0a0a;
 }
 .switch-on {
-  background: #c7ff2e;
+  background: #9a8a70;
 }
 .switch-on .switch-thumb {
   background: #0a0a0a;
@@ -2429,26 +2428,26 @@ textarea {
 :root[data-theme="dark"] .quick-item:nth-child(3) .quick-icon,
 :root[data-theme="dark"] .quick-item:nth-child(4) .quick-icon {
   color: #0a0a0a;
-  background: #c7ff2e;
+  background: #9a8a70;
 }
 .list-number {
   background: #c9d0d6;
   color: #0a0a0a;
 }
 :root[data-theme="dark"] .list-number {
-  background: #c7ff2e;
+  background: #9a8a70;
 }
 .progress-ring {
   color: #0a0a0a;
 }
 :root[data-theme="dark"] .progress-ring {
-  color: #c7ff2e;
+  color: #9a8a70;
 }
 .ring-track {
   stroke: #c9d0d6;
 }
 .ring-value {
-  stroke: #c7ff2e;
+  stroke: #9a8a70;
 }
 .prayer-row-next {
   color: #0a0a0a;
@@ -2457,11 +2456,11 @@ textarea {
   color: #f7f7f1;
 }
 .prayer-row-next .prayer-time {
-  background: #c7ff2e;
+  background: #9a8a70;
   color: #0a0a0a;
 }
 .verse-action[aria-pressed="true"] {
-  background: #c7ff2e;
+  background: #9a8a70;
   color: #0a0a0a;
 }
 .logo-mark,
@@ -2470,7 +2469,7 @@ textarea {
   background: #ffffff;
 }
 :root[data-theme="dark"] .nav-collapsed-button {
-  color: #c7ff2e;
+  color: #9a8a70;
 }
 
 /* Alarm azan: saklar bunyi di baris jadwal dan tombol tes. */
@@ -2513,8 +2512,8 @@ textarea {
   flex: none;
 }
 .qibla-aligned {
-  border-color: #c7ff2e;
-  box-shadow: 0 0 0 4px rgba(199, 255, 46, 0.45);
+  border-color: #9a8a70;
+  box-shadow: 0 0 0 4px rgba(154, 138, 112, 0.5);
 }
 .qibla-pointer {
   position: absolute;
@@ -2569,7 +2568,7 @@ textarea {
   margin: -17px 0 0 -17px;
   border-radius: 50%;
   background: #0a0a0a;
-  color: #c7ff2e;
+  color: #9a8a70;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2595,7 +2594,7 @@ textarea {
   font-size: 17px;
 }
 
-/* Pencarian ayat: hasil dengan kata cocok ditandai lime. */
+/* Pencarian ayat: hasil dengan kata cocok ditandai khaki. */
 .verse-search {
   display: flex;
   flex-direction: column;
@@ -2647,7 +2646,7 @@ textarea {
   line-height: 1.55;
 }
 .search-mark {
-  background: #c7ff2e;
+  background: #9a8a70;
   color: #0a0a0a;
   border-radius: 4px;
   padding: 0 2px;
@@ -2696,7 +2695,7 @@ textarea {
   color: #c9d0d6;
 }
 .tasbih-reached {
-  background: #c7ff2e;
+  background: #9a8a70;
   color: #0a0a0a;
 }
 .tasbih-reached .tasbih-target {
@@ -2714,7 +2713,7 @@ textarea {
   height: 100%;
   min-width: 0;
   border-radius: 999px;
-  background: #c7ff2e;
+  background: #9a8a70;
   transition: width 0.4s var(--spring);
 }
 .khatam-custom {
@@ -2730,4 +2729,191 @@ textarea {
 .segmented-3 .segmented-active,
 .segmented-4 .segmented-active {
   background: var(--deep);
+}
+
+/* Koreksi Yaff 15 Des 2026 sore: khaki sedang, abu sekunder gelap,
+   blur navigasi ditambah, saklar jadwal kecil, khatam ringkas. */
+
+/* Tulisan abu sekunder digelapkan supaya jelas terbaca orang tua.
+   Terang: cokelat abu gelap di atas putih tulang. Gelap: krem
+   terang di atas hitam. Tajwid tidak disentuh. */
+:root,
+:root[data-theme="light"] {
+  --muted: #453d31;
+  --accent-2: #5c5142;
+  --glass-bg: rgba(247, 247, 241, 0.38);
+  --glass-border: rgba(69, 61, 49, 0.28);
+}
+:root[data-theme="dark"] {
+  --muted: #ddd6c7;
+  --accent-2: #cbbfa8;
+  --glass-bg: rgba(24, 21, 17, 0.42);
+  --glass-border: rgba(221, 214, 199, 0.32);
+}
+.card-text,
+.setting-desc,
+.list-sub,
+.search-label,
+.home-date,
+.greeting {
+  color: var(--muted);
+}
+.text-input::placeholder {
+  color: var(--muted);
+  opacity: 0.85;
+}
+
+/* Kaca blur ditambah lagi. Latar kaca dibuat lebih tembus supaya
+   blur di belakangnya benar-benar kelihatan, sebelumnya latar
+   0,72 terlalu pekat jadi navigasi kelihatan solid tanpa blur. */
+.glass {
+  -webkit-backdrop-filter: blur(48px) saturate(190%);
+  backdrop-filter: blur(48px) saturate(190%);
+}
+.bottom-nav,
+.nav-collapsed-button,
+.header-bg {
+  -webkit-backdrop-filter: blur(52px) saturate(200%);
+  backdrop-filter: blur(52px) saturate(200%);
+}
+.bottom-nav {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 18px 44px rgba(10, 10, 10, 0.22);
+  /* Tanpa overshoot spring, navigasi tidak memantul naik. */
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.28s ease,
+    visibility 0.28s;
+}
+.nav-collapsed-button {
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease;
+}
+.nav-item {
+  color: var(--muted);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background: rgba(247, 247, 241, 0.9);
+  }
+  :root[data-theme="dark"] .glass {
+    background: rgba(24, 21, 17, 0.92);
+  }
+}
+:root.reduce-transparency .glass {
+  background: var(--glass-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Saklar azan kecil rapi, jadwal balik seperti semula. Akar bentuk
+   aneh di screenshot: span saklar tidak display block di dalam
+   tombol, jadi track-nya kolaps tinggal lingkaran putih. */
+.switch {
+  display: block;
+}
+.prayer-row {
+  padding: 15px 2px;
+}
+.prayer-row-end {
+  gap: 10px;
+}
+.adhan-switch {
+  padding: 4px;
+  flex: none;
+}
+.adhan-switch .switch {
+  width: 42px;
+  height: 25px;
+  padding: 3px;
+}
+.adhan-switch .switch-thumb {
+  width: 19px;
+  height: 19px;
+}
+.adhan-switch .switch-on .switch-thumb {
+  transform: translateX(17px);
+}
+.adhan-switch-spacer {
+  width: 50px;
+  flex: none;
+}
+.adhan-stop {
+  margin-top: 12px;
+}
+.adhan-stop:active {
+  transform: scale(0.96);
+}
+.adhan-stopped {
+  margin-top: 12px;
+  text-align: center;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+/* Khatam ringkas di kanan judul Al-Qur'an. */
+.quran-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+.quran-head .page-title {
+  flex: none;
+}
+.khatam-compact {
+  flex: 1;
+  min-width: 0;
+  max-width: 212px;
+  margin-top: 8px;
+}
+.khatam-compact-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.khatam-compact-time {
+  color: var(--muted);
+  font-weight: 700;
+}
+.khatam-bar-compact {
+  height: 9px;
+  margin: 7px 0;
+}
+.khatam-targets {
+  display: flex;
+  gap: 6px;
+}
+.khatam-target {
+  flex: 1;
+  padding: 6px 0;
+  border-radius: 999px;
+  background: rgba(154, 138, 112, 0.22);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.khatam-target-active {
+  background: #9a8a70;
+  color: #171208;
+}
+.khatam-compact-sub {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+/* Tombol tasbih agak dibesarkan. */
+.tasbih-counter {
+  min-height: 300px;
+}
+.tasbih-count {
+  font-size: 104px;
 }

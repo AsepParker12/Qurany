@@ -66,6 +66,12 @@
         </provider>
     </application>
 
+    <!-- Kompas kiblat, tidak wajib: HP tanpa sensor tetap dapat
+         sudut kiblatnya. -->
+    <uses-feature
+        android:name="android.hardware.sensor.compass"
+        android:required="false" />
+
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />

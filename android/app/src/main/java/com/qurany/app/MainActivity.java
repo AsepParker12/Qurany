@@ -14,6 +14,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(MurotalPlugin.class);
         registerPlugin(SharePlugin.class);
         registerPlugin(AdhanPlugin.class);
+        registerPlugin(CompassPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }
