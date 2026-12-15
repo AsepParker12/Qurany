@@ -2,6 +2,7 @@ import { App as CapacitorApp } from "@capacitor/app";
 import { useCallback, useEffect, useRef, useState, type UIEvent } from "react";
 import Quran, { type ReaderTarget } from "./features/Quran";
 import { RECITERS } from "./lib/audio";
+import { IZHAR_NOTE, TAJWEED_RULE_INFO } from "./lib/tajweed";
 import { getChapters, getLastRead, type LastRead } from "./lib/db";
 import type { Chapter } from "./lib/quran";
 import {
@@ -24,7 +25,7 @@ import {
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.7.0";
+const APP_VERSION = "0.8.0";
 
 function LogoMark() {
   return (
@@ -142,6 +143,8 @@ export default function App() {
   const [prayerError, setPrayerError] = useState<string | null>(null);
   const [prayerLoading, setPrayerLoading] = useState(true);
   const [cityDraft, setCityDraft] = useState("");
+  const [legendOpen, setLegendOpen] = useState(false);
+  const [legendRule, setLegendRule] = useState<string | null>(null);
   const [countryDraft, setCountryDraft] = useState("");
   const tabRef = useRef<Tab>("home");
   tabRef.current = tab;
@@ -435,7 +438,6 @@ export default function App() {
           <Quran
             reciterId={settings.reciterId}
             tajweedEnabled={settings.tajweedEnabled}
-            onTajweedChange={(tajweedEnabled) => update({ tajweedEnabled })}
             arabicFontSize={settings.arabicFontSize}
             translationFontSize={settings.translationFontSize}
             showTranslation={settings.showTranslation}
@@ -613,6 +615,48 @@ export default function App() {
                 checked={settings.tajweedEnabled}
                 onChange={(tajweedEnabled) => update({ tajweedEnabled })}
               />
+              <button
+                type="button"
+                className="secondary-button legend-toggle"
+                aria-expanded={legendOpen}
+                onClick={() => setLegendOpen((value) => !value)}
+              >
+                {legendOpen ? "Tutup legenda warna" : "Legenda warna tajwid"}
+              </button>
+              {legendOpen ? (
+                <div className="tajweed-legend">
+                  <p className="card-text">
+                    Ketuk nama hukum untuk penjelasan. Di halaman baca, ketuk
+                    langsung bagian berwarna di ayat juga bisa.
+                  </p>
+                  <ul className="legend-list">
+                    {Object.entries(TAJWEED_RULE_INFO).map(([rule, info]) => (
+                      <li key={rule}>
+                        <button
+                          type="button"
+                          className="legend-item"
+                          aria-expanded={legendRule === rule}
+                          onClick={() =>
+                            setLegendRule(legendRule === rule ? null : rule)
+                          }
+                        >
+                          <span
+                            className={`legend-swatch tj-${rule}`}
+                            aria-hidden="true"
+                          />
+                          {info.name}
+                        </button>
+                        {legendRule === rule ? (
+                          <p className="card-text legend-explain">
+                            {info.explanation}
+                          </p>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="card-text">{IZHAR_NOTE}</p>
+                </div>
+              ) : null}
               <Toggle
                 label="Tampilkan arti"
                 description="Matikan untuk membaca huruf Arab saja tanpa terjemahan."

@@ -1635,3 +1635,198 @@ button.next-prayer-card:active {
 .font-control {
   margin-top: 14px;
 }
+
+/* Batch UI dan murotal 15 Des 2026 atas daftar Yaff. */
+.glass {
+  -webkit-backdrop-filter: blur(38px) saturate(190%);
+  backdrop-filter: blur(38px) saturate(190%);
+}
+:root[data-theme="light"] {
+  --glass-bg: rgba(248, 243, 232, 0.4);
+}
+:root[data-theme="dark"] {
+  --glass-bg: rgba(51, 41, 29, 0.4);
+}
+:root.reduce-transparency .glass {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--glass-solid);
+}
+
+/* Toolbar halaman baca: satu kapsul utuh, saat scroll mata dan murotal
+   memisah tetap melayang, sisanya menyusut ke samping sampai hilang. */
+.reader-toolbar {
+  padding: 0;
+  gap: 0;
+  background: none;
+  border: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  justify-content: flex-end;
+}
+.toolbar-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 999px 0 0 999px;
+  overflow: hidden;
+  transform-origin: left center;
+  transition:
+    flex-grow 0.45s var(--spring),
+    opacity 0.3s ease,
+    transform 0.45s var(--spring),
+    padding 0.45s var(--spring),
+    margin 0.45s var(--spring);
+}
+.toolbar-float {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px 7px 4px;
+  border-radius: 0 999px 999px 0;
+  transition:
+    border-radius 0.45s var(--spring),
+    padding 0.45s var(--spring),
+    margin 0.45s var(--spring),
+    transform 0.45s var(--spring);
+}
+.reader-toolbar-compact .toolbar-main {
+  flex-grow: 0;
+  flex-basis: 0;
+  width: 0;
+  padding-left: 0;
+  padding-right: 0;
+  margin-right: 0;
+  opacity: 0;
+  transform: scaleX(0.6);
+  pointer-events: none;
+  border-width: 0;
+}
+.reader-toolbar-compact .toolbar-float {
+  border-radius: 999px;
+  padding-left: 9px;
+  box-shadow: 0 12px 30px rgba(74, 59, 42, 0.2);
+}
+
+/* Pemilih surah di atas halaman baca */
+.surah-picker-button {
+  font-size: 17px;
+}
+.surah-picker-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgba(46, 36, 24, 0.38);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: calc(env(safe-area-inset-top, 0px) + 84px) 16px 24px;
+  animation: surah-pill-in 0.35s var(--spring);
+}
+.surah-picker {
+  width: min(560px, 100%);
+  max-height: min(72vh, 640px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 28px;
+  padding: 16px;
+  box-shadow: 0 24px 60px rgba(46, 36, 24, 0.35);
+}
+.surah-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 4px 12px;
+  font-size: 18px;
+}
+.surah-picker-list {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.surah-picker-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  padding: 12px 8px;
+  border-radius: 18px;
+  color: var(--ink);
+  transition: background 0.2s ease, transform 0.2s var(--spring);
+}
+.surah-picker-item:active {
+  transform: scale(0.985);
+}
+.surah-picker-active {
+  background: rgba(148, 132, 115, 0.22);
+}
+
+/* Bismillah pembuka surah, bukan ayat, tanpa nomor */
+.bismillah-card {
+  text-align: center;
+}
+.bismillah-arabic {
+  text-align: center;
+}
+.bismillah-translation {
+  text-align: center;
+}
+.reader-notice {
+  margin: 12px 4px 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.tajweed-explain {
+  position: sticky;
+  bottom: 96px;
+  z-index: 5;
+  margin-top: 12px;
+  border-radius: 22px;
+  padding: 14px 16px;
+  box-shadow: 0 16px 40px rgba(74, 59, 42, 0.25);
+}
+
+/* Animasi pemutar: masuk membesar dari tengah bawah, berhenti mengecil
+   ke tengah bawah lalu menghilang ke bawah. Kurangi Animasi mematikan
+   animasi lewat aturan global reduce-motion. */
+.mini-player {
+  transform-origin: center bottom;
+  animation: mini-player-in 0.42s var(--spring);
+}
+@keyframes mini-player-in {
+  from {
+    opacity: 0;
+    transform: translateY(56px) scale(0.72);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.mini-player-closing {
+  animation: mini-player-out 0.34s ease-in forwards;
+  pointer-events: none;
+}
+@keyframes mini-player-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(72px) scale(0.62);
+  }
+}
+.legend-toggle {
+  margin: 4px 0 8px;
+}
+.legend-explain {
+  margin: 2px 4px 10px 30px;
+}

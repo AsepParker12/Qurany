@@ -16,18 +16,17 @@ import {
 } from "../lib/db";
 import {
   applyColorSpans,
-  buildLegend,
   findExtraMarkSpans,
   findIzharSpans,
   findSuperscriptAlefSpans,
   findWaqfSpans,
   loadTajweedBundle,
-  IZHAR_NOTE,
   TAJWEED_RULE_INFO,
   type ColorSpan,
   type TajweedBundle,
 } from "../lib/tajweed";
 import { reciterName, verseAudioUrl } from "../lib/audio";
+import { murotalNative } from "../lib/murotalNative";
 import {
   parseVerseKey,
   type Chapter,
@@ -43,7 +42,6 @@ export interface ReaderTarget {
 interface QuranProps {
   reciterId: string;
   tajweedEnabled: boolean;
-  onTajweedChange: (enabled: boolean) => void;
   arabicFontSize: number;
   translationFontSize: number;
   showTranslation: boolean;
@@ -62,7 +60,6 @@ const PAGE_SIZE = 40;
 export default function Quran({
   reciterId,
   tajweedEnabled,
-  onTajweedChange,
   arabicFontSize,
   translationFontSize,
   showTranslation,
@@ -167,9 +164,9 @@ export default function Quran({
         chapter={chapter ?? null}
         initialVerse={view.verse}
         translationId={translationId}
+        chapters={chapters}
         reciterId={reciterId}
         tajweedEnabled={tajweedEnabled}
-        onTajweedChange={onTajweedChange}
         arabicFontSize={arabicFontSize}
         translationFontSize={translationFontSize}
         showTranslation={showTranslation}
@@ -407,11 +404,11 @@ function EyeIcon({ off }: { off: boolean }) {
 function Reader({
   chapterNumber,
   chapter,
+  chapters,
   initialVerse,
   translationId,
   reciterId,
   tajweedEnabled,
-  onTajweedChange,
   arabicFontSize,
   translationFontSize,
   showTranslation,
@@ -421,11 +418,11 @@ function Reader({
 }: {
   chapterNumber: number;
   chapter: Chapter | null;
+  chapters: Chapter[];
   initialVerse: number;
   translationId: number | null;
   reciterId: string;
   tajweedEnabled: boolean;
-  onTajweedChange: (enabled: boolean) => void;
   arabicFontSize: number;
   translationFontSize: number;
   showTranslation: boolean;
@@ -441,16 +438,25 @@ function Reader({
   const [jump, setJump] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
   const [tajweed, setTajweed] = useState<TajweedBundle | null>(null);
-  const [legendOpen, setLegendOpen] = useState(false);
   const [explainRule, setExplainRule] = useState<string | null>(null);
+  const [bismillah, setBismillah] = useState<Verse | null>(null);
   const [playingVerse, setPlayingVerse] = useState<number | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [backgroundMode, setBackgroundMode] = useState(false);
+  const [playerClosing, setPlayerClosing] = useState(false);
   const [hideActions, setHideActions] = useState(false);
+  const [toolbarCompact, setToolbarCompact] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [currentVerse, setCurrentVerse] = useState(initialVerse);
   const [swipeDirection, setSwipeDirection] = useState<"next" | "prev" | null>(null);
+  const [dragX, setDragX] = useState(0);
   const touchStartXRef = useRef<number | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const preloadRef = useRef<{ verse: number; audio: HTMLAudioElement } | null>(null);
   const playingVerseRef = useRef<number | null>(null);
+  const backgroundRef = useRef(false);
+  backgroundRef.current = backgroundMode;
+  const closingTimerRef = useRef<number | null>(null);
   const versesRef = useRef<Verse[]>([]);
   versesRef.current = verses;
 
@@ -464,6 +470,44 @@ function Reader({
       active = false;
     };
   }, [tajweedEnabled, tajweed]);
+
+  // Bismillah pembuka surah selain Al-Fatihah dan At-Taubah: teks dan arti
+  // diambil apa adanya dari ayat 1:1 di bundel, bukan ayat surah ini.
+  useEffect(() => {
+    if (chapterNumber === 1 || chapterNumber === 9) {
+      setBismillah(null);
+      return;
+    }
+    let active = true;
+    getVerses(1, translationId)
+      .then((first) => {
+        if (active) setBismillah(first[0] ?? null);
+      })
+      .catch(() => {
+        if (active) setBismillah(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [chapterNumber, translationId]);
+
+  // Toolbar: scroll ke bawah, Kembali, kolom ayat, dan Cari menyusut ke
+  // samping, mata dan murotal memisah tetap melayang. Scroll ke atas lagi
+  // toolbar utuh kembali.
+  useEffect(() => {
+    const content = document.querySelector(".content");
+    if (!content) return;
+    let lastTop = content.scrollTop;
+    const onScroll = () => {
+      const top = content.scrollTop;
+      if (top < 60) setToolbarCompact(false);
+      else if (top - lastTop > 12) setToolbarCompact(true);
+      else if (lastTop - top > 12) setToolbarCompact(false);
+      lastTop = top;
+    };
+    content.addEventListener("scroll", onScroll, { passive: true });
+    return () => content.removeEventListener("scroll", onScroll);
+  }, [chapterNumber]);
 
   const extraSpansOf = useCallback(
     (verse: Verse): ColorSpan[] => {
@@ -480,20 +524,6 @@ function Reader({
     [tajweed],
   );
 
-  const legend = useMemo(() => {
-    if (!tajweedEnabled || !tajweed) return [];
-    const extraRules: string[] = [];
-    for (const verse of verses) {
-      for (const span of extraSpansOf(verse)) {
-        if (!extraRules.includes(span.rule)) extraRules.push(span.rule);
-      }
-    }
-    return buildLegend(
-      verses.map((verse) => tajweed.verses[verse.verse_key] ?? []),
-      tajweed.rules,
-      extraRules,
-    );
-  }, [tajweedEnabled, tajweed, verses, extraSpansOf]);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const scrolledRef = useRef(false);
 
@@ -574,22 +604,153 @@ function Reader({
     [verses, visibleCount],
   );
 
-  const stopAudio = useCallback(() => {
-    audioRef.current?.pause();
+  const clearPlayer = useCallback(() => {
+    if (closingTimerRef.current !== null) {
+      window.clearTimeout(closingTimerRef.current);
+      closingTimerRef.current = null;
+    }
+    setPlayerClosing(false);
     playingVerseRef.current = null;
     setPlayingVerse(null);
     setIsPlaying(false);
   }, []);
 
-  useEffect(() => stopAudio, [chapterNumber, stopAudio]);
+  const stopAudio = useCallback(
+    (animated = false) => {
+      audioRef.current?.pause();
+      preloadRef.current?.audio.pause();
+      preloadRef.current = null;
+      if (backgroundRef.current) {
+        void murotalNative.stop().catch(() => undefined);
+        setBackgroundMode(false);
+      }
+      const reduceMotion = document.documentElement.classList.contains(
+        "reduce-motion",
+      );
+      if (animated && !reduceMotion && playingVerseRef.current !== null) {
+        setIsPlaying(false);
+        setPlayerClosing(true);
+        closingTimerRef.current = window.setTimeout(clearPlayer, 340);
+      } else {
+        clearPlayer();
+      }
+    },
+    [clearPlayer],
+  );
+
+  useEffect(() => {
+    return () => {
+      audioRef.current?.pause();
+      preloadRef.current?.audio.pause();
+      if (backgroundRef.current) {
+        void murotalNative.stop().catch(() => undefined);
+      }
+    };
+  }, []);
+
+  const stopAudioRef = useRef(stopAudio);
+  stopAudioRef.current = stopAudio;
+  useEffect(() => {
+    stopAudioRef.current();
+    setToolbarCompact(false);
+    setPickerOpen(false);
+  }, [chapterNumber]);
+
+  // Tanpa mode latar belakang, keluar aplikasi menghentikan murotal.
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.hidden && !backgroundRef.current && audioRef.current) {
+        audioRef.current.pause();
+        setIsPlaying(false);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+
+  // Keadaan dari pemutar native mode latar belakang.
+  useEffect(() => {
+    if (!murotalNative.isAvailable()) return;
+    let remove: (() => void) | null = null;
+    let active = true;
+    void murotalNative
+      .addStateListener((state) => {
+        if (!active || state.chapter !== chapterNumber) return;
+        playingVerseRef.current = state.verse;
+        setPlayingVerse(state.verse);
+        setCurrentVerse(state.verse);
+        setIsPlaying(state.playing);
+        setVisibleCount((count) => Math.max(count, state.verse + 10));
+        document
+          .getElementById(`verse-${chapterNumber}-${state.verse}`)
+          ?.scrollIntoView({ block: "center", behavior: "smooth" });
+      })
+      .then((fn) => {
+        remove = fn;
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+      remove?.();
+    };
+  }, [chapterNumber]);
+
+  const preloadNext = useCallback(
+    (verseNumber: number) => {
+      const next = verseNumber + 1;
+      if (next > versesRef.current.length) {
+        preloadRef.current = null;
+        return;
+      }
+      if (preloadRef.current?.verse === next) return;
+      const audio = new Audio();
+      audio.preload = "auto";
+      audio.src = verseAudioUrl(chapterNumber, next, reciterId);
+      audio.load();
+      preloadRef.current = { verse: next, audio };
+    },
+    [chapterNumber, reciterId],
+  );
 
   const playVerse = useCallback(
     (verseNumber: number) => {
-      const url = verseAudioUrl(chapterNumber, verseNumber, reciterId);
-      const audio = audioRef.current ?? new Audio();
+      if (backgroundRef.current) {
+        void murotalNative
+          .start({
+            chapter: chapterNumber,
+            chapterName: chapter?.name_simple ?? `Surah ${chapterNumber}`,
+            reciterName: reciterName(reciterId),
+            startVerse: verseNumber,
+            urls: versesRef.current.map((verse) =>
+              verseAudioUrl(chapterNumber, verse.verse_number, reciterId),
+            ),
+          })
+          .then(() => {
+            playingVerseRef.current = verseNumber;
+            setPlayingVerse(verseNumber);
+            setCurrentVerse(verseNumber);
+            setIsPlaying(true);
+          })
+          .catch(() =>
+            setNotice(
+              "Mode latar belakang gagal dimulai. Murotal streaming dari EQuran.id, jadi perlu internet.",
+            ),
+          );
+        return;
+      }
+      // Pakai elemen yang sudah dimuat duluan bila ayatnya cocok, supaya
+      // ganti ayat tanpa jeda muat.
+      let audio: HTMLAudioElement;
+      if (preloadRef.current?.verse === verseNumber) {
+        audio = preloadRef.current.audio;
+        preloadRef.current = null;
+      } else {
+        audio = audioRef.current ?? new Audio();
+        audio.src = verseAudioUrl(chapterNumber, verseNumber, reciterId);
+      }
       audioRef.current = audio;
-      audio.src = url;
       playingVerseRef.current = verseNumber;
+      setPlayerClosing(false);
       setPlayingVerse(verseNumber);
       setCurrentVerse(verseNumber);
       setVisibleCount((count) => Math.max(count, verseNumber + 10));
@@ -603,7 +764,7 @@ function Reader({
         if (current !== null && current < versesRef.current.length) {
           playVerse(current + 1);
         } else {
-          stopAudio();
+          stopAudio(true);
           setNotice("Murotal surah selesai.");
         }
       };
@@ -615,7 +776,10 @@ function Reader({
       };
       void audio
         .play()
-        .then(() => setIsPlaying(true))
+        .then(() => {
+          setIsPlaying(true);
+          preloadNext(verseNumber);
+        })
         .catch(() => {
           stopAudio();
           setNotice(
@@ -623,24 +787,91 @@ function Reader({
           );
         });
     },
-    [reciterId, chapterNumber, stopAudio],
+    [reciterId, chapterNumber, chapter, stopAudio, preloadNext],
   );
 
   const toggleAudio = () => {
+    if (playingVerse === null) return;
+    if (backgroundMode) {
+      const action = isPlaying ? murotalNative.pause() : murotalNative.resume();
+      void action
+        .then(() => setIsPlaying(!isPlaying))
+        .catch(() =>
+          setNotice(
+            "Audio gagal diputar. Murotal streaming dari EQuran.id, jadi perlu internet.",
+          ),
+        );
+      return;
+    }
     const audio = audioRef.current;
-    if (!audio || playingVerse === null) return;
+    if (!audio) {
+      playVerse(playingVerse);
+      return;
+    }
     if (isPlaying) {
       audio.pause();
       setIsPlaying(false);
     } else {
       void audio
         .play()
-        .then(() => setIsPlaying(true))
+        .then(() => {
+          setIsPlaying(true);
+          preloadNext(playingVerse);
+        })
         .catch(() =>
           setNotice(
             "Audio gagal diputar. Murotal streaming dari EQuran.id, jadi perlu internet.",
           ),
         );
+    }
+  };
+
+  const toggleBackground = () => {
+    if (!murotalNative.isAvailable()) return;
+    if (!backgroundMode) {
+      const startVerse = playingVerse ?? currentVerse;
+      audioRef.current?.pause();
+      setBackgroundMode(true);
+      backgroundRef.current = true;
+      void murotalNative
+        .start({
+          chapter: chapterNumber,
+          chapterName: chapter?.name_simple ?? `Surah ${chapterNumber}`,
+          reciterName: reciterName(reciterId),
+          startVerse,
+          urls: verses.map((verse) =>
+            verseAudioUrl(chapterNumber, verse.verse_number, reciterId),
+          ),
+        })
+        .then(() => {
+          playingVerseRef.current = startVerse;
+          setPlayingVerse(startVerse);
+          setCurrentVerse(startVerse);
+          setIsPlaying(true);
+          setNotice(
+            "Mode latar belakang nyala. Murotal tetap jalan walau aplikasi ditutup, kontrolnya di notifikasi.",
+          );
+        })
+        .catch(() => {
+          setBackgroundMode(false);
+          backgroundRef.current = false;
+          setNotice(
+            "Mode latar belakang gagal dimulai. Murotal streaming dari EQuran.id, jadi perlu internet.",
+          );
+        });
+    } else {
+      void murotalNative.stop().catch(() => undefined);
+      setBackgroundMode(false);
+      backgroundRef.current = false;
+      setIsPlaying(false);
+      if (playingVerse !== null) {
+        const audio = audioRef.current ?? new Audio();
+        audio.src = verseAudioUrl(chapterNumber, playingVerse, reciterId);
+        audioRef.current = audio;
+      }
+      setNotice(
+        "Mode latar belakang mati. Keluar aplikasi, murotal berhenti.",
+      );
     }
   };
 
@@ -701,20 +932,54 @@ function Reader({
 
   const floatingVerse = playingVerse ?? currentVerse;
 
+  const renderArabic = (verse: Verse) =>
+    tajweedEnabled && tajweed
+      ? applyColorSpans(verse.text_uthmani, [
+          ...(tajweed.verses[verse.verse_key] ?? []).map(
+            ([start, end, ruleIndex]) => ({
+              start,
+              end,
+              rule: tajweed.rules[ruleIndex],
+            }),
+          ),
+          ...extraSpansOf(verse),
+        ]).map((segment, index) =>
+          segment.rule ? (
+            <span
+              key={index}
+              className={`tj tj-${segment.rule}`}
+              onClick={() => setExplainRule(segment.rule)}
+            >
+              {segment.text}
+            </span>
+          ) : (
+            <span key={index}>{segment.text}</span>
+          ),
+        )
+      : verse.text_uthmani;
+
   return (
     <section className="page reader" aria-label="Halaman baca">
       <div
         className={`surah-pill glass${swipeDirection ? ` surah-pill-${swipeDirection}` : ""}`}
         role="group"
-        aria-label="Nama surah, geser kanan atau kiri untuk pindah surah"
+        aria-label="Nama surah, geser dari kanan ke kiri untuk surah berikutnya"
         onTouchStart={(event) => {
           touchStartXRef.current = event.touches[0]?.clientX ?? null;
+        }}
+        onTouchMove={(event) => {
+          const startX = touchStartXRef.current;
+          if (startX === null) return;
+          const delta = (event.touches[0]?.clientX ?? startX) - startX;
+          setDragX(Math.max(-72, Math.min(72, delta)));
         }}
         onTouchEnd={(event) => {
           const startX = touchStartXRef.current;
           touchStartXRef.current = null;
+          setDragX(0);
           if (startX === null) return;
           const delta = (event.changedTouches[0]?.clientX ?? startX) - startX;
+          // Geser dari kanan ke kiri: surah berikutnya. Sebaliknya: sebelumnya.
           if (delta <= -48) {
             event.preventDefault();
             goSurah("next");
@@ -722,6 +987,10 @@ function Reader({
             event.preventDefault();
             goSurah("prev");
           }
+        }}
+        onTouchCancel={() => {
+          touchStartXRef.current = null;
+          setDragX(0);
         }}
       >
         <button
@@ -733,7 +1002,15 @@ function Reader({
         >
           ‹
         </button>
-        <span className="surah-pill-name" key={chapterNumber}>
+        <span
+          className="surah-pill-name"
+          key={chapterNumber}
+          style={
+            dragX !== 0
+              ? { transform: `translateX(${dragX}px)`, animation: "none" }
+              : undefined
+          }
+        >
           {chapter ? chapter.name_simple : `Surah ${chapterNumber}`}
           {chapter ? (
             <span lang="ar" dir="rtl" className="surah-pill-arabic">
@@ -750,144 +1027,169 @@ function Reader({
         >
           ›
         </button>
+        <button
+          type="button"
+          className="surah-pill-arrow surah-picker-button"
+          onClick={() => setPickerOpen(true)}
+          aria-label="Pilih surah lain"
+          aria-haspopup="dialog"
+        >
+          ☰
+        </button>
       </div>
 
-      <div className="reader-toolbar glass" role="group" aria-label="Kontrol halaman baca">
-        <button type="button" className="toolbar-back" onClick={onBack}>
-          ‹ Kembali
-        </button>
-        <span className="toolbar-jump">
-          <input
-            className="toolbar-jump-input"
-            value={jump}
-            onChange={(event) => setJump(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") jumpToVerse();
-            }}
-            placeholder="Ayat"
-            inputMode="numeric"
-            aria-label="Lompat ke ayat"
-          />
-          <button type="button" className="toolbar-jump-button" onClick={jumpToVerse}>
-            Lompat
+      {pickerOpen ? (
+        <div
+          className="surah-picker-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Pilih surah"
+          onClick={() => setPickerOpen(false)}
+        >
+          <div
+            className="surah-picker glass"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="surah-picker-head">
+              <strong>Pilih surah</strong>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => setPickerOpen(false)}
+              >
+                Tutup
+              </button>
+            </div>
+            <div className="surah-picker-list">
+              {chapters.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`surah-picker-item${item.chapter_number === chapterNumber ? " surah-picker-active" : ""}`}
+                  onClick={() => {
+                    setPickerOpen(false);
+                    if (item.chapter_number !== chapterNumber) {
+                      setSwipeDirection(
+                        item.chapter_number > chapterNumber ? "next" : "prev",
+                      );
+                      onNavigate(item.chapter_number);
+                    }
+                  }}
+                >
+                  <span className="list-number">{item.chapter_number}</span>
+                  <span className="list-main">
+                    <span className="list-title">{item.name_simple}</span>
+                    <span className="list-sub">
+                      {item.translated_name ? `${item.translated_name}, ` : ""}
+                      {item.verses_count} ayat
+                    </span>
+                  </span>
+                  <span className="list-arabic" lang="ar" dir="rtl">
+                    {item.name_arabic}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      <div
+        className={`reader-toolbar${toolbarCompact ? " reader-toolbar-compact" : ""}`}
+        role="group"
+        aria-label="Kontrol halaman baca"
+      >
+        <div className="toolbar-main glass" aria-hidden={toolbarCompact}>
+          <button
+            type="button"
+            className="toolbar-back"
+            tabIndex={toolbarCompact ? -1 : 0}
+            onClick={onBack}
+          >
+            ‹ Kembali
           </button>
-        </span>
-        <button
-          type="button"
-          className={`toolbar-icon-button${hideActions ? " toolbar-icon-active" : ""}`}
-          aria-pressed={hideActions}
-          aria-label={hideActions ? "Tampilkan tombol ayat" : "Sembunyikan tombol ayat"}
-          onClick={() => setHideActions((value) => !value)}
-        >
-          <EyeIcon off={hideActions} />
-        </button>
-        <button
-          type="button"
-          className="toolbar-murotal"
-          aria-label={
-            playingVerse === floatingVerse && isPlaying
-              ? `Jeda murotal ayat ${floatingVerse}`
-              : `Putar murotal ayat ${floatingVerse}`
-          }
-          onClick={() =>
-            playingVerse === floatingVerse ? toggleAudio() : playVerse(floatingVerse)
-          }
-        >
-          <span className="toolbar-murotal-icon" aria-hidden="true">
-            {playingVerse === floatingVerse && isPlaying ? "❚❚" : "▶"}
+          <span className="toolbar-jump">
+            <input
+              className="toolbar-jump-input"
+              value={jump}
+              tabIndex={toolbarCompact ? -1 : 0}
+              onChange={(event) => setJump(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") jumpToVerse();
+              }}
+              placeholder="Ayat"
+              inputMode="numeric"
+              aria-label="Cari ayat"
+            />
+            <button
+              type="button"
+              className="toolbar-jump-button"
+              tabIndex={toolbarCompact ? -1 : 0}
+              onClick={jumpToVerse}
+            >
+              Cari
+            </button>
           </span>
-          <span className="toolbar-murotal-verse">{floatingVerse}</span>
-        </button>
+        </div>
+        <div className="toolbar-float glass">
+          <button
+            type="button"
+            className={`toolbar-icon-button${hideActions ? " toolbar-icon-active" : ""}`}
+            aria-pressed={hideActions}
+            aria-label={hideActions ? "Tampilkan tombol ayat" : "Sembunyikan tombol ayat"}
+            onClick={() => setHideActions((value) => !value)}
+          >
+            <EyeIcon off={hideActions} />
+          </button>
+          <button
+            type="button"
+            className="toolbar-murotal"
+            aria-label={
+              playingVerse === floatingVerse && isPlaying
+                ? `Jeda murotal ayat ${floatingVerse}`
+                : `Putar murotal ayat ${floatingVerse}`
+            }
+            onClick={() =>
+              playingVerse === floatingVerse ? toggleAudio() : playVerse(floatingVerse)
+            }
+          >
+            <span className="toolbar-murotal-icon" aria-hidden="true">
+              {playingVerse === floatingVerse && isPlaying ? "❚❚" : "▶"}
+            </span>
+            <span className="toolbar-murotal-verse">{floatingVerse}</span>
+          </button>
+        </div>
       </div>
 
       {chapter ? (
         <p className="reader-meta">
           {chapter.translated_name ? `${chapter.translated_name}, ` : ""}
-          {chapter.verses_count} ayat. Geser nama surah di atas untuk pindah surah.
+          {chapter.verses_count} ayat. Geser nama surah dari kanan ke kiri untuk surah berikutnya.
         </p>
       ) : null}
 
-      <div className="card reader-controls">
-        <div className="tajweed-controls">
+      {notice ? (
+        <p className="reader-notice" role="status">
+          {notice}
+        </p>
+      ) : null}
+      {explainRule ? (
+        <div className="tajweed-explain glass" role="status">
+          <p className="card-text">
+            <strong>{TAJWEED_RULE_INFO[explainRule]?.name ?? explainRule}</strong>
+            {". "}
+            {TAJWEED_RULE_INFO[explainRule]?.explanation ??
+              "Tanda ini datang dari data tajwid cpfair/quran-tajweed."}
+          </p>
           <button
             type="button"
             className="secondary-button"
-            onClick={() => playVerse(1)}
+            onClick={() => setExplainRule(null)}
           >
-            Putar murotal surah
+            Tutup penjelasan
           </button>
-          <span className="card-text">
-            {reciterName(reciterId)}, streaming EQuran.id
-          </span>
         </div>
-        <div className="tajweed-controls">
-          <button
-            type="button"
-            className="secondary-button"
-            role="switch"
-            aria-checked={tajweedEnabled}
-            onClick={() => onTajweedChange(!tajweedEnabled)}
-          >
-            Tajwid berwarna: {tajweedEnabled ? "nyala" : "mati"}
-          </button>
-          {tajweedEnabled && legend.length > 0 ? (
-            <button
-              type="button"
-              className="secondary-button"
-              aria-expanded={legendOpen}
-              onClick={() => setLegendOpen(!legendOpen)}
-            >
-              {legendOpen ? "Tutup legenda" : "Legenda warna"}
-            </button>
-          ) : null}
-        </div>
-        {tajweedEnabled && legendOpen && legend.length > 0 ? (
-          <div className="tajweed-legend">
-            <p className="card-text">
-              Warna di surah ini. Ketuk untuk penjelasan, atau ketuk langsung
-              bagian berwarna di ayat.
-            </p>
-            <ul className="legend-list">
-              {legend.map((entry) => (
-                <li key={entry.rule}>
-                  <button
-                    type="button"
-                    className="legend-item"
-                    onClick={() => setExplainRule(entry.rule)}
-                  >
-                    <span
-                      className={`legend-swatch tj-${entry.rule}`}
-                      aria-hidden="true"
-                    />
-                    {entry.name}
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <p className="card-text">{IZHAR_NOTE}</p>
-          </div>
-        ) : null}
-        {explainRule ? (
-          <div className="tajweed-explain" role="status">
-            <p className="card-text">
-              <strong>
-                {TAJWEED_RULE_INFO[explainRule]?.name ?? explainRule}
-              </strong>
-              {". "}
-              {TAJWEED_RULE_INFO[explainRule]?.explanation ??
-                "Tanda ini datang dari data tajwid cpfair/quran-tajweed."}
-            </p>
-            <button
-              type="button"
-              className="secondary-button"
-              onClick={() => setExplainRule(null)}
-            >
-              Tutup penjelasan
-            </button>
-          </div>
-        ) : null}
-        {notice ? <p className="card-text">{notice}</p> : null}
-      </div>
+      ) : null}
 
       {loading ? (
         <div className="card">
@@ -908,6 +1210,26 @@ function Reader({
         </div>
       ) : (
         <div className="verse-list">
+          {bismillah ? (
+            <article className="verse-card bismillah-card" aria-label="Bismillah">
+              <p
+                className="verse-arabic bismillah-arabic"
+                lang="ar"
+                dir="rtl"
+                style={{ fontSize: arabicFontSize }}
+              >
+                {renderArabic(bismillah)}
+              </p>
+              {showTranslation && bismillah.translation ? (
+                <p
+                  className="verse-translation bismillah-translation"
+                  style={{ fontSize: translationFontSize }}
+                >
+                  {bismillah.translation}
+                </p>
+              ) : null}
+            </article>
+          ) : null}
           {visibleVerses.map((verse) => (
             <article
               key={verse.verse_key}
@@ -929,30 +1251,7 @@ function Reader({
                 dir="rtl"
                 style={{ fontSize: arabicFontSize }}
               >
-                {tajweedEnabled && tajweed
-                  ? applyColorSpans(verse.text_uthmani, [
-                      ...(tajweed.verses[verse.verse_key] ?? []).map(
-                        ([start, end, ruleIndex]) => ({
-                          start,
-                          end,
-                          rule: tajweed.rules[ruleIndex],
-                        }),
-                      ),
-                      ...extraSpansOf(verse),
-                    ]).map((segment, index) =>
-                      segment.rule ? (
-                        <span
-                          key={index}
-                          className={`tj tj-${segment.rule}`}
-                          onClick={() => setExplainRule(segment.rule)}
-                        >
-                          {segment.text}
-                        </span>
-                      ) : (
-                        <span key={index}>{segment.text}</span>
-                      ),
-                    )
-                  : verse.text_uthmani}
+                {renderArabic(verse)}
               </p>
               {!showTranslation ? null : verse.translation ? (
                 <p
@@ -1033,13 +1332,20 @@ function Reader({
       )}
 
       {playingVerse !== null ? (
-        <div className="mini-player glass" role="region" aria-label="Pemutar murotal">
+        <div
+          className={`mini-player glass${playerClosing ? " mini-player-closing" : ""}`}
+          role="region"
+          aria-label="Pemutar murotal"
+        >
           <div className="mini-player-info">
             <strong>
               {chapter ? chapter.name_simple : `Surah ${chapterNumber}`} ayat{" "}
               {playingVerse}
             </strong>
-            <span>{reciterName(reciterId)}</span>
+            <span>
+              {reciterName(reciterId)}
+              {backgroundMode ? ", latar belakang nyala" : ""}
+            </span>
           </div>
           <button
             type="button"
@@ -1066,10 +1372,20 @@ function Reader({
           >
             Berikutnya
           </button>
+          {murotalNative.isAvailable() ? (
+            <button
+              type="button"
+              className={`mini-player-button${backgroundMode ? " mini-player-main" : ""}`}
+              aria-pressed={backgroundMode}
+              onClick={toggleBackground}
+            >
+              Latar belakang: {backgroundMode ? "nyala" : "mati"}
+            </button>
+          ) : null}
           <button
             type="button"
             className="mini-player-button"
-            onClick={stopAudio}
+            onClick={() => stopAudio(true)}
           >
             Berhenti
           </button>

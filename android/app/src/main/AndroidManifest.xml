@@ -26,6 +26,16 @@
 
         </activity>
 
+        <!-- Murotal latar belakang: foreground service mediaPlayback
+             supaya tetap bunyi saat aplikasi ditutup atau layar mati.
+             Hanya hidup sesudah pengguna menekan tombol mode latar
+             belakang, dan mati sendiri saat surah selesai atau
+             tombol Berhenti di notifikasi ditekan. -->
+        <service
+            android:name=".MurotalService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -40,4 +50,15 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Murotal latar belakang (MurotalService) -->
+    <!-- Menjalankan foreground service secara umum. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- Wajib Android 14+ untuk foreground service tipe mediaPlayback. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- Notifikasi kontrol murotal, diminta runtime di Android 13+
+         saat mode latar belakang dimulai; ditolak pun murotal jalan. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- CPU tetap bangun selama murotal jalan dengan layar mati. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 </manifest>

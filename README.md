@@ -24,10 +24,14 @@ Yang sudah berfungsi:
   surah, lompat ke ayat dengan format seperti `2:255`, halaman baca per ayat
   dengan terjemahan yang bisa dimatikan di Pengaturan, nomor ayat dengan
   info juz di atasnya, bookmark, terakhir dibaca, riwayat, salin, dan
-  bagikan. Nama surah di atas bisa digeser kanan kiri untuk pindah surah,
-  toolbar melayang berisi tombol kembali, lompat ayat, mata untuk
-  menyembunyikan tombol ayat, dan tombol murotal berangka ayat. Daftar
-  ayat panjang termuat otomatis saat scroll mendekati bawah.
+  bagikan. Bismillah tampil di awal setiap surah seperti mushaf, kecuali
+  At-Taubah, dan di Al-Fatihah tetap ayat 1 sesuai data. Nama surah di atas
+  bisa digeser dari kanan ke kiri untuk surah berikutnya, ada pemilih 114
+  surah buat loncat langsung. Toolbar melayang berisi tombol kembali,
+  cari ayat, mata untuk menyembunyikan tombol ayat, dan tombol murotal
+  berangka ayat. Saat scroll, mata dan murotal memisah tetap melayang,
+  sisanya menyusut hilang, scroll ke atas lagi toolbar utuh. Daftar ayat
+  panjang termuat otomatis saat scroll mendekati bawah.
 - Teks Arab, transliterasi, dan terjemahan dibundel di aplikasi
   (`public/data/quran-bundle.json`, diambil sekali saat build oleh
   `scripts/fetch-bundle.mjs`), di-seed ke SQLite saat pertama dibuka, lalu
@@ -39,11 +43,17 @@ Yang sudah berfungsi:
   ekstra di luar pedoman itu, alif kecil tegak diwarnai mad asli.
   Mim mati tidak diwarnai karena bacaan normal, kecuali ketemu mim
   atau ba. Legenda mengikuti hukum yang muncul
-  di surah yang dibuka, ketuk bagian berwarna untuk penjelasan.
+  di surah yang dibuka, ketuk bagian berwarna untuk penjelasan. Tajwid
+  bisa dimatikan dan legenda warnanya dibuka dari Pengaturan bagian Bacaan.
 - Murotal per ayat dan per surah, streaming online dari EQuran.id, enam
-  qari bisa dipilih di Pengaturan. Ayat yang diputar disorot dan
-  di-scroll otomatis, lanjut ayat berikutnya sampai akhir surah. URL
-  audio per ayat dan per surah ikut dibundel, file audionya tidak.
+  qari bisa dipilih di Pengaturan, qari bawaan Abdurrahman as-Sudais untuk
+  pengguna baru. Ayat yang diputar disorot dan di-scroll otomatis, lanjut
+  ayat berikutnya sampai akhir surah, ayat berikutnya dimuat duluan supaya
+  ganti ayat tanpa jeda. Tombol Latar belakang di pemutar membuat murotal
+  jalan di latar belakang seperti musik dengan notifikasi dan kontrol,
+  hanya bila tombol itu dipencet. Tanpa mode itu, keluar aplikasi murotal
+  berhenti. URL audio per ayat diturunkan dari pola CDN EQuran.id yang
+  terverifikasi, file audionya tidak dibundel.
 - Beranda ringkas: logo simple, tanggal kecil di kiri, salat berikutnya dan
   hitung mundurnya, jadwal lengkap di menu Salat dari Aladhan metode
   Kementerian Agama RI.
@@ -51,7 +61,7 @@ Yang sudah berfungsi:
   huruf Arab dan terjemahan, tampilkan arti, qari, tajwid berwarna,
   navigasi bawah bisa dimatikan, Kurangi Transparansi, Kurangi Animasi.
   Semua tersimpan di perangkat.
-- Header qurany melayang dan berblur kaca, lebar penuh di Beranda dan
+- Header qurany melayang dan berblur kaca kuat, lebar penuh di Beranda dan
   beranimasi mengecil ke kiri di menu lain, diganti kapsul nama surah di
   halaman baca. Navigasi bawah kapsul melayang berblur kuat, menutup jadi
   satu tombol saat scroll ke bawah dan membuka lagi saat scroll ke atas

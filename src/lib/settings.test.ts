@@ -37,5 +37,8 @@ describe("DEFAULT_SETTINGS", () => {
     expect(DEFAULT_SETTINGS.theme).toBe("light");
     expect(DEFAULT_SETTINGS.showTranslation).toBe(true);
     expect(DEFAULT_SETTINGS.showBottomNav).toBe(true);
+    // Qari bawaan Abdurrahman as-Sudais untuk pengguna baru. Pilihan yang
+    // sudah tersimpan tidak diubah paksa oleh loadSettings.
+    expect(DEFAULT_SETTINGS.reciterId).toBe("03");
   });
 });

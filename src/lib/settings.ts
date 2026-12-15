@@ -25,7 +25,7 @@ export const DEFAULT_SETTINGS: Settings = {
   reduceMotion: false,
   arabicFont: "lpmq",
   tajweedEnabled: true,
-  reciterId: "01",
+  reciterId: "03",
   arabicFontSize: 32,
   translationFontSize: 16,
   prayerCity: "Binjai",
