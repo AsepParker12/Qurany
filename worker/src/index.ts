@@ -92,7 +92,18 @@ async function accessToken(env: Env): Promise<string> {
     }),
   });
   if (!response.ok) {
-    throw new Error(`token request failed with ${response.status}`);
+    // Hanya kode error OAuth yang diteruskan, misalnya invalid_client
+    // atau invalid_scope. Nilai secret dan token tidak pernah ikut.
+    let oauthError = "unknown";
+    try {
+      const body = (await response.json()) as { error?: unknown };
+      if (typeof body.error === "string" && /^[a-z_]+$/.test(body.error)) {
+        oauthError = body.error;
+      }
+    } catch {
+      // Badan respons bukan JSON, kode status saja yang dilaporkan.
+    }
+    throw new Error(`token:${response.status}:${oauthError}`);
   }
   const data = (await response.json()) as {
     access_token: string;
@@ -231,8 +242,12 @@ export default {
       }
 
       return json(env, { error: "not_found" }, 404);
-    } catch {
-      return json(env, { error: "upstream_failed" }, 502);
+    } catch (error) {
+      const detail =
+        error instanceof Error && /^token:[0-9]+:[a-z_]+$/.test(error.message)
+          ? error.message
+          : "unknown";
+      return json(env, { error: "upstream_failed", detail }, 502);
     }
   },
 };
