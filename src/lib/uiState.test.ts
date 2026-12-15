@@ -18,6 +18,14 @@ describe("posisi terakhir aplikasi", () => {
     });
   });
 
+  it("pemasangan baru tanpa posisi tersimpan mulai dari Beranda", () => {
+    expect(parseUiState(null)).toEqual({
+      tab: "home",
+      listMode: "surah",
+      reader: null,
+    });
+  });
+
   it("data rusak atau di luar rentang kembali ke bawaan aman", () => {
     expect(parseUiState("bukan json").tab).toBe("home");
     expect(

@@ -262,7 +262,16 @@ async function seedBundleIfNeeded(db: SQLiteDBConnection): Promise<void> {
       JSON.stringify({ chapters: 114, verses: 6236, juz: 30 }),
     ],
   });
-  await db.executeSet(set as never[], true);
+  // Seed pertama sekitar 13 ribu pernyataan. Satu executeSet raksasa
+  // memblokir jembatan native dan layar sampai Android bilang aplikasi
+  // tidak merespons. Kirim per potongan kecil dan beri napas antar
+  // potongan, penanda bundel ada di pernyataan terakhir jadi seed yang
+  // terputus di tengah akan diulang bersih pada buka berikutnya.
+  const CHUNK = 400;
+  for (let i = 0; i < set.length; i += CHUNK) {
+    await db.executeSet(set.slice(i, i + CHUNK) as never[], true);
+    await new Promise((resolve) => window.setTimeout(resolve, 0));
+  }
   if (Capacitor.getPlatform() === "web") {
     const sqlite = new SQLiteConnection(CapacitorSQLite);
     await sqlite.saveToStore(DB_NAME).catch(() => undefined);
@@ -295,10 +304,16 @@ async function openDatabase(): Promise<SQLiteDBConnection> {
 export function getDb(): Promise<SQLiteDBConnection> {
   if (connection) return Promise.resolve(connection);
   if (!opening) {
-    opening = openDatabase().then((db) => {
-      connection = db;
-      return db;
-    });
+    opening = openDatabase()
+      .then((db) => {
+        connection = db;
+        return db;
+      })
+      .catch((err: unknown) => {
+        // Jangan cache kegagalan selamanya, buka berikutnya boleh coba lagi.
+        opening = null;
+        throw err;
+      });
   }
   return opening;
 }

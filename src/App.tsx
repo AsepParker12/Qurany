@@ -32,7 +32,7 @@ import {
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.8.1";
+const APP_VERSION = "0.9.0";
 
 function LogoMark() {
   return (
@@ -162,9 +162,22 @@ export default function App() {
   tabRef.current = tab;
 
   const persistUi = useCallback((patch: Partial<UiState>) => {
-    uiStateRef.current = { ...uiStateRef.current, ...patch };
-    setUiState(uiStateRef.current);
-    saveUiState(uiStateRef.current);
+    const prev = uiStateRef.current;
+    const next = { ...prev, ...patch };
+    // Jangan render ulang dan jangan tulis penyimpanan kalau posisi tidak
+    // berubah. Tanpa penjaga ini efek posisi di Quran memicu render
+    // berantai yang membuat pindah tab nyendat dan aplikasi macet.
+    if (
+      prev.tab === next.tab &&
+      prev.listMode === next.listMode &&
+      prev.reader?.chapter === next.reader?.chapter &&
+      prev.reader?.verse === next.reader?.verse
+    ) {
+      return;
+    }
+    uiStateRef.current = next;
+    setUiState(next);
+    saveUiState(next);
   }, []);
 
   const refreshLastRead = useCallback(async () => {
@@ -211,10 +224,15 @@ export default function App() {
     return () => media.removeEventListener("change", apply);
   }, [settings]);
 
+  // Hitung mundur salat granularitasnya menit. Timer tiap detik dulu
+  // me-render ulang seluruh aplikasi termasuk halaman baca, itu sumber
+  // nyendat. Sekarang cukup di Beranda dan Salat, tiap 20 detik.
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 1000);
+    if (tab !== "home" && tab !== "salat") return;
+    setNow(new Date());
+    const timer = window.setInterval(() => setNow(new Date()), 20000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [tab]);
 
   const loadPrayer = useCallback(
     async (city: string, country: string, force = false) => {
@@ -308,21 +326,30 @@ export default function App() {
   useEffect(() => {
     contentRef.current?.scrollTo({ top: 0 });
     lastScrollTopRef.current = 0;
+    scrolledRef.current = false;
+    navCollapsedRef.current = false;
     setScrolled(false);
     setNavCollapsed(false);
     if (tab !== "quran") setReaderOpen(false);
   }, [tab]);
 
+  const scrolledRef = useRef(false);
+  const navCollapsedRef = useRef(false);
   const handleContentScroll = (event: UIEvent<HTMLElement>) => {
     const top = event.currentTarget.scrollTop;
     const delta = top - lastScrollTopRef.current;
-    setScrolled(top > 24);
-    if (top < 80) {
-      setNavCollapsed(false);
-    } else if (delta > 10) {
-      setNavCollapsed(true);
-    } else if (delta < -10) {
-      setNavCollapsed(false);
+    const nextScrolled = top > 24;
+    if (nextScrolled !== scrolledRef.current) {
+      scrolledRef.current = nextScrolled;
+      setScrolled(nextScrolled);
+    }
+    let nextCollapsed = navCollapsedRef.current;
+    if (top < 80) nextCollapsed = false;
+    else if (delta > 10) nextCollapsed = true;
+    else if (delta < -10) nextCollapsed = false;
+    if (nextCollapsed !== navCollapsedRef.current) {
+      navCollapsedRef.current = nextCollapsed;
+      setNavCollapsed(nextCollapsed);
     }
     lastScrollTopRef.current = top;
   };
@@ -402,7 +429,7 @@ export default function App() {
             prayerLongitude: longitude,
             prayerLocationLabel: label,
           });
-          setLocationMessage(`Jadwal dihitung dari lokasimu: ${label}.`);
+          setLocationMessage(null);
           setLocationBusy(false);
           void loadPrayerCoords(latitude, longitude, label, true);
         })();
@@ -418,6 +445,15 @@ export default function App() {
       { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 },
     );
   };
+
+  const handleOpenTargetDone = useCallback(() => setOpenTarget(null), []);
+  const handleQuranLastReadChange = useCallback(() => {
+    void refreshLastRead();
+  }, [refreshLastRead]);
+  const handleMarkReadDone = useCallback(() => {
+    void refreshLastRead();
+    setTab("home");
+  }, [refreshLastRead]);
 
   return (
     <div className="app">
@@ -553,15 +589,12 @@ export default function App() {
             showTranslation={settings.showTranslation}
             onReaderOpenChange={setReaderOpen}
             openTarget={openTarget}
-            onOpenTargetDone={() => setOpenTarget(null)}
-            onLastReadChange={() => void refreshLastRead()}
-            onMarkReadDone={() => {
-              void refreshLastRead();
-              setTab("home");
-            }}
+            onOpenTargetDone={handleOpenTargetDone}
+            onLastReadChange={handleQuranLastReadChange}
+            onMarkReadDone={handleMarkReadDone}
             initialListMode={uiState.listMode}
             initialReader={uiState.reader}
-            onPositionChange={(position) => persistUi(position)}
+            onPositionChange={persistUi}
           />
         ) : tab === "salat" ? (
           <section className="page" aria-label="Jadwal salat">
@@ -639,15 +672,6 @@ export default function App() {
               >
                 {locationBusy ? "Mencari lokasi..." : "Gunakan lokasi saya"}
               </button>
-              {settings.prayerUseLocation ? (
-                <p className="card-text">
-                  Sedang memakai lokasi saya
-                  {settings.prayerLocationLabel
-                    ? `: ${settings.prayerLocationLabel}`
-                    : ""}
-                  . Simpan wilayah manual di bawah untuk kembali ke wilayah.
-                </p>
-              ) : null}
               {locationMessage ? (
                 <p className="card-text" role="status">
                   {locationMessage}
@@ -670,7 +694,7 @@ export default function App() {
                 aria-label="Negara"
               />
               <button type="button" className="primary-button" onClick={saveCity}>
-                Simpan kota
+                Simpan wilayah
               </button>
             </div>
           </section>

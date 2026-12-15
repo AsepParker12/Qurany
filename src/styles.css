@@ -8,9 +8,11 @@
 
 :root {
   --arabic-font: "LPMQ Isep Misbah", "Amiri Quran", serif;
-  --accent: #7a6a54;
-  --deep: #4a3b2a;
-  --gold: #c9a227;
+  --accent: #9a5a2e;
+  --accent-2: #c2512f;
+  --accent-3: #7c4a6e;
+  --deep: #54331d;
+  --gold: #d99a16;
   --radius: 28px;
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   font-family: "Plus Jakarta Sans", system-ui, sans-serif;
@@ -21,25 +23,30 @@
 }
 
 :root[data-theme="light"] {
-  --bg: #e8e0d1;
-  --surface: #f8f3e8;
-  --ink: #2e2418;
-  --muted: #6b5b47;
-  --glass-bg: rgba(248, 243, 232, 0.58);
-  --glass-border: rgba(255, 252, 245, 0.8);
-  --glass-solid: #f8f3e8;
+  --bg: #eeddc0;
+  --surface: #fff8ec;
+  --ink: #33241a;
+  --muted: #7a5c40;
+  --glass-bg: rgba(255, 248, 236, 0.5);
+  --glass-border: rgba(255, 252, 245, 0.85);
+  --glass-solid: #fff8ec;
   --wordmark: #111111;
   --shadow: 0 18px 40px rgba(74, 59, 42, 0.18);
 }
 
 :root[data-theme="dark"] {
-  --bg: #241c14;
-  --surface: #33291d;
-  --ink: #e8e0d1;
-  --muted: #cbbfa8;
-  --glass-bg: rgba(51, 41, 29, 0.58);
-  --glass-border: rgba(255, 255, 255, 0.22);
-  --glass-solid: #33291d;
+  --bg: #211712;
+  --surface: #38261c;
+  --ink: #f3e7d3;
+  --muted: #d8bfa0;
+  --accent: #e0a458;
+  --accent-2: #e07a4f;
+  --accent-3: #c48bb4;
+  --deep: #6b3d22;
+  --gold: #e8b13c;
+  --glass-bg: rgba(56, 38, 28, 0.5);
+  --glass-border: rgba(255, 255, 255, 0.24);
+  --glass-solid: #38261c;
   --wordmark: #e8e0d1;
   --shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
 }
@@ -2012,4 +2019,234 @@ textarea {
 }
 .next-prayer-static .next-prayer-main {
   align-self: center;
+}
+
+/* Batch 15 Des 2026 sore: smooth, warna hidup, modal tengah, keyboard.
+   Animasi hanya transform, opacity, dan clip-path. Tidak ada animasi
+   width, padding, atau font-size yang memicu layout tiap frame. */
+
+/* Keyboard muncul, navigasi tetap di bawah tertutup keyboard, tidak
+   naik. Tinggi aplikasi memakai viewport besar, manifest adjustPan. */
+.app {
+  height: 100dvh;
+  height: 100lvh;
+}
+
+/* Warna UI lebih hidup di atas Pale Khaki: amber, terakota, plum.
+   Bukan hijau emerald. */
+.backdrop {
+  background:
+    radial-gradient(120% 70% at 85% -10%, rgba(217, 154, 22, 0.34), transparent 60%),
+    radial-gradient(110% 65% at -10% 105%, rgba(194, 81, 47, 0.26), transparent 60%),
+    linear-gradient(160deg, var(--bg), var(--bg) 55%, rgba(206, 184, 144, 0.45));
+}
+:root[data-theme="dark"] .backdrop {
+  background:
+    radial-gradient(120% 70% at 85% -10%, rgba(224, 122, 79, 0.3), transparent 60%),
+    radial-gradient(110% 65% at -10% 105%, rgba(124, 74, 110, 0.34), transparent 60%),
+    linear-gradient(160deg, var(--bg), var(--bg) 55%, rgba(84, 51, 29, 0.55));
+}
+.blob-a { background: #e8b13c; opacity: 0.62; }
+.blob-b { background: #c2512f; opacity: 0.4; }
+.blob-c { background: #7c4a6e; opacity: 0.34; }
+.next-prayer-card {
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0) 42%),
+    linear-gradient(135deg, #d99a16, #c2512f 52%, #54331d 96%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 18px 38px rgba(194, 81, 47, 0.38);
+}
+.primary-button,
+.nav-indicator,
+.segmented-indicator,
+.toolbar-murotal,
+.verse-key {
+  background: linear-gradient(135deg, var(--deep), var(--accent-2));
+}
+.quick-icon {
+  color: #ffffff;
+  background: linear-gradient(145deg, #e8b13c, #c2512f);
+}
+.quick-item:nth-child(2) .quick-icon {
+  background: linear-gradient(145deg, #c2512f, #7c4a6e);
+}
+.quick-item:nth-child(3) .quick-icon {
+  background: linear-gradient(145deg, #d99a16, #9a5a2e);
+}
+.quick-item:nth-child(4) .quick-icon {
+  background: linear-gradient(145deg, #7c4a6e, #54331d);
+}
+.list-number {
+  background: rgba(217, 154, 22, 0.22);
+  color: var(--deep);
+}
+:root[data-theme="dark"] .list-number { color: var(--gold); }
+.switch-on { background: var(--accent-2); }
+.logo-mark {
+  background: linear-gradient(145deg, #f3d489, #e0a458);
+}
+.card,
+.list-card,
+.verse-card {
+  border: 1px solid rgba(154, 90, 46, 0.14);
+}
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .list-card,
+:root[data-theme="dark"] .verse-card {
+  border-color: rgba(224, 164, 88, 0.16);
+}
+
+/* Header qurany: lebar tetap, kapsul menyusut lewat clip-path dan
+   bergeser lewat transform. Blur tetap, layout tidak bergerak. */
+.header {
+  width: calc(100% - 32px);
+  transition:
+    transform 0.5s var(--spring),
+    opacity 0.35s ease;
+  will-change: transform;
+}
+.header-bg {
+  clip-path: inset(0 0 0 0 round 999px);
+  transition: clip-path 0.5s var(--spring);
+}
+.header-compact {
+  width: calc(100% - 32px);
+  transform: translateX(calc(100vw - 228px));
+}
+.header-compact .header-bg {
+  clip-path: inset(0 calc(100% - 196px) 0 0 round 999px);
+}
+.header-compact.header-hidden {
+  transform: translateX(calc(100vw - 228px)) translateY(-14px);
+}
+.header-inner {
+  transition: transform 0.4s var(--spring);
+  transform-origin: left center;
+}
+.header-shrunk .header-inner {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  transform: scale(0.92);
+}
+.header .wordmark,
+.header-shrunk .wordmark {
+  font-size: 25px;
+  transition: none;
+}
+
+/* Daftar panjang tidak dirender penuh di luar layar. */
+.list-row,
+.surah-picker-item,
+.verse-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 76px;
+}
+.verse-card {
+  contain-intrinsic-size: auto 320px;
+}
+
+/* Panel Pilih surah: panel lebih pekat, blur lebih ringan, animasi
+   transform saja, baris di luar layar dilewati render-nya. */
+.surah-picker {
+  background: var(--glass-solid);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  will-change: transform, opacity;
+  transform-origin: top center;
+  animation: picker-panel-in 0.38s var(--spring);
+}
+:root.reduce-transparency .surah-picker {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.surah-picker-list {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Bar tahan ayat di tengah layar, tekan luar tertutup, tanpa Tutup. */
+.longpress-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 24;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(51, 36, 26, 0.34);
+  animation: picker-backdrop-in 0.25s ease;
+}
+.longpress-backdrop.longpress-closing {
+  animation: picker-backdrop-out 0.22s ease forwards;
+}
+.longpress-bar {
+  position: static;
+  margin: 0;
+  width: min(360px, 100%);
+  flex-direction: column;
+  align-items: stretch;
+  text-align: center;
+  padding: 20px;
+  border-radius: 28px;
+  background: var(--glass-solid);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  animation: longpress-in 0.34s var(--spring);
+  will-change: transform, opacity;
+}
+.longpress-bar.longpress-closing {
+  animation: longpress-out 0.22s ease-in forwards;
+}
+.longpress-label {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+.longpress-button {
+  width: 100%;
+  padding: 13px 16px;
+  font-size: 14.5px;
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--deep), var(--accent-2));
+}
+.longpress-button:last-child {
+  color: var(--accent);
+  background: rgba(217, 154, 22, 0.2);
+}
+@keyframes longpress-in {
+  from { opacity: 0; transform: translateY(18px) scale(0.92); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes longpress-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(14px) scale(0.94); }
+}
+
+/* Penjelasan tajwid melayang di bawah, tidak menggeser ayat, tekan
+   luar atau bagian berwarna lain menutup atau mengganti. */
+.tajweed-explain {
+  position: fixed;
+  z-index: 22;
+  left: 16px;
+  right: 16px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 104px);
+  margin: 0 auto;
+  width: min(520px, calc(100% - 32px));
+  padding: 15px 18px;
+  border-radius: 24px;
+  background: var(--glass-solid);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  box-shadow: 0 18px 44px rgba(51, 36, 26, 0.32);
+  animation: longpress-in 0.34s var(--spring);
+  will-change: transform, opacity;
+}
+.tajweed-explain-closing {
+  animation: longpress-out 0.22s ease-in forwards;
+}
+.tajweed-explain .card-text {
+  margin: 0;
+  color: var(--ink);
+}
+:root.reduce-transparency .longpress-bar,
+:root.reduce-transparency .tajweed-explain {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }

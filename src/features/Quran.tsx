@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   getBookmarkList,
   getBookmarks,
@@ -68,7 +68,7 @@ type View =
 
 const PAGE_SIZE = 40;
 
-export default function Quran({
+function Quran({
   reciterId,
   tajweedEnabled,
   arabicFontSize,
@@ -148,15 +148,40 @@ export default function Quran({
     }
   }, [openTarget, onOpenTargetDone]);
 
+  const lastPositionRef = useRef<string>("");
   useEffect(() => {
-    onPositionChange({
+    const position = {
       listMode,
       reader:
         view.kind === "reader"
           ? { chapter: view.chapter, verse: view.verse }
           : null,
-    });
+    };
+    const key = JSON.stringify(position);
+    if (key === lastPositionRef.current) return;
+    lastPositionRef.current = key;
+    onPositionChange(position);
   }, [listMode, view, onPositionChange]);
+
+  const listModeRef = useRef(listMode);
+  listModeRef.current = listMode;
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  const handleVisibleVerse = useCallback(
+    (verse: number) => {
+      const current = viewRef.current;
+      if (current.kind !== "reader") return;
+      onPositionChange({
+        listMode: listModeRef.current,
+        reader: { chapter: current.chapter, verse },
+      });
+    },
+    [onPositionChange],
+  );
+  const handleReaderLastReadChange = useCallback(() => {
+    void refresh();
+    onLastReadChange();
+  }, [refresh, onLastReadChange]);
 
   const hasData = counts.chapters > 0 && counts.verses > 0;
   const readerIsOpen = view.kind === "reader";
@@ -209,16 +234,8 @@ export default function Quran({
         }
         bismillahUnnumbered={view.fromJuz === true && view.chapter === 1}
         onMarkReadDone={onMarkReadDone}
-        onVisibleVerse={(verse) =>
-          onPositionChange({
-            listMode,
-            reader: { chapter: view.chapter, verse },
-          })
-        }
-        onLastReadChange={() => {
-          void refresh();
-          onLastReadChange();
-        }}
+        onVisibleVerse={handleVisibleVerse}
+        onLastReadChange={handleReaderLastReadChange}
       />
     );
   }
@@ -487,6 +504,8 @@ export default function Quran({
   );
 }
 
+export default memo(Quran);
+
 function EyeIcon({ off }: { off: boolean }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -550,6 +569,18 @@ function Reader({
   const [toast, setToast] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const [longPressVerse, setLongPressVerse] = useState<Verse | null>(null);
+  const [longPressClosing, setLongPressClosing] = useState(false);
+  const closeLongPress = useCallback(() => {
+    if (document.documentElement.classList.contains("reduce-motion")) {
+      setLongPressVerse(null);
+      return;
+    }
+    setLongPressClosing(true);
+    window.setTimeout(() => {
+      setLongPressVerse(null);
+      setLongPressClosing(false);
+    }, 220);
+  }, []);
   const [selectVerseKey, setSelectVerseKey] = useState<string | null>(null);
   const longPressTimerRef = useRef<number | null>(null);
 
@@ -562,6 +593,30 @@ function Reader({
   }, []);
   const [tajweed, setTajweed] = useState<TajweedBundle | null>(null);
   const [explainRule, setExplainRule] = useState<string | null>(null);
+  const [explainClosing, setExplainClosing] = useState(false);
+  const closeExplain = useCallback(() => {
+    if (document.documentElement.classList.contains("reduce-motion")) {
+      setExplainRule(null);
+      return;
+    }
+    setExplainClosing(true);
+    window.setTimeout(() => {
+      setExplainRule(null);
+      setExplainClosing(false);
+    }, 220);
+  }, []);
+  // Tekan di luar penjelasan tajwid menutupnya, tekan bagian berwarna
+  // lain mengganti isinya.
+  useEffect(() => {
+    if (!explainRule) return;
+    const onDocumentClick = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest(".tj, .tajweed-explain")) return;
+      closeExplain();
+    };
+    document.addEventListener("click", onDocumentClick);
+    return () => document.removeEventListener("click", onDocumentClick);
+  }, [explainRule, closeExplain]);
   const [bismillah, setBismillah] = useState<Verse | null>(null);
   const [playingVerse, setPlayingVerse] = useState<number | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -586,6 +641,7 @@ function Reader({
     }, 280);
   }, []);
   const [currentVerse, setCurrentVerse] = useState(initialVerse);
+  const currentVerseRef = useRef(initialVerse);
   const [swipeDirection, setSwipeDirection] = useState<"next" | "prev" | null>(null);
   const [dragX, setDragX] = useState(0);
   const touchStartXRef = useRef<number | null>(null);
@@ -668,8 +724,11 @@ function Reader({
   useEffect(() => {
     let active = true;
     setLoading(true);
-    setVisibleCount(Math.max(PAGE_SIZE, initialVerse + 10));
+    // Pulihkan posisi jauh secara bertahap, jangan render ratusan kartu
+    // ayat dalam satu frame, itu yang membuat aplikasi tidak merespons.
+    setVisibleCount(PAGE_SIZE);
     setCurrentVerse(initialVerse);
+    currentVerseRef.current = initialVerse;
     scrolledRef.current = false;
     if (initialVerse <= 1) {
       document.querySelector(".content")?.scrollTo({ top: 0 });
@@ -694,13 +753,27 @@ function Reader({
   }, [chapterNumber, translationId, initialVerse]);
 
   useEffect(() => {
+    if (loading || verses.length === 0) return;
+    const target = Math.min(
+      verses.length,
+      Math.max(PAGE_SIZE, initialVerse + 10),
+    );
+    if (visibleCount >= target) return;
+    const timer = window.setTimeout(() => {
+      setVisibleCount((count) => Math.min(count + PAGE_SIZE, target));
+    }, 16);
+    return () => window.clearTimeout(timer);
+  }, [loading, verses.length, visibleCount, initialVerse]);
+
+  useEffect(() => {
     if (loading || scrolledRef.current || initialVerse <= 1) return;
+    if (visibleCount < initialVerse) return;
     const element = document.getElementById(`verse-${chapterNumber}-${initialVerse}`);
     if (element) {
       element.scrollIntoView({ block: "start" });
       scrolledRef.current = true;
     }
-  }, [loading, verses, chapterNumber, initialVerse]);
+  }, [loading, verses, visibleCount, chapterNumber, initialVerse]);
 
   useEffect(() => {
     const sentinel = sentinelRef.current;
@@ -727,7 +800,8 @@ function Reader({
             const verseNumber = Number(
               (entry.target as HTMLElement).dataset.verseNumber,
             );
-            if (verseNumber > 0) {
+            if (verseNumber > 0 && verseNumber !== currentVerseRef.current) {
+              currentVerseRef.current = verseNumber;
               setCurrentVerse(verseNumber);
               onVisibleVerse(verseNumber);
             }
@@ -1106,7 +1180,7 @@ function Reader({
             <span
               key={index}
               className={`tj tj-${segment.rule}`}
-              onClick={() => setExplainRule(segment.rule)}
+              onClick={() => { setExplainClosing(false); setExplainRule(segment.rule); }}
             >
               {segment.text}
             </span>
@@ -1332,20 +1406,16 @@ function Reader({
         </p>
       ) : null}
       {explainRule ? (
-        <div className="tajweed-explain glass" role="status">
+        <div
+          className={`tajweed-explain glass${explainClosing ? " tajweed-explain-closing" : ""}`}
+          role="status"
+        >
           <p className="card-text">
             <strong>{TAJWEED_RULE_INFO[explainRule]?.name ?? explainRule}</strong>
             {". "}
             {TAJWEED_RULE_INFO[explainRule]?.explanation ??
               "Tanda ini datang dari data tajwid cpfair/quran-tajweed."}
           </p>
-          <button
-            type="button"
-            className="secondary-button"
-            onClick={() => setExplainRule(null)}
-          >
-            Tutup penjelasan
-          </button>
         </div>
       ) : null}
 
@@ -1516,49 +1586,54 @@ function Reader({
       )}
 
       {longPressVerse ? (
-        <div className="longpress-bar glass" role="menu" aria-label="Pilihan ayat">
-          <span className="longpress-label">
-            {chapter?.name_simple ?? `Surah ${chapterNumber}`} ayat{" "}
-            {longPressVerse.verse_number}
-          </span>
-          <button
-            type="button"
-            className="longpress-button"
-            onClick={() => void markRead(longPressVerse)}
+        <div
+          className={`longpress-backdrop${longPressClosing ? " longpress-closing" : ""}`}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Pilihan ayat"
+          onClick={closeLongPress}
+        >
+          <div
+            className={`longpress-bar glass${longPressClosing ? " longpress-closing" : ""}`}
+            role="menu"
+            onClick={(event) => event.stopPropagation()}
           >
-            Tandai terakhir dibaca
-          </button>
-          <button
-            type="button"
-            className="longpress-button"
-            onClick={() => {
-              const verse = longPressVerse;
-              setSelectVerseKey(verse.verse_key);
-              setLongPressVerse(null);
-              window.setTimeout(() => {
-                const card = document.getElementById(
-                  `verse-${verse.chapter_id}-${verse.verse_number}`,
-                );
-                const arabic = card?.querySelector(".verse-arabic");
-                if (arabic) {
-                  const range = document.createRange();
-                  range.selectNodeContents(arabic);
-                  const selection = window.getSelection();
-                  selection?.removeAllRanges();
-                  selection?.addRange(range);
-                }
-              }, 60);
-            }}
-          >
-            Pilih teks
-          </button>
-          <button
-            type="button"
-            className="longpress-button"
-            onClick={() => setLongPressVerse(null)}
-          >
-            Tutup
-          </button>
+            <span className="longpress-label">
+              {chapter?.name_simple ?? `Surah ${chapterNumber}`} ayat{" "}
+              {longPressVerse.verse_number}
+            </span>
+            <button
+              type="button"
+              className="longpress-button"
+              onClick={() => void markRead(longPressVerse)}
+            >
+              Tandai terakhir dibaca
+            </button>
+            <button
+              type="button"
+              className="longpress-button"
+              onClick={() => {
+                const verse = longPressVerse;
+                setSelectVerseKey(verse.verse_key);
+                setLongPressVerse(null);
+                window.setTimeout(() => {
+                  const card = document.getElementById(
+                    `verse-${verse.chapter_id}-${verse.verse_number}`,
+                  );
+                  const arabic = card?.querySelector(".verse-arabic");
+                  if (arabic) {
+                    const range = document.createRange();
+                    range.selectNodeContents(arabic);
+                    const selection = window.getSelection();
+                    selection?.removeAllRanges();
+                    selection?.addRange(range);
+                  }
+                }, 60);
+              }}
+            >
+              Pilih teks
+            </button>
+          </div>
         </div>
       ) : null}
 

@@ -13,8 +13,8 @@ android {
     defaultConfig {
         applicationId "com.qurany.app"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 12
-        versionName "0.8.1"
+        versionCode 13
+        versionName "0.9.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,8 +22,27 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        qurany {
+            def ksPath = System.getenv('QURANY_KEYSTORE_PATH')
+            if (ksPath) {
+                storeFile file(ksPath)
+                storePassword System.getenv('QURANY_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('QURANY_KEY_ALIAS') ?: 'qurany'
+                keyPassword System.getenv('QURANY_KEY_PASSWORD')
+            }
+        }
+    }
     buildTypes {
+        debug {
+            if (System.getenv('QURANY_KEYSTORE_PATH')) {
+                signingConfig signingConfigs.qurany
+            }
+        }
         release {
+            if (System.getenv('QURANY_KEYSTORE_PATH')) {
+                signingConfig signingConfigs.qurany
+            }
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

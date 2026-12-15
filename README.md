@@ -147,3 +147,18 @@ npm run build
 8. Pencarian terpadu, backup, restore.
 9. Testing dan optimasi.
 10. Signing dan rilis APK.
+
+## Catatan performa dan UI 15 Des 2026 sore
+
+Pindah tab dan animasi header dibuat smooth: loop render dari penyimpanan
+posisi terakhir diputus, timer hitung mundur salat tidak lagi me-render
+ulang halaman baca tiap detik, header beranimasi dengan transform dan
+clip-path, daftar panjang memakai content-visibility. Seed bundel pertama
+dikirim ke SQLite per potongan kecil supaya layar tidak terkunci sampai
+Android bilang aplikasi tidak merespons. Pemasangan baru tanpa posisi
+tersimpan selalu mulai dari Beranda, keluar tanpa menghapus dari recent
+apps tetap kembali ke posisi terakhir. Bar tahan ayat tampil di tengah
+layar dan tertutup dengan menekan di luarnya. Penjelasan tajwid melayang
+di bawah tanpa menggeser ayat. Warna UI Pale Khaki dibuat lebih hidup
+dengan amber, terakota, dan plum. Keyboard muncul, navigasi bawah tetap
+di bawah tertutup keyboard. Kartu Wilayah tanpa tulisan status lokasi.

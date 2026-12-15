@@ -33,7 +33,7 @@ export function parseUiState(raw: string | null): UiState {
     const verse = Number(parsed.reader?.verse);
     const reader =
       Number.isInteger(chapter) && chapter >= 1 && chapter <= 114 &&
-      Number.isInteger(verse) && verse >= 1
+      Number.isInteger(verse) && verse >= 1 && verse <= 286
         ? { chapter, verse }
         : null;
     return { tab, listMode, reader: tab === "quran" ? reader : reader };
@@ -42,6 +42,9 @@ export function parseUiState(raw: string | null): UiState {
   }
 }
 
+// Pemasangan baru atau data kosong: tidak ada posisi tersimpan, selalu
+// mulai dari Beranda. Posisi hanya dipulihkan kalau memang pernah
+// disimpan di pemasangan yang sama.
 export function loadUiStateSync(): UiState {
   try {
     return parseUiState(window.localStorage.getItem(KEY));
@@ -50,8 +53,12 @@ export function loadUiStateSync(): UiState {
   }
 }
 
+let lastSavedRaw = "";
+
 export function saveUiState(state: UiState): void {
   const raw = JSON.stringify(state);
+  if (raw === lastSavedRaw) return;
+  lastSavedRaw = raw;
   try {
     window.localStorage.setItem(KEY, raw);
   } catch {
