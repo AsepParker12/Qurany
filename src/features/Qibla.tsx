@@ -7,6 +7,7 @@ import {
   relativeAngle,
   smoothHeading,
   compassSupportLabel,
+  northTurnLabel,
   turnLabel,
   type CompassState,
 } from "../lib/qibla";
@@ -18,18 +19,31 @@ interface OrientationEvent extends DeviceOrientationEvent {
 }
 
 
-function KaabaIcon() {
+// Ka'bah kecil di cincin kompas: kubus hitam pita khaki.
+function KaabaMark({ x, y, counterRotation }: { x: number; y: number; counterRotation: number }) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 3 21 7.5v9L12 21l-9-4.5v-9Z" fill="currentColor" />
-      <path
-        d="M3 7.5 12 12l9-4.5M12 12v9"
-        fill="none"
-        stroke="var(--bg)"
-        strokeWidth="1.6"
-      />
-    </svg>
+    <g transform={`translate(${x} ${y}) rotate(${counterRotation})`}>
+      <circle r="17" className="qibla-kaaba-bg" />
+      <g transform="translate(-9 -9) scale(0.75)">
+        <path d="M12 3 21 7.5v9L12 21l-9-4.5v-9Z" fill="#0a0a0a" />
+        <path d="M3 7.5 12 12l9-4.5" fill="none" stroke="#9a8a70" strokeWidth="2.4" />
+        <path d="M12 12v9" fill="none" stroke="#9a8a70" strokeWidth="1.4" />
+      </g>
+    </g>
   );
+}
+
+const TICKS = Array.from({ length: 180 }, (_, i) => i * 2);
+const CARDINALS = [
+  { label: "U", angle: 0 },
+  { label: "T", angle: 90 },
+  { label: "S", angle: 180 },
+  { label: "B", angle: 270 },
+];
+
+function polar(angleDeg: number, radius: number) {
+  const rad = ((angleDeg - 90) * Math.PI) / 180;
+  return { x: 160 + radius * Math.cos(rad), y: 160 + radius * Math.sin(rad) };
 }
 
 // Kompas kiblat, menu sendiri dari Akses cepat Beranda. Di Android
@@ -51,6 +65,7 @@ export default function Qibla({
   const [sensor, setSensor] = useState<CompassState>("waiting");
   const [accuracy, setAccuracy] = useState<number | null>(null);
   const [needsPermission, setNeedsPermission] = useState(false);
+  const [showCalibration, setShowCalibration] = useState(false);
   const headingRef = useRef<number | null>(null);
   const rafRef = useRef<number | null>(null);
   const targetRef = useRef<number | null>(null);
@@ -184,7 +199,11 @@ export default function Qibla({
 
   const aligned =
     heading !== null && Math.abs(relativeAngle(bearing, heading)) <= 5;
+  // HP tanpa sensor: dial diam utara di atas, gambar petunjuk saja,
+  // jarum tidak pura-pura bergerak.
   const dialRotation = heading === null ? 0 : -heading;
+  const kaaba = polar(bearing, 140);
+  const live = sensor === "live" && heading !== null;
 
   return (
     <div className="qibla">
@@ -193,46 +212,67 @@ export default function Qibla({
         role="img"
         aria-label={`Arah kiblat ${Math.round(bearing)} derajat dari utara, ${directionLabel(bearing)}`}
       >
-        <span className="qibla-pointer" aria-hidden="true" />
-        <div
-          className="qibla-ring"
-          style={{ transform: `rotate(${dialRotation}deg)` }}
-          aria-hidden="true"
-        >
-          <span className="qibla-cardinal qibla-north">U</span>
-          <span className="qibla-cardinal qibla-east">T</span>
-          <span className="qibla-cardinal qibla-south">S</span>
-          <span className="qibla-cardinal qibla-west">B</span>
-          <span
-            className="qibla-marker"
-            style={{
-              transform: `rotate(${bearing}deg) translateY(-88px) rotate(${-bearing}deg)`,
-            }}
-          >
-            <KaabaIcon />
-          </span>
-        </div>
-        <span className="qibla-center" aria-hidden="true">
-          {Math.round(bearing)}°
-        </span>
+        <svg viewBox="0 0 320 320" aria-hidden="true">
+          <circle cx="160" cy="160" r="150" className="qibla-face" />
+          <g transform={`rotate(${dialRotation} 160 160)`}>
+            {TICKS.map((angle) => {
+              const long = angle % 30 === 0;
+              const mid = angle % 10 === 0;
+              const outer = polar(angle, 148);
+              const inner = polar(angle, long ? 132 : mid ? 138 : 142);
+              return (
+                <line
+                  key={angle}
+                  x1={inner.x}
+                  y1={inner.y}
+                  x2={outer.x}
+                  y2={outer.y}
+                  className={long ? "qibla-tick qibla-tick-long" : "qibla-tick"}
+                />
+              );
+            })}
+            {CARDINALS.map(({ label: letter, angle }) => {
+              const pos = polar(angle, 114);
+              return (
+                <text
+                  key={letter}
+                  x={pos.x}
+                  y={pos.y}
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  transform={`rotate(${-dialRotation} ${pos.x} ${pos.y})`}
+                  className={
+                    letter === "U"
+                      ? "qibla-cardinal qibla-cardinal-north"
+                      : "qibla-cardinal"
+                  }
+                >
+                  {letter}
+                </text>
+              );
+            })}
+            <polygon points="160,66 169,160 151,160" className="qibla-needle-north" />
+            <polygon points="160,254 169,160 151,160" className="qibla-needle-south" />
+            <KaabaMark x={kaaba.x} y={kaaba.y} counterRotation={-dialRotation} />
+          </g>
+          <circle cx="160" cy="160" r="7" className="qibla-hub" />
+          <polygon points="160,0 147,20 173,20" className="qibla-pointer" />
+        </svg>
       </div>
 
+      <p className="qibla-angle">{Math.round(bearing)}°</p>
+      <p className="qibla-angle-label">SUDUT KIBLAT</p>
+      <p className="qibla-turn" role="status">
+        {live && heading !== null
+          ? turnLabel(bearing, heading)
+          : northTurnLabel(bearing)}
+      </p>
       <p className="card-text qibla-main">
-        {label} · {Math.round(bearing)}° {directionLabel(bearing)} ·{" "}
+        {label} · {directionLabel(bearing)} ·{" "}
         {distance.toLocaleString("id-ID")} km
       </p>
 
-      {sensor === "live" && heading !== null ? (
-        <>
-          <p className="card-text" role="status">
-            {compassSupportLabel(sensor)}
-          </p>
-          <p className="card-text qibla-turn">{turnLabel(bearing, heading)}</p>
-          {accuracy !== null && accuracy <= 1 ? (
-            <p className="card-text">Kalibrasi: gerakkan HP membentuk angka 8.</p>
-          ) : null}
-        </>
-      ) : needsPermission && sensor !== "denied" ? (
+      {needsPermission && sensor !== "denied" && !live ? (
         <button
           type="button"
           className="primary-button"
@@ -241,10 +281,36 @@ export default function Qibla({
           Izinkan kompas
         </button>
       ) : (
-        <p className="card-text" role="status">
+        <p className="card-text qibla-status" role="status">
           {compassSupportLabel(sensor)}
         </p>
       )}
+      {live && accuracy !== null && accuracy <= 1 && !showCalibration ? (
+        <p className="card-text">Sensor kurang akurat, kalibrasi dulu.</p>
+      ) : null}
+
+      <button
+        type="button"
+        className="qibla-calibrate"
+        disabled={!live}
+        onClick={() => setShowCalibration((prev) => !prev)}
+      >
+        Kalibrasi Sensor
+      </button>
+      {showCalibration && live ? (
+        <div className="qibla-calibration" role="status">
+          <p className="card-text">
+            Gerakkan HP membentuk angka 8 di udara.
+          </p>
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() => setShowCalibration(false)}
+          >
+            Selesai
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }

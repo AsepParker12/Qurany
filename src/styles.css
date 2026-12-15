@@ -2501,103 +2501,130 @@ textarea {
   flex: 1 1 auto;
 }
 
-/* Kiblat: kompas di menu Salat, penanda Ka'bah di cincin berputar. */
+/* Kiblat: kompas besar bersih seperti acuan Yaff, warna khaki
+   Alqurany. Dial SVG bertanda derajat, Ka'bah di cincin, sudut
+   besar di bawahnya. */
 .qibla {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
+  padding: 8px 0 4px;
 }
 .qibla-dial {
-  position: relative;
-  width: 232px;
-  height: 232px;
-  border-radius: 50%;
-  border: 2px solid var(--accent-3);
-  background: var(--surface);
+  width: min(86vw, 340px);
+  aspect-ratio: 1;
   flex: none;
 }
-.qibla-aligned {
-  border-color: #9a8a70;
-  box-shadow: 0 0 0 4px rgba(154, 138, 112, 0.5);
+.qibla-dial svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
 }
-.qibla-pointer {
-  position: absolute;
-  top: -2px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 0;
-  height: 0;
-  border-left: 9px solid transparent;
-  border-right: 9px solid transparent;
-  border-top: 14px solid var(--ink);
-  z-index: 2;
+.qibla-face {
+  fill: var(--surface);
+  stroke: var(--accent-3);
+  stroke-width: 1.5;
 }
-.qibla-ring {
-  position: absolute;
-  inset: 0;
-  will-change: transform;
+.qibla-aligned .qibla-face {
+  stroke: #9a8a70;
+  stroke-width: 3;
+}
+.qibla-tick {
+  stroke: var(--ink);
+  stroke-width: 1;
+  opacity: 0.55;
+}
+.qibla-tick-long {
+  stroke-width: 2.2;
+  opacity: 0.9;
 }
 .qibla-cardinal {
-  position: absolute;
+  font-size: 21px;
   font-weight: 800;
-  font-size: 15px;
-  color: var(--muted);
+  fill: var(--ink);
 }
-.qibla-north {
-  top: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  color: var(--ink);
+.qibla-cardinal-north {
+  fill: #6f6046;
 }
-.qibla-east {
-  right: 14px;
-  top: 50%;
-  transform: translateY(-50%);
+:root[data-theme="dark"] .qibla-cardinal-north {
+  fill: #c9b896;
 }
-.qibla-south {
-  bottom: 12px;
-  left: 50%;
-  transform: translateX(-50%);
+.qibla-needle-north {
+  fill: #9a8a70;
 }
-.qibla-west {
-  left: 14px;
-  top: 50%;
-  transform: translateY(-50%);
+.qibla-needle-south {
+  fill: var(--accent-3);
 }
-.qibla-marker {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 34px;
-  height: 34px;
-  margin: -17px 0 0 -17px;
-  border-radius: 50%;
-  background: #0a0a0a;
-  color: #9a8a70;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.qibla-hub {
+  fill: var(--ink);
 }
-.qibla-marker svg {
-  width: 20px;
-  height: 20px;
+.qibla-pointer {
+  fill: var(--ink);
 }
-.qibla-center {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 26px;
+.qibla-aligned .qibla-pointer {
+  fill: #6f6046;
+}
+.qibla-kaaba-bg {
+  fill: var(--surface);
+  stroke: var(--accent-3);
+  stroke-width: 1.5;
+}
+.qibla-angle {
+  margin: 10px 0 0;
+  font-size: 64px;
+  line-height: 1;
   font-weight: 800;
+  letter-spacing: -1px;
 }
-.qibla-main,
+.qibla-angle-label {
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: #6f6046;
+}
+:root[data-theme="dark"] .qibla-angle-label {
+  color: #c9b896;
+}
 .qibla-turn {
+  margin: 6px 0 0;
+  font-size: 20px;
+  font-weight: 800;
   text-align: center;
 }
-.qibla-turn {
-  font-weight: 800;
-  font-size: 17px;
+.qibla-main,
+.qibla-status {
+  text-align: center;
+  margin: 2px 0 0;
+}
+.qibla-calibrate {
+  margin-top: 14px;
+  min-height: 52px;
+  padding: 12px 28px;
+  border-radius: 999px;
+  border: 1.5px solid var(--accent-3);
+  background: var(--surface);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.qibla-calibrate:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.qibla-calibration {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 16px 20px;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--accent-3);
+  background: var(--surface);
+  text-align: center;
 }
 
 /* Pencarian ayat: hasil dengan kata cocok ditandai khaki. */

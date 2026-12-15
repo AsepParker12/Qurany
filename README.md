@@ -205,15 +205,21 @@ HP Yaff.
 
 ## Kiblat dan pencarian ayat 15 Des 2026
 
-Menu Kiblat sendiri dari Akses cepat Beranda: kompas arah Ka'bah
-dari koordinat lokasi
-saya, atau koordinat wilayah manual dari meta Aladhan. Sudut derajat
-dari utara, arah mata angin, dan jarak ke Ka'bah ditampilkan, hitungan
-lokal tanpa internet. Jarum kompas dari sensor HP dihaluskan, penanda
-Ka'bah di cincin, tanda sudah menghadap kiblat, petunjuk belok kiri
-atau kanan, dan kalibrasi angka 8 bila sensor kurang akurat. HP tanpa
-sensor kompas atau izin ditolak tetap dapat sudutnya dengan pesan
-jujur. Wilayah belum dipilih diajak pilih lokasi dulu, tidak ada kota
+Menu Kiblat sendiri dari Akses cepat Beranda, tampilannya dibuat
+ulang seperti video acuan Yaff 15 Des 2026 dengan warna khaki
+Alqurany: kompas besar bersih di tengah, cincin bertanda derajat,
+Ka'bah kecil di cincin pada arah kiblat, penanda arah HP segitiga di
+atas, jarum utara khaki. Di bawahnya sudut besar, tulisan SUDUT
+KIBLAT, petunjuk Putar ke Kiri atau Putar ke Kanan sekian derajat,
+tanda Sudah menghadap kiblat, nama wilayah, mata angin, jarak, dan
+tombol Kalibrasi Sensor yang membuka petunjuk angka 8 singkat.
+Koordinat dari lokasi saya atau wilayah manual dari meta Aladhan,
+hitungan lokal tanpa internet, jarum dihaluskan dari sensor native.
+HP tanpa sensor kompas seperti Redmi 10C tampil desain yang sama
+dengan dial diam utara di atas, petunjuk dari utara putar ke kiri
+atau kanan sekian derajat, keterangan HP ini tidak mendukung
+kompas, tombol kalibrasi mati, jarum tidak pura-pura bergerak.
+Wilayah belum dipilih diajak pilih lokasi dulu, tidak ada kota
 bawaan.
 
 Pencarian ayat dari tombol Cari ayat di bawah cari surah di menu

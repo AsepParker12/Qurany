@@ -97,7 +97,16 @@ export function turnLabel(bearing: number, heading: number): string {
   const diff = relativeAngle(bearing, heading);
   const abs = Math.round(Math.abs(diff));
   if (abs <= 5) return "Sudah menghadap kiblat";
+  return diff > 0 ? `Putar ke Kanan ${abs}°` : `Putar ke Kiri ${abs}°`;
+}
+
+// Petunjuk untuk HP tanpa sensor kompas: dari arah utara, putar
+// berapa derajat ke kiri atau kanan sampai menghadap kiblat.
+export function northTurnLabel(bearing: number): string {
+  const diff = relativeAngle(bearing, 0);
+  const abs = Math.round(Math.abs(diff));
+  if (abs <= 5) return "Dari utara lurus ke kiblat";
   return diff > 0
-    ? `Belok kanan ${abs}° lagi`
-    : `Belok kiri ${abs}° lagi`;
+    ? `Dari utara putar ke kanan ${abs}°`
+    : `Dari utara putar ke kiri ${abs}°`;
 }
