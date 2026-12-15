@@ -65,23 +65,23 @@ jobs:
         run: gradle assembleDebug --stacktrace
 
       - name: Siapkan APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk qurany-0.6.1-debug.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk qurany-0.7.0-debug.apk
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: qurany-0.6.1-debug
-          path: qurany-0.6.1-debug.apk
+          name: qurany-0.7.0-debug
+          path: qurany-0.7.0-debug.apk
 
-      - name: Terbitkan ke Release v0.6.1-debug
+      - name: Terbitkan ke Release v0.7.0-debug
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view v0.6.1-debug >/dev/null 2>&1; then
-            gh release upload v0.6.1-debug qurany-0.6.1-debug.apk --clobber
+          if gh release view v0.7.0-debug >/dev/null 2>&1; then
+            gh release upload v0.7.0-debug qurany-0.7.0-debug.apk --clobber
           else
-            gh release create v0.6.1-debug qurany-0.6.1-debug.apk \
+            gh release create v0.7.0-debug qurany-0.7.0-debug.apk \
               --prerelease \
-              --title "Qurany 0.6.1 Perbaikan tajwid (APK debug)" \
-              --notes "APK debug 0.6.1: mim mati tidak diwarnai lagi, alif kecil tegak dan tanda maddah berwarna, warna huruf tak terbaca lebih gelap, murotal 6 qari, data Kemenag terbundel offline."
+              --title "Qurany 0.7.0 Rombak UI (APK debug)" \
+              --notes "APK debug 0.7.0: header melayang blur mengecil, nama surah bisa digeser, tombol mata dan murotal melayang, navigasi menutup saat scroll, tema bawaan terang."
           fi
