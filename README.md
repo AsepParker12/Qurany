@@ -26,12 +26,12 @@ Yang sudah berfungsi:
   dengan terjemahan yang bisa dimatikan di Pengaturan, nomor ayat dengan
   info juz di atasnya, bookmark, terakhir dibaca, riwayat, salin dengan
   pemberitahuan "Teks tersalin", dan bagikan lewat lembar bagikan Android.
-  Tandai terakhir dibaca langsung kembali ke Beranda. Di mode sembunyi
-  tombol, ayat ditahan lama memunculkan bar Tandai terakhir dibaca dan
+  Tandai terakhir dibaca langsung kembali ke Beranda. Ayat ditahan lama, tombol disembunyikan atau tidak, memunculkan bar Tandai terakhir dibaca dan
   Pilih teks. Dibuka dari tab Juz, bismillah Al-Fatihah tampil sebagai
   pembuka tanpa nomor ayat dan penomoran ayat tidak bergeser. Posisi
-  terakhir, tab, surah, dan ayat yang terlihat, disimpan di perangkat,
-  jadi aplikasi dibuka lagi kembali ke layar yang sama. Bismillah tampil di awal setiap surah seperti mushaf, kecuali
+  terakhir hanya selama proses aplikasi hidup: keluar tanpa menghapus
+  recent apps tetap di layar yang sama, dihapus dari recent apps mulai
+  lagi dari Beranda. Bismillah tampil di awal setiap surah seperti mushaf, kecuali
   At-Taubah, dan di Al-Fatihah tetap ayat 1 sesuai data. Nama surah di atas
   bisa digeser dari kanan ke kiri untuk surah berikutnya, ada pemilih 114
   surah buat loncat langsung. Toolbar melayang berisi tombol kembali,
@@ -155,11 +155,18 @@ posisi terakhir diputus, timer hitung mundur salat tidak lagi me-render
 ulang halaman baca tiap detik, header beranimasi dengan transform dan
 clip-path, daftar panjang memakai content-visibility. Seed bundel pertama
 dikirim ke SQLite per potongan kecil supaya layar tidak terkunci sampai
-Android bilang aplikasi tidak merespons. Pemasangan baru tanpa posisi
-tersimpan selalu mulai dari Beranda, keluar tanpa menghapus dari recent
-apps tetap kembali ke posisi terakhir. Bar tahan ayat tampil di tengah
+Android bilang aplikasi tidak merespons. Posisi aplikasi hanya hidup di memori
+selama proses berjalan: keluar tanpa menghapus dari recent apps tetap
+kembali ke posisi terakhir, dihapus dari recent apps atau pemasangan
+baru selalu mulai dari Beranda. Posisi tidak disimpan ke localStorage
+atau Preferences, sisa simpanan versi lama dibersihkan saat mulai.
+Terakhir baca dan bookmark tetap tersimpan di SQLite. Bar tahan ayat tampil di tengah
 layar dan tertutup dengan menekan di luarnya. Penjelasan tajwid melayang
-di bawah tanpa menggeser ayat. Warna UI Pale Khaki dibuat lebih hidup
-dengan amber, terakota, dan plum. Keyboard muncul, navigasi bawah tetap
+di bawah tanpa menggeser ayat. Warna UI natural tenang di atas Pale
+Khaki, aksen cokelat khaki dan emas lembut, permukaan solid tanpa
+gradasi menyala dan tanpa blob berwarna, tema terang dan gelap.
+Pembuka aplikasi berlatar khaki terang dengan logo qurany sejak
+splash Android dan cat pertama WebView, tidak ada layar hitam kosong,
+dan Beranda tampil sebelum database dibuka. Keyboard muncul, navigasi bawah tetap
 di bawah tertutup keyboard. Kartu Wilayah tanpa tulisan status lokasi.
 

@@ -1464,8 +1464,12 @@ function Reader({
               id={`verse-${verse.chapter_id}-${verse.verse_number}`}
               data-verse-number={verse.verse_number}
               className={`verse-card${playingVerse === verse.verse_number ? " verse-playing" : ""}${selectVerseKey === verse.verse_key ? " verse-selectable" : ""}`}
-              onPointerDown={() => {
-                if (!hideActions) return;
+              onPointerDown={(event) => {
+                // Tahan ayat memunculkan bar Tandai terakhir dibaca dan
+                // Pilih teks di semua keadaan, tombol disembunyikan
+                // atau tidak. Menahan tombol di dalam kartu bukan
+                // menahan ayat, jadi lewati.
+                if ((event.target as HTMLElement).closest("button, a, input")) return;
                 if (longPressTimerRef.current !== null) {
                   window.clearTimeout(longPressTimerRef.current);
                 }
@@ -1486,7 +1490,7 @@ function Reader({
                 }
               }}
               onContextMenu={(event) => {
-                if (hideActions && selectVerseKey !== verse.verse_key) {
+                if (selectVerseKey !== verse.verse_key) {
                   event.preventDefault();
                 }
               }}

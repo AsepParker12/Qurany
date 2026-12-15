@@ -1,8 +1,11 @@
 import { Preferences } from "@capacitor/preferences";
 
-// Posisi terakhir aplikasi, disimpan supaya dibuka lagi kembali ke layar
-// yang sama walau proses dimatikan Android atau MIUI. localStorage
-// dibaca sinkron saat aplikasi mulai, Preferences jadi salinan native.
+// Posisi aplikasi hanya hidup di memori selama proses berjalan.
+// Keluar tanpa menghapus dari recent apps: proses masih hidup, posisi
+// tetap. Dihapus dari recent apps atau pemasangan baru: proses baru,
+// selalu mulai dari Beranda. Posisi tidak pernah disimpan ke
+// localStorage atau Preferences. Terakhir baca dan bookmark beda,
+// itu tetap tersimpan di SQLite.
 export interface UiState {
   tab: "home" | "quran" | "salat" | "settings";
   listMode: "surah" | "juz" | "bookmark";
@@ -15,54 +18,34 @@ export const DEFAULT_UI_STATE: UiState = {
   reader: null,
 };
 
-const KEY = "qurany.ui.v1";
-
-export function parseUiState(raw: string | null): UiState {
-  if (!raw) return DEFAULT_UI_STATE;
-  try {
-    const parsed = JSON.parse(raw) as Partial<UiState>;
-    const tab =
-      parsed.tab === "quran" || parsed.tab === "salat" || parsed.tab === "settings"
-        ? parsed.tab
-        : "home";
-    const listMode =
-      parsed.listMode === "juz" || parsed.listMode === "bookmark"
-        ? parsed.listMode
-        : "surah";
-    const chapter = Number(parsed.reader?.chapter);
-    const verse = Number(parsed.reader?.verse);
-    const reader =
-      Number.isInteger(chapter) && chapter >= 1 && chapter <= 114 &&
-      Number.isInteger(verse) && verse >= 1 && verse <= 286
-        ? { chapter, verse }
-        : null;
-    return { tab, listMode, reader: tab === "quran" ? reader : reader };
-  } catch {
-    return DEFAULT_UI_STATE;
-  }
+export function createInitialUiState(): UiState {
+  return { ...DEFAULT_UI_STATE, reader: null };
 }
 
-// Pemasangan baru atau data kosong: tidak ada posisi tersimpan, selalu
-// mulai dari Beranda. Posisi hanya dipulihkan kalau memang pernah
-// disimpan di pemasangan yang sama.
-export function loadUiStateSync(): UiState {
-  try {
-    return parseUiState(window.localStorage.getItem(KEY));
-  } catch {
-    return DEFAULT_UI_STATE;
+// Kembalikan state yang sama persis bila posisi tidak berubah, supaya
+// pemanggil tidak memicu render ulang berantai.
+export function updateUiState(prev: UiState, patch: Partial<UiState>): UiState {
+  const next = { ...prev, ...patch };
+  if (
+    prev.tab === next.tab &&
+    prev.listMode === next.listMode &&
+    prev.reader?.chapter === next.reader?.chapter &&
+    prev.reader?.verse === next.reader?.verse
+  ) {
+    return prev;
   }
+  return next;
 }
 
-let lastSavedRaw = "";
+const LEGACY_KEY = "qurany.ui.v1";
 
-export function saveUiState(state: UiState): void {
-  const raw = JSON.stringify(state);
-  if (raw === lastSavedRaw) return;
-  lastSavedRaw = raw;
+// Bersihkan sisa posisi tersimpan dari versi lama supaya tidak ada lagi
+// yang bisa memulihkan layar lama sesudah proses mati.
+export function clearLegacyUiState(): void {
   try {
-    window.localStorage.setItem(KEY, raw);
+    window.localStorage.removeItem(LEGACY_KEY);
   } catch {
-    // Penyimpanan penuh atau diblokir, Preferences tetap dicoba.
+    // Abaikan, yang penting posisi tidak dibaca lagi.
   }
-  void Preferences.set({ key: KEY, value: raw }).catch(() => undefined);
+  void Preferences.remove({ key: LEGACY_KEY }).catch(() => undefined);
 }

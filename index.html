@@ -1,16 +1,53 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#0b3d2e" />
+    <meta name="theme-color" content="#f2ebdd" />
     <title>Qurany</title>
+    <style>
+      /* Pembuka: latar khaki terang dan logo tampil sebelum JavaScript
+         jalan, jadi tidak ada layar hitam kosong. React mengganti isi
+         #root begitu aplikasi siap, Beranda tampil lebih dulu. */
+      html, body { margin: 0; height: 100%; background: #f2ebdd; }
+      .boot {
+        height: 100%;
+        display: grid;
+        place-items: center;
+        background: #f2ebdd;
+        color: #2e2418;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      .boot-inner { text-align: center; }
+      .boot-mark {
+        width: 72px; height: 72px; margin: 0 auto 14px;
+        border-radius: 20px; display: grid; place-items: center;
+        background: #e8e0d1; color: #4a3b2a;
+      }
+      .boot-mark svg { width: 44px; height: 44px; }
+      .boot-word { font-size: 34px; font-weight: 800; letter-spacing: -0.03em; }
+      .boot-word span { color: #b08a2e; }
+      .boot-tag { margin-top: 6px; font-size: 13px; font-weight: 600; color: #7a6a54; }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot" aria-label="Qurany">
+        <div class="boot-inner">
+          <div class="boot-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <circle cx="10.5" cy="10.5" r="6.2" fill="none" stroke="currentColor" stroke-width="3" />
+              <path d="M16.7 4.5v13a2.5 2.5 0 0 1-5 0" fill="none" stroke="#b08a2e" stroke-width="3" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div class="boot-word">quran<span>y</span></div>
+          <div class="boot-tag">Closer to the Quran, Every Day.</div>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

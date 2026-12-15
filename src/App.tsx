@@ -24,15 +24,16 @@ import {
   type ThemeMode,
 } from "./lib/settings";
 import {
-  loadUiStateSync,
-  saveUiState,
+  clearLegacyUiState,
+  createInitialUiState,
+  updateUiState,
   type UiState,
 } from "./lib/uiState";
 
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.9.0";
+const APP_VERSION = "0.9.1";
 
 function LogoMark() {
   return (
@@ -135,10 +136,12 @@ function Toggle({
 }
 
 export default function App() {
-  const [initialUi] = useState<UiState>(() => loadUiStateSync());
-  const [tab, setTab] = useState<Tab>(initialUi.tab);
-  const [uiState, setUiState] = useState<UiState>(initialUi);
-  const uiStateRef = useRef<UiState>(initialUi);
+  // Proses baru selalu Beranda. Posisi hanya di memori proses ini,
+  // jadi keluar tanpa menghapus recent apps tetap di layar terakhir,
+  // dihapus dari recent apps mulai lagi dari Beranda.
+  const [tab, setTab] = useState<Tab>("home");
+  const [uiState, setUiState] = useState<UiState>(() => createInitialUiState());
+  const uiStateRef = useRef<UiState>(uiState);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [now, setNow] = useState(() => new Date());
   const [scrolled, setScrolled] = useState(false);
@@ -161,23 +164,11 @@ export default function App() {
   const tabRef = useRef<Tab>("home");
   tabRef.current = tab;
 
-  const persistUi = useCallback((patch: Partial<UiState>) => {
-    const prev = uiStateRef.current;
-    const next = { ...prev, ...patch };
-    // Jangan render ulang dan jangan tulis penyimpanan kalau posisi tidak
-    // berubah. Tanpa penjaga ini efek posisi di Quran memicu render
-    // berantai yang membuat pindah tab nyendat dan aplikasi macet.
-    if (
-      prev.tab === next.tab &&
-      prev.listMode === next.listMode &&
-      prev.reader?.chapter === next.reader?.chapter &&
-      prev.reader?.verse === next.reader?.verse
-    ) {
-      return;
-    }
+  const updateUi = useCallback((patch: Partial<UiState>) => {
+    const next = updateUiState(uiStateRef.current, patch);
+    if (next === uiStateRef.current) return;
     uiStateRef.current = next;
     setUiState(next);
-    saveUiState(next);
   }, []);
 
   const refreshLastRead = useCallback(async () => {
@@ -195,15 +186,21 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
+    clearLegacyUiState();
     loadSettings().then((loaded) => {
       if (!active) return;
       setSettings(loaded);
       setCityDraft(loaded.prayerCity);
       setCountryDraft(loaded.prayerCountry);
     });
-    void refreshLastRead();
+    // Beranda tampil dulu. Buka database dan seed bundel jangan
+    // menghalangi tampilan pertama, jalankan sesudah cat pertama.
+    const idle = window.setTimeout(() => {
+      if (active) void refreshLastRead();
+    }, 60);
     return () => {
       active = false;
+      window.clearTimeout(idle);
     };
   }, [refreshLastRead]);
 
@@ -320,8 +317,8 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    persistUi({ tab });
-  }, [tab, persistUi]);
+    updateUi({ tab });
+  }, [tab, updateUi]);
 
   useEffect(() => {
     contentRef.current?.scrollTo({ top: 0 });
@@ -457,11 +454,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <div className="backdrop" aria-hidden="true">
-        <span className="blob blob-a" />
-        <span className="blob blob-b" />
-        <span className="blob blob-c" />
-      </div>
+      <div className="backdrop" aria-hidden="true" />
 
       <header
         className={`header${tab !== "home" ? " header-compact" : ""}${
@@ -594,7 +587,7 @@ export default function App() {
             onMarkReadDone={handleMarkReadDone}
             initialListMode={uiState.listMode}
             initialReader={uiState.reader}
-            onPositionChange={persistUi}
+            onPositionChange={updateUi}
           />
         ) : tab === "salat" ? (
           <section className="page" aria-label="Jadwal salat">

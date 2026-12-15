@@ -8,11 +8,20 @@
 
 :root {
   --arabic-font: "LPMQ Isep Misbah", "Amiri Quran", serif;
-  --accent: #9a5a2e;
-  --accent-2: #c2512f;
-  --accent-3: #7c4a6e;
-  --deep: #54331d;
-  --gold: #d99a16;
+  --accent: #7a5c3e;
+  --accent-2: #948473;
+  --accent-3: #beab8f;
+  --deep: #4a3b2a;
+  --gold: #b08a2e;
+  --bg: #f2ebdd;
+  --surface: #fbf7ee;
+  --ink: #2e2418;
+  --muted: #77664f;
+  --glass-bg: rgba(251, 247, 238, 0.55);
+  --glass-border: rgba(255, 252, 245, 0.85);
+  --glass-solid: #fbf7ee;
+  --wordmark: #111111;
+  --shadow: 0 18px 40px rgba(74, 59, 42, 0.18);
   --radius: 28px;
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   font-family: "Plus Jakarta Sans", system-ui, sans-serif;
@@ -23,30 +32,30 @@
 }
 
 :root[data-theme="light"] {
-  --bg: #eeddc0;
-  --surface: #fff8ec;
-  --ink: #33241a;
-  --muted: #7a5c40;
-  --glass-bg: rgba(255, 248, 236, 0.5);
+  --bg: #f2ebdd;
+  --surface: #fbf7ee;
+  --ink: #2e2418;
+  --muted: #77664f;
+  --glass-bg: rgba(251, 247, 238, 0.55);
   --glass-border: rgba(255, 252, 245, 0.85);
-  --glass-solid: #fff8ec;
+  --glass-solid: #fbf7ee;
   --wordmark: #111111;
   --shadow: 0 18px 40px rgba(74, 59, 42, 0.18);
 }
 
 :root[data-theme="dark"] {
-  --bg: #211712;
-  --surface: #38261c;
-  --ink: #f3e7d3;
-  --muted: #d8bfa0;
-  --accent: #e0a458;
-  --accent-2: #e07a4f;
-  --accent-3: #c48bb4;
-  --deep: #6b3d22;
-  --gold: #e8b13c;
-  --glass-bg: rgba(56, 38, 28, 0.5);
+  --bg: #241c14;
+  --surface: #33291d;
+  --ink: #ede3d2;
+  --muted: #bfae97;
+  --accent: #ceb890;
+  --accent-2: #beab8f;
+  --accent-3: #948473;
+  --deep: #57452f;
+  --gold: #c9a227;
+  --glass-bg: rgba(51, 41, 29, 0.55);
   --glass-border: rgba(255, 255, 255, 0.24);
-  --glass-solid: #38261c;
+  --glass-solid: #33291d;
   --wordmark: #e8e0d1;
   --shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
 }
@@ -88,41 +97,9 @@ button {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: linear-gradient(160deg, var(--bg), var(--bg) 55%, rgba(206, 184, 144, 0.35));
+  background: var(--bg);
 }
 
-.blob {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(60px);
-  opacity: 0.55;
-}
-
-.blob-a {
-  width: 340px;
-  height: 340px;
-  background: #ceb890;
-  top: -120px;
-  right: -90px;
-}
-
-.blob-b {
-  width: 300px;
-  height: 300px;
-  background: #948473;
-  bottom: 6%;
-  left: -130px;
-  opacity: 0.35;
-}
-
-.blob-c {
-  width: 190px;
-  height: 190px;
-  background: #ddceb3;
-  top: 42%;
-  right: -70px;
-  opacity: 0.32;
-}
 
 .glass {
   background: var(--glass-bg);
@@ -241,7 +218,7 @@ button {
 }
 
 .clock-card {
-  background: linear-gradient(150deg, #3d2f20, #7a6a54);
+  background: #4a3b2a;
   color: #ffffff;
 }
 
@@ -824,7 +801,7 @@ button {
   display: grid;
   place-items: center;
   color: var(--deep);
-  background: linear-gradient(145deg, rgba(232, 224, 209, 0.95), rgba(206, 184, 144, 0.75));
+  background: #e8e0d1;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 6px 16px rgba(74, 59, 42, 0.18);
 }
 
@@ -835,7 +812,7 @@ button {
 
 :root[data-theme="dark"] .logo-mark {
   color: #e8e0d1;
-  background: linear-gradient(145deg, rgba(148, 132, 115, 0.55), rgba(74, 59, 42, 0.8));
+  background: #4a3b2a;
 }
 
 .header .wordmark {
@@ -879,9 +856,7 @@ button {
   padding: 14px 16px;
   border-radius: 24px;
   color: #f8f3e8;
-  background:
-    linear-gradient(150deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 42%),
-    linear-gradient(150deg, #948473, #4a3b2a 78%);
+  background: #4a3b2a;
   border: 1px solid rgba(255, 252, 245, 0.45);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 18px 38px rgba(74, 59, 42, 0.3);
   transition: transform 0.2s var(--spring);
@@ -1058,13 +1033,13 @@ button.next-prayer-card:active {
   display: grid;
   place-items: center;
   color: var(--deep);
-  background: linear-gradient(145deg, #e8e0d1, #ceb890);
+  background: #e8e0d1;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
 :root[data-theme="dark"] .quick-icon {
   color: #e8e0d1;
-  background: linear-gradient(145deg, rgba(190, 171, 143, 0.5), rgba(74, 59, 42, 0.85));
+  background: #4a3b2a;
 }
 
 .quick-icon svg {
@@ -2021,7 +1996,7 @@ textarea {
   align-self: center;
 }
 
-/* Batch 15 Des 2026 sore: smooth, warna hidup, modal tengah, keyboard.
+/* Batch 15 Des 2026 sore: smooth, modal tengah, keyboard.
    Animasi hanya transform, opacity, dan clip-path. Tidak ada animasi
    width, padding, atau font-size yang memicu layout tiap frame. */
 
@@ -2032,67 +2007,73 @@ textarea {
   height: 100lvh;
 }
 
-/* Warna UI lebih hidup di atas Pale Khaki: amber, terakota, plum.
-   Bukan hijau emerald. */
+/* Warna natural tenang di atas Pale Khaki pilihan Yaff: aksen
+   cokelat khaki dan emas lembut, permukaan solid, tanpa gradasi
+   menyala dan tanpa blob berwarna. Tajwid tidak diubah. */
 .backdrop {
-  background:
-    radial-gradient(120% 70% at 85% -10%, rgba(217, 154, 22, 0.34), transparent 60%),
-    radial-gradient(110% 65% at -10% 105%, rgba(194, 81, 47, 0.26), transparent 60%),
-    linear-gradient(160deg, var(--bg), var(--bg) 55%, rgba(206, 184, 144, 0.45));
+  background: var(--bg);
 }
-:root[data-theme="dark"] .backdrop {
-  background:
-    radial-gradient(120% 70% at 85% -10%, rgba(224, 122, 79, 0.3), transparent 60%),
-    radial-gradient(110% 65% at -10% 105%, rgba(124, 74, 110, 0.34), transparent 60%),
-    linear-gradient(160deg, var(--bg), var(--bg) 55%, rgba(84, 51, 29, 0.55));
-}
-.blob-a { background: #e8b13c; opacity: 0.62; }
-.blob-b { background: #c2512f; opacity: 0.4; }
-.blob-c { background: #7c4a6e; opacity: 0.34; }
 .next-prayer-card {
-  background:
-    linear-gradient(150deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0) 42%),
-    linear-gradient(135deg, #d99a16, #c2512f 52%, #54331d 96%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 18px 38px rgba(194, 81, 47, 0.38);
+  background: #4a3b2a;
+  border: 1px solid rgba(206, 184, 144, 0.4);
+  box-shadow: 0 14px 30px rgba(74, 59, 42, 0.22);
+}
+:root[data-theme="dark"] .next-prayer-card {
+  background: #3a2e21;
+  border-color: rgba(190, 171, 143, 0.35);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
 }
 .primary-button,
 .nav-indicator,
 .segmented-indicator,
 .toolbar-murotal,
 .verse-key {
-  background: linear-gradient(135deg, var(--deep), var(--accent-2));
+  background: var(--deep);
 }
-.quick-icon {
-  color: #ffffff;
-  background: linear-gradient(145deg, #e8b13c, #c2512f);
-}
-.quick-item:nth-child(2) .quick-icon {
-  background: linear-gradient(145deg, #c2512f, #7c4a6e);
-}
-.quick-item:nth-child(3) .quick-icon {
-  background: linear-gradient(145deg, #d99a16, #9a5a2e);
-}
+.quick-icon,
+.quick-item:nth-child(2) .quick-icon,
+.quick-item:nth-child(3) .quick-icon,
 .quick-item:nth-child(4) .quick-icon {
-  background: linear-gradient(145deg, #7c4a6e, #54331d);
+  color: var(--deep);
+  background: #e8e0d1;
+  box-shadow: none;
+}
+:root[data-theme="dark"] .quick-icon,
+:root[data-theme="dark"] .quick-item:nth-child(2) .quick-icon,
+:root[data-theme="dark"] .quick-item:nth-child(3) .quick-icon,
+:root[data-theme="dark"] .quick-item:nth-child(4) .quick-icon {
+  color: #e8e0d1;
+  background: #4a3b2a;
 }
 .list-number {
-  background: rgba(217, 154, 22, 0.22);
+  background: #e8e0d1;
   color: var(--deep);
 }
-:root[data-theme="dark"] .list-number { color: var(--gold); }
-.switch-on { background: var(--accent-2); }
+:root[data-theme="dark"] .list-number {
+  background: #4a3b2a;
+  color: #e8e0d1;
+}
+.switch-on { background: var(--accent); }
 .logo-mark {
-  background: linear-gradient(145deg, #f3d489, #e0a458);
+  color: var(--deep);
+  background: #e8e0d1;
+  box-shadow: none;
+}
+:root[data-theme="dark"] .logo-mark {
+  color: #e8e0d1;
+  background: #4a3b2a;
 }
 .card,
 .list-card,
 .verse-card {
-  border: 1px solid rgba(154, 90, 46, 0.14);
+  border: 1px solid rgba(148, 132, 115, 0.25);
+  box-shadow: 0 8px 22px rgba(74, 59, 42, 0.08);
 }
 :root[data-theme="dark"] .card,
 :root[data-theme="dark"] .list-card,
 :root[data-theme="dark"] .verse-card {
-  border-color: rgba(224, 164, 88, 0.16);
+  border-color: rgba(190, 171, 143, 0.22);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
 }
 
 /* Header qurany: lebar tetap, kapsul menyusut lewat clip-path dan
@@ -2204,11 +2185,11 @@ textarea {
   padding: 13px 16px;
   font-size: 14.5px;
   color: #ffffff;
-  background: linear-gradient(135deg, var(--deep), var(--accent-2));
+  background: var(--deep);
 }
 .longpress-button:last-child {
   color: var(--accent);
-  background: rgba(217, 154, 22, 0.2);
+  background: #e8e0d1;
 }
 @keyframes longpress-in {
   from { opacity: 0; transform: translateY(18px) scale(0.92); }
