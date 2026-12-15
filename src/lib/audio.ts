@@ -1,7 +1,8 @@
-// Murotal EQuran.id: URL audio per ayat dan per surah ikut dibundel di
-// public/data/quran-bundle.json (scripts/fetch-bundle.mjs), file audionya
-// sendiri streaming online dari CDN EQuran.id. Enam qari, kunci "01"
-// sampai "06" sesuai data EQuran, nama persis dari slug URL audionya.
+// Murotal EQuran.id: file audio streaming online dari CDN EQuran.id.
+// URL per ayat polanya tetap dan terverifikasi untuk semua 6.236 ayat
+// kali 6 qari saat bundel dibuat (scripts/fetch-bundle.mjs), jadi URL
+// diturunkan dari nomor surah, ayat, dan slug qari, tidak disimpan
+// satu-satu di bundel. Kunci qari "01" sampai "06" sesuai data EQuran.
 
 export interface Reciter {
   id: string;
@@ -26,39 +27,14 @@ export function reciterName(reciterId: string): string {
   return RECITERS[reciterIndex(reciterId)].name;
 }
 
-interface AudioBundleChapter {
-  n: number;
-  verseAudio?: string[][];
-}
-
-let audioPromise: Promise<Map<number, string[][]> | null> | null = null;
-
-/** URL audio per ayat satu surah, dimuat sekali dari bundel. */
-export function loadVerseAudio(
-  chapterNumber: number,
-): Promise<string[][] | null> {
-  audioPromise ??= fetch(`${import.meta.env.BASE_URL}data/quran-bundle.json`)
-    .then(async (response) => {
-      if (!response.ok) return null;
-      const data = (await response.json()) as {
-        chapters: AudioBundleChapter[];
-      };
-      const map = new Map<number, string[][]>();
-      for (const chapter of data.chapters) {
-        if (Array.isArray(chapter.verseAudio)) {
-          map.set(chapter.n, chapter.verseAudio);
-        }
-      }
-      return map;
-    })
-    .catch(() => null);
-  return audioPromise.then((map) => map?.get(chapterNumber) ?? null);
-}
+const RECITER_SLUGS = ["Abdullah-Al-Juhany", "Abdul-Muhsin-Al-Qasim", "Abdurrahman-as-Sudais", "Ibrahim-Al-Dossari", "Misyari-Rasyid-Al-Afasi", "Yasser-Al-Dosari"];
 
 export function verseAudioUrl(
-  verseAudio: string[][],
+  chapterNumber: number,
   verseNumber: number,
   reciterId: string,
-): string | null {
-  return verseAudio[verseNumber - 1]?.[reciterIndex(reciterId)] ?? null;
+): string {
+  const slug = RECITER_SLUGS[reciterIndex(reciterId)];
+  const file = `${String(chapterNumber).padStart(3, "0")}${String(verseNumber).padStart(3, "0")}.mp3`;
+  return `https://cdn.equran.id/audio-partial/${slug}/${file}`;
 }

@@ -25,7 +25,7 @@ import {
   type ColorSpan,
   type TajweedBundle,
 } from "../lib/tajweed";
-import { loadVerseAudio, reciterName, verseAudioUrl } from "../lib/audio";
+import { reciterName, verseAudioUrl } from "../lib/audio";
 import {
   countsComplete,
   parseVerseKey,
@@ -424,7 +424,6 @@ function Reader({
   const [tajweed, setTajweed] = useState<TajweedBundle | null>(null);
   const [legendOpen, setLegendOpen] = useState(false);
   const [explainRule, setExplainRule] = useState<string | null>(null);
-  const [verseAudio, setVerseAudio] = useState<string[][] | null>(null);
   const [playingVerse, setPlayingVerse] = useState<number | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -523,16 +522,6 @@ function Reader({
     [verses, visibleCount],
   );
 
-  useEffect(() => {
-    let active = true;
-    void loadVerseAudio(chapterNumber).then((urls) => {
-      if (active) setVerseAudio(urls);
-    });
-    return () => {
-      active = false;
-    };
-  }, [chapterNumber]);
-
   const stopAudio = useCallback(() => {
     audioRef.current?.pause();
     playingVerseRef.current = null;
@@ -544,15 +533,7 @@ function Reader({
 
   const playVerse = useCallback(
     (verseNumber: number) => {
-      if (!verseAudio) {
-        setNotice("Data audio belum siap. Coba lagi sebentar.");
-        return;
-      }
-      const url = verseAudioUrl(verseAudio, verseNumber, reciterId);
-      if (!url) {
-        setNotice(`Audio ayat ${verseNumber} tidak ada di data EQuran.id.`);
-        return;
-      }
+      const url = verseAudioUrl(chapterNumber, verseNumber, reciterId);
       const audio = audioRef.current ?? new Audio();
       audioRef.current = audio;
       audio.src = url;
@@ -589,7 +570,7 @@ function Reader({
           );
         });
     },
-    [verseAudio, reciterId, chapterNumber, stopAudio],
+    [reciterId, chapterNumber, stopAudio],
   );
 
   const toggleAudio = () => {

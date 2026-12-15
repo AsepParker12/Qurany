@@ -70,17 +70,26 @@ async function fetchChapters() {
       // [teksArab, teksLatin, teksIndonesia], apa adanya dari sumber.
       return [ayat.teksArab, ayat.teksLatin ?? "", ayat.teksIndonesia];
     });
-    // URL audio per ayat, 6 qari EQuran.id (kunci "01" sampai "06"),
-    // urutan array sama dengan urutan qari itu. Streaming online,
-    // file audionya tidak dibundel.
-    const verseAudio = surah.ayat.map((ayat, index) => {
-      const urls = ["01", "02", "03", "04", "05", "06"].map(
-        (id) => ayat.audio?.[id],
-      );
-      if (urls.some((url) => !url?.startsWith("https://"))) {
-        fail(`audio ayat ${n}:${index + 1} tidak lengkap 6 qari`);
-      }
-      return urls;
+    // URL audio per ayat 6 qari EQuran.id polanya tetap:
+    // cdn.equran.id/audio-partial/<slug-qari>/<surah3><ayat3>.mp3
+    // Diverifikasi di sini untuk semua ayat, lalu URL diturunkan di
+    // aplikasi (src/lib/audio.ts) supaya bundel tidak membengkak.
+    const slugs = [
+      "Abdullah-Al-Juhany",
+      "Abdul-Muhsin-Al-Qasim",
+      "Abdurrahman-as-Sudais",
+      "Ibrahim-Al-Dossari",
+      "Misyari-Rasyid-Al-Afasi",
+      "Yasser-Al-Dosari",
+    ];
+    surah.ayat.forEach((ayat, index) => {
+      ["01", "02", "03", "04", "05", "06"].forEach((id, qi) => {
+        const file = `${String(n).padStart(3, "0")}${String(index + 1).padStart(3, "0")}.mp3`;
+        const expected = `https://cdn.equran.id/audio-partial/${slugs[qi]}/${file}`;
+        if (ayat.audio?.[id] !== expected) {
+          fail(`audio ayat ${n}:${index + 1} qari ${id} polanya beda: ${ayat.audio?.[id]}`);
+        }
+      });
     });
     const fullUrls = ["01", "02", "03", "04", "05", "06"].map(
       (id) => surah.audioFull?.[id],
@@ -97,7 +106,6 @@ async function fetchChapters() {
       ayat: surah.jumlahAyat,
       tempat: surah.tempatTurun,
       audio: surah.audioFull ?? {},
-      verseAudio,
       verses,
     });
     process.stdout.write(`\rsurah ${n}/114`);
