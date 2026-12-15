@@ -615,7 +615,12 @@ function Reader({
       closeExplain();
     };
     document.addEventListener("click", onDocumentClick);
-    return () => document.removeEventListener("click", onDocumentClick);
+    const onScroll = () => closeExplain();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      document.removeEventListener("click", onDocumentClick);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, [explainRule, closeExplain]);
   const [bismillah, setBismillah] = useState<Verse | null>(null);
   const [playingVerse, setPlayingVerse] = useState<number | null>(null);

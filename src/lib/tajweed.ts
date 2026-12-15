@@ -30,85 +30,87 @@ export const TAJWEED_RULE_INFO: Record<string, TajweedRuleInfo> = {
   hamzat_wasl: {
     name: "Hamzah washal",
     explanation:
-      "Hamzah ini dibaca kalau kamu mulai membaca dari kata ini, dan dilewati kalau bacaan disambung dari kata sebelumnya.",
+      "Hamzah ini hanya dibaca kalau kamu mulai membaca dari kata ini. Kalau disambung dari kata sebelumnya, hamzahnya dilewati. Contoh: اِهْدِنَا dibaca ihdinaa saat mulai dari kata itu.",
   },
   lam_shamsiyyah: {
     name: "Lam syamsiah",
     explanation:
-      "Lam pada kata sandang ini tidak dibaca. Bunyinya masuk ke huruf sesudahnya, yang ditandai tasydid.",
+      "Lam-nya tidak dibaca. Bunyi langsung masuk ke huruf sesudahnya yang bertasydid. Contoh: الشَّمْسُ dibaca asy-syamsu, bukan al-syamsu.",
   },
   silent: {
     name: "Huruf tidak dibaca",
     explanation:
-      "Huruf ini tertulis di mushaf, tetapi tidak dibunyikan saat dibaca.",
+      "Huruf ini ada tulisannya di mushaf, tapi tidak dibunyikan. Lewati saja saat membaca.",
   },
   madd_2: {
     name: "Mad asli",
-    explanation: "Panjangkan bunyinya dua harakat, tidak lebih.",
+    explanation:
+      "Bunyi vokalnya dipanjangkan 2 ketukan, tidak lebih. Contoh: قَا dibaca qaa, bukan qa yang pendek.",
   },
   madd_munfasil: {
     name: "Mad jaiz munfasil",
     explanation:
-      "Huruf mad di akhir kata bertemu hamzah di awal kata berikutnya. Panjangnya boleh dua, empat, atau lima harakat, pilih satu dan konsisten.",
+      "Vokal panjang di akhir kata bertemu hamzah di awal kata berikutnya. Panjangkan 2, 4, atau 5 ketukan, pilih satu dan konsisten. Contoh: يَا أَيُّهَا dibaca yaa ayyuhaa.",
   },
   madd_muttasil: {
     name: "Mad wajib muttasil",
     explanation:
-      "Huruf mad bertemu hamzah dalam satu kata. Panjangkan empat atau lima harakat.",
+      "Vokal panjang bertemu hamzah dalam kata yang sama. Panjangkan 4 atau 5 ketukan. Contoh: جَاءَ dibaca jaa-a.",
   },
   madd_6: {
     name: "Mad lazim",
-    explanation: "Panjangkan enam harakat. Ini mad yang paling panjang.",
+    explanation:
+      "Bunyi vokalnya dipanjangkan 6 ketukan. Ini mad yang paling panjang. Contoh: الضَّالِّينَ dibaca adh-dhaaalliin.",
   },
   madd_246: {
     name: "Mad aridh lissukun",
     explanation:
-      "Huruf mad sebelum huruf terakhir yang disukunkan karena berhenti. Kalau berhenti di sini, panjangkan dua, empat, atau enam harakat. Kalau disambung, baca dua harakat seperti biasa.",
+      "Kalau kamu berhenti di kata ini, vokal sebelum huruf terakhir dipanjangkan 2, 4, atau 6 ketukan. Kalau bacaan disambung, cukup 2 ketukan seperti biasa.",
   },
   qalqalah: {
     name: "Qalqalah",
     explanation:
-      "Huruf ini dipantulkan bunyinya, jangan ditahan dan jangan diberi harakat tambahan.",
+      "Huruf ق ط ب ج د yang mati bunyinya dipantulkan ringan, jangan ditahan dan jangan ditambah vokal. Contoh: قَدْ dibaca qad dengan pantulan kecil di huruf d.",
   },
   ikhfa: {
     name: "Ikhfa",
     explanation:
-      "Nun sukun atau tanwin dibaca samar sambil berdengung sebelum huruf berikutnya, lidah tidak menempel penuh.",
+      "Nun mati atau tanwin (bunyi n di akhir kata, seperti an, in, un) bertemu salah satu huruf ت ث ج د ذ ز س ش ص ض ط ظ ف ق ك. Bunyi n-nya disamarkan sambil berdengung 2 ketukan, lidah siap ke huruf sesudahnya tapi tidak menempel. Contoh: مِنْ قَبْلِ dibaca ming-qabli dengan dengung samar.",
   },
   ikhfa_shafawi: {
     name: "Ikhfa syafawi",
     explanation:
-      "Mim sukun bertemu ba. Bibir dirapatkan ringan sambil berdengung, bunyi mim-nya samar.",
+      "Mim mati bertemu huruf ba. Bibir dirapatkan ringan sambil berdengung 2 ketukan, bunyi mim-nya samar. Contoh: عَلَيْهِمْ بِهِمْ dibaca alaihim-bihim dengan mim yang samar.",
   },
   idghaam_ghunnah: {
     name: "Idgham bighunnah",
     explanation:
-      "Nun sukun atau tanwin masuk ke huruf berikutnya sambil berdengung dua harakat.",
+      "Nun atau mim yang bertasydid didengungkan dari hidung selama 2 ketukan. Contoh: إِنَّ dibaca inna dengan dengung yang ditahan sebentar.",
   },
   idghaam_no_ghunnah: {
     name: "Idgham bilaghunnah",
     explanation:
-      "Nun sukun atau tanwin masuk penuh ke huruf berikutnya, tanpa dengung.",
+      "Nun mati atau tanwin (bunyi n di akhir kata) bertemu huruf lam atau ra. Bunyi n-nya melebur penuh ke huruf sesudahnya, tanpa dengung. Contoh: مِنْ رَبِّهِمْ dibaca mir-rabbihim.",
   },
   idghaam_shafawi: {
     name: "Idgham mimi",
     explanation:
-      "Mim sukun bertemu mim. Keduanya dilebur jadi satu bunyi mim sambil berdengung.",
+      "Mim mati bertemu mim. Keduanya jadi satu bunyi mim yang didengungkan 2 ketukan. Contoh: لَهُمْ مَا dibaca lahum-maa.",
   },
   idghaam_mutajanisayn: {
     name: "Idgham mutajanisain",
     explanation:
-      "Dua huruf yang makhrajnya sama bertemu. Huruf pertama masuk ke huruf kedua.",
+      "Dua huruf yang tempat keluarnya sama bertemu, huruf pertama mati. Huruf pertama melebur ke huruf kedua. Contoh: قَدْ تَبَيَّنَ dibaca qat-tabayyana.",
   },
   idghaam_mutaqaribayn: {
     name: "Idgham mutaqaribain",
     explanation:
-      "Dua huruf yang makhrajnya berdekatan bertemu. Huruf pertama masuk ke huruf kedua.",
+      "Dua huruf yang tempat keluarnya berdekatan bertemu, huruf pertama mati. Huruf pertama melebur ke huruf kedua. Contoh: قُلْ رَبِّ dibaca qur-rabbi.",
   },
   iqlab: {
     name: "Iqlab",
     explanation:
-      "Nun sukun atau tanwin berubah jadi bunyi mim yang samar sambil berdengung, karena bertemu ba.",
+      "Nun mati atau tanwin (bunyi n di akhir kata) bertemu huruf ba. Bunyi n-nya berubah jadi mim yang samar sambil berdengung 2 ketukan, bibir dirapatkan ringan. Contoh: مِنْ بَعْدِ dibaca mim-ba’di.",
   },
   ghunnah: {
     name: "Ghunnah",
@@ -118,27 +120,27 @@ export const TAJWEED_RULE_INFO: Record<string, TajweedRuleInfo> = {
   waqf_lazim: {
     name: "Waqaf lazim",
     explanation:
-      "Tanda mim kecil ini artinya berhenti di sini wajib. Kalau disambung, maknanya bisa berubah.",
+      "Tanda mim kecil ini artinya wajib berhenti di sini. Kalau disambung, maknanya bisa berubah.",
   },
   waqf_aula: {
     name: "Al-waqfu aula",
     explanation:
-      "Tanda qaf lam alif kecil ini artinya berhenti di sini lebih utama daripada disambung.",
+      "Tanda qaf lam alif kecil ini artinya lebih baik berhenti di sini daripada disambung.",
   },
   waqf_muanaqah: {
     name: "Waqaf muanaqah",
     explanation:
-      "Tanda tiga titik ini berpasangan. Berhenti di salah satu dari dua tanda pasangannya, jangan berhenti di keduanya.",
+      "Tanda tiga titik ini datang berpasangan. Berhenti di salah satu tandanya saja, jangan berhenti di kedua-duanya.",
   },
   waqf_jaiz: {
     name: "Waqaf jaiz",
     explanation:
-      "Tanda jim kecil ini artinya boleh berhenti dan boleh disambung, sama baiknya.",
+      "Tanda jim kecil ini artinya boleh berhenti, boleh juga disambung. Dua-duanya sama baik.",
   },
   waqf_washlu_aula: {
     name: "Al-washlu aula",
     explanation:
-      "Tanda shad lam alif kecil ini artinya menyambung bacaan lebih utama daripada berhenti.",
+      "Tanda shad lam alif kecil ini artinya lebih baik bacaan disambung daripada berhenti di sini.",
   },
   waqf_la_waqfa: {
     name: "La waqfa fih",
@@ -148,17 +150,17 @@ export const TAJWEED_RULE_INFO: Record<string, TajweedRuleInfo> = {
   izhar_halqi: {
     name: "Izhar halqi",
     explanation:
-      "Nun sukun atau tanwin bertemu huruf tenggorokan, jadi bunyi nun-nya dibaca jelas tanpa dengung. Warna ini ekstra di luar Pedoman Tajwid Sistem Warna LPMQ.",
+      "Nun mati atau tanwin (bunyi n di akhir kata) bertemu huruf tenggorokan: hamzah, ha, ain, ha besar, ghain, atau kha. Bunyi n-nya dibaca jelas seperti biasa, tanpa dengung. Contoh: مِنْ عِلْمٍ dibaca min ’ilmin, huruf n-nya terdengar jelas.",
   },
   maddah_mark: {
     name: "Tanda maddah",
     explanation:
-      "Tanda gelombang ini artinya mad dipanjangkan lebih dari dua harakat. Panjang pastinya mengikuti hukum mad di kata itu, bisa mad jaiz munfasil, mad wajib muttasil, atau mad lazim.",
+      "Tanda gelombang di atas huruf ini artinya vokal dipanjangkan lebih dari 2 ketukan. Panjang pastinya mengikuti hukum mad pada kata itu.",
   },
   ruku_mark: {
     name: "Tanda ruku",
     explanation:
-      "Ain kecil di akhir ayat ini tanda akhir satu ruku, yaitu satu bagian bacaan. Ini penanda bagian, bukan hukum tajwid, jadi cara membacanya tidak berubah.",
+      "Ain kecil di akhir ayat ini tanda akhir satu bagian bacaan (ruku). Ini penanda bagian saja, bukan hukum tajwid, cara membacanya tidak berubah.",
   },
 };
 
@@ -417,7 +419,7 @@ export function findIzharSpans(
 }
 
 export const IZHAR_NOTE =
-  "Warna tanda waqaf mengikuti Pedoman Tajwid Sistem Warna LPMQ. Izhar halqi diwarnai sebagai ekstra di luar pedoman itu, ditandai dari teks ayatnya sendiri. Mim mati tidak diwarnai karena itu bacaan normal, kecuali ketemu mim atau ba yang memang ada hukumnya sendiri.";
+  "Warna tanda berhenti mengikuti pedoman tajwid warna LPMQ. Izhar halqi ikut diwarnai sebagai tambahan supaya gampang dikenali. Mim mati tidak diwarnai karena itu bacaan biasa, kecuali bertemu mim atau ba yang memang ada hukumnya.";
 
 /**
  * Alif kecil tegak (U+0670) adalah tanda mad asli dua harakat dari
