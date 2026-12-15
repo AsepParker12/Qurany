@@ -562,3 +562,21 @@ terbukti di HP Yaff: kepala di tempat asal mengecil dan
 membesar pas scroll tanpa menimpa isi, tanggal kalender rapi
 satu baris dan geser menyamping, ukuran huruf bawaan di
 pemasangan baru.
+
+Koreksi sesudah 0.24.0, lokal belum rilis:
+
+- Batas atas slot kepala dihapus. Isi menu mengalir sampai
+  atas seperti sebelumnya dan lewat di bawah kepala kaca pas
+  di-scroll, daftar surah dan judul Jadwal Shalat tidak
+  kepotong lagi.
+- Kepala Alqurany besar di posisi semula pas paling atas.
+  Begitu scroll turun menyusut kecil logo saja dan tetap
+  kecil selama scroll ke atas maupun ke bawah, cuma balik
+  besar pas sudah paling atas lagi. Tidak bisa dipencet,
+  blur kaca tetap. Kecilnya di kiri di Beranda dan di kanan
+  di menu lain, tidak menutupi ikon Jadwal Shalat.
+
+Lint, typecheck, 88 tes 14 file, build web lolos. Belum
+terbukti di HP Yaff: isi tidak kepotong di atas, kepala
+tetap kecil scroll naik turun dan besar lagi cuma di paling
+atas, Beranda dan Salat tetap muat satu layar.

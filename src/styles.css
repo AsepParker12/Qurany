@@ -4613,3 +4613,118 @@ textarea {
 .month-table td:nth-child(n + 3) {
   width: auto;
 }
+
+/* Koreksi Yaff 15 Des 2026 malam sesudah 0.24.0: batas atas
+   slot kepala dihapus, isi menu mengalir sampai atas seperti
+   sebelumnya dan lewat di bawah kepala kaca pas di-scroll,
+   tidak kepotong. Kepala Alqurany besar di posisi semula pas
+   paling atas, begitu scroll turun menyusut kecil logo saja
+   dan tetap kecil selama scroll ke atas maupun ke bawah,
+   cuma balik besar pas sudah paling atas. Tidak bisa
+   dipencet, blur kaca tetap dari aturan .header-bg di atas. */
+.header {
+  position: absolute;
+  z-index: 6;
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  right: 16px;
+  left: 16px;
+  width: auto;
+  height: 62px;
+  margin: 0;
+  padding: 0;
+  transform: none;
+  opacity: 1;
+  pointer-events: none;
+  cursor: default;
+  transition: opacity 0.3s ease;
+}
+.header-bg {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 0 0 round 999px);
+  transition: clip-path 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Menu selain Beranda kapsul besarnya di kanan, posisi semula. */
+.header-compact {
+  transform: none;
+}
+.header-compact .header-bg {
+  clip-path: inset(0 0 0 calc(100% - 216px) round 999px);
+}
+.header-inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 0 18px;
+  transform: none;
+  transition:
+    gap 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.header-compact .header-inner {
+  justify-content: flex-end;
+}
+.header .wordmark,
+.header-shrunk .wordmark {
+  font-size: 25px;
+  max-width: 170px;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 1;
+  transition:
+    max-width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.25s ease;
+}
+/* Kecil pas scroll: kapsul tinggal selebar logo, tulisan
+   hilang. Beranda kecilnya di kiri, menu lain di kanan,
+   jadi tidak menutupi ikon Jadwal Shalat di bawahnya. */
+.header-shrunk {
+  transform: none;
+  pointer-events: none;
+  cursor: default;
+}
+.header-shrunk .header-bg {
+  clip-path: inset(2px calc(100% - 58px) 2px 0 round 999px);
+}
+.header-compact.header-shrunk {
+  transform: none;
+}
+.header-compact.header-shrunk .header-bg {
+  clip-path: inset(2px 0 2px calc(100% - 58px) round 999px);
+}
+.header-shrunk .header-inner {
+  gap: 0;
+  padding: 0 10px;
+  transform: none;
+}
+.header-shrunk .wordmark {
+  max-width: 0;
+  opacity: 0;
+}
+/* Halaman baca punya kapsul surah sendiri, kepala hilang. */
+.header-hidden,
+.header-compact.header-hidden,
+.header-shrunk.header-hidden,
+.header-compact.header-shrunk.header-hidden {
+  display: none;
+  transform: none;
+  pointer-events: none;
+}
+/* Isi mulai di bawah kepala besar pas paling atas, lalu
+   mengalir lewat di bawah kepala kaca pas di-scroll. Tidak
+   ada slot atau batas yang memotong isi di atas. */
+.content {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 88px);
+}
+.content-reader {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 14px);
+}
+.quran-head {
+  margin-top: 0;
+}
+.quran-head .khatam-compact {
+  margin-top: 4px;
+}

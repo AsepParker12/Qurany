@@ -72,7 +72,7 @@ import {
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.24.0";
+const APP_VERSION = "0.25.0";
 
 function LogoMark() {
   return (
@@ -414,9 +414,10 @@ export default function App() {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [now, setNow] = useState(() => new Date());
-  // Kepala Alqurany menyusut jadi tombol kecil pas scroll ke
-  // bawah dan membesar lagi sendiri pas scroll ke atas. Tombol
-  // kecilnya tidak bisa dipencet.
+  // Kepala Alqurany besar di posisi semula pas paling atas.
+  // Begitu scroll turun dia menyusut kecil dan tetap kecil
+  // selama scroll ke atas maupun ke bawah, cuma balik besar
+  // pas sudah paling atas lagi. Tidak bisa dipencet.
   const [headerShrunk, setHeaderShrunk] = useState(false);
   const [readerOpen, setReaderOpen] = useState(false);
   const [ibadahOpen, setIbadahOpen] = useState(false);
@@ -793,9 +794,11 @@ export default function App() {
     setHeaderShrunk(value);
   };
 
-  // Akumulasi jarak geser pengguna. Ciut hanya sesudah geser turun
-  // beneran cukup jauh dan halaman sudah turun, buka lagi sesudah
-  // geser naik. Sentuhan kecil atau layout berubah tidak cukup.
+  // Akumulasi jarak geser pengguna. Kepala menyusut sesudah
+  // geser turun beneran dan tetap kecil selama halaman belum
+  // paling atas, scroll naik di tengah tidak membesarkannya.
+  // Navigasi bawah tetap membuka lagi sesudah geser naik.
+  // Sentuhan kecil atau layout berubah tidak cukup.
   const noteUserScroll = (scrollDelta: number) => {
     if (keyboardOpenRef.current) return;
     const gesture = gestureRef.current;
@@ -803,7 +806,7 @@ export default function App() {
     if (scrollDelta > 0) {
       gesture.down += scrollDelta;
       gesture.up = 0;
-      if (gesture.down > 32 && top > 60) setHeaderShrunkBoth(true);
+      if (gesture.down > 24 && top > 24) setHeaderShrunkBoth(true);
       if (gesture.down > 56 && top > 120) {
         setNavCollapsedBoth(true);
       }
@@ -812,7 +815,6 @@ export default function App() {
       gesture.down = 0;
       if (gesture.up > 24) {
         setNavCollapsedBoth(false);
-        setHeaderShrunkBoth(false);
       }
     }
   };
@@ -858,6 +860,10 @@ export default function App() {
     const top = event.currentTarget.scrollTop;
     if (top < 80) {
       setNavCollapsedBoth(false);
+    }
+    // Kepala cuma balik besar pas sudah paling atas, bukan
+    // sekadar dekat atas atau pas scroll naik di tengah.
+    if (top <= 2) {
       setHeaderShrunkBoth(false);
     }
     lastScrollTopRef.current = top;
