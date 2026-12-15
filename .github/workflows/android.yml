@@ -75,23 +75,23 @@ jobs:
         run: gradle assembleDebug --stacktrace
 
       - name: Siapkan APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk qurany-0.10.1-debug.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk qurany-0.10.2-debug.apk
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: qurany-0.10.1-debug
-          path: qurany-0.10.1-debug.apk
+          name: qurany-0.10.2-debug
+          path: qurany-0.10.2-debug.apk
 
-      - name: Terbitkan ke Release v0.10.1-debug
+      - name: Terbitkan ke Release v0.10.2-debug
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view v0.10.1-debug >/dev/null 2>&1; then
-            gh release upload v0.10.1-debug qurany-0.10.1-debug.apk --clobber
+          if gh release view v0.10.2-debug >/dev/null 2>&1; then
+            gh release upload v0.10.2-debug qurany-0.10.2-debug.apk --clobber
           else
-            gh release create v0.10.1-debug qurany-0.10.1-debug.apk \
+            gh release create v0.10.2-debug qurany-0.10.2-debug.apk \
               --prerelease \
-              --title "Alqurany 0.10.1 Tema krem navy (APK debug)" \
-              --notes "APK debug 0.10.1: tema putih krem, biru navy, oranye lembut, heksagon sangat tipis."
+              --title "Alqurany 0.10.2 Navigasi diam logo utuh (APK debug)" \
+              --notes "APK debug 0.10.2: navigasi bawah diam kalau belum digeser, logo ikon dikecilkan biar bulan bintang tidak ketutup."
           fi
