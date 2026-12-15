@@ -3648,3 +3648,231 @@ textarea {
   font-weight: 700;
   color: var(--muted);
 }
+
+/* Koreksi Yaff 15 Des 2026 malam lanjutan: pemutar murotal,
+   jadwal bulanan, kepala Jadwal Shalat, Terakhir baca. */
+
+/* Pemutar diturunkan sedikit, pas di atas navigasi bawah, dan
+   lebarnya dikunci selebar halaman baca. Akar tulisan kepotong
+   kiri di screenshot: isi flex pemutar lebih lebar dari layar
+   sehingga kotaknya meluber ke kiri dan kanan. */
+.mini-player {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
+  width: 100%;
+  max-width: 100%;
+  margin-inline: 0;
+  padding: 10px 12px;
+  gap: 7px;
+}
+.mini-player-info {
+  flex: 1 1 150px;
+  min-width: 0;
+  margin-right: 0;
+}
+.mini-player-info strong,
+.mini-player-info span {
+  overflow-wrap: anywhere;
+}
+.mini-player-button {
+  flex: none;
+  padding: 8px 11px;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+
+/* Pas murotal play, tampilan atas mengecil: strip Hal, kapsul
+   surah, dan toolbar. Ayat jadi lebih kelihatan. */
+.page-strip,
+.surah-pill,
+.reader-toolbar {
+  transition:
+    transform 0.35s var(--spring),
+    padding 0.35s var(--spring),
+    margin 0.35s var(--spring),
+    opacity 0.3s ease;
+}
+.reader-playing .page-strip {
+  padding: 3px 8px;
+  transform: scale(0.94);
+  transform-origin: center top;
+}
+.reader-playing .page-strip-item {
+  min-height: 30px;
+  padding: 4px 9px;
+  font-size: 13px;
+}
+.reader-playing .surah-pill {
+  transform: scale(0.92);
+  transform-origin: center top;
+}
+.reader-playing .reader-toolbar {
+  transform: scale(0.9);
+  transform-origin: right top;
+  margin-bottom: -6px;
+}
+
+/* Kepala Jadwal Shalat: judul kiri, ikon kalender, lokasi saya,
+   dan pin negara di kanan seperti foto acuan. */
+.salat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 2px 4px 0;
+}
+.salat-head .salat-title {
+  margin: 0;
+}
+.salat-head-actions {
+  display: flex;
+  gap: 4px;
+  flex: none;
+}
+.salat-head-button {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--ink);
+  transition: transform 0.2s var(--spring), background 0.2s ease;
+}
+.salat-head-button svg {
+  width: 27px;
+  height: 27px;
+}
+.salat-head-button:active {
+  transform: scale(0.9);
+  background: rgba(154, 138, 112, 0.25);
+}
+.salat-head-button:disabled {
+  opacity: 0.4;
+}
+.next-prayer-city {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #f7f7f1;
+}
+.next-prayer-city svg {
+  width: 17px;
+  height: 17px;
+  color: #9a8a70;
+  flex: none;
+}
+.next-prayer-date {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #c9d0d6;
+}
+
+/* Jadwal bulanan seperti foto: kepala bulan, Bulan Lalu dan
+   Bulan Depan, tabel selang-seling, hari ini ditandai.
+   Warnanya khaki Alqurany, bukan biru foto. */
+.month-card {
+  padding: 0;
+  overflow: hidden;
+}
+.month-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  background: rgba(154, 138, 112, 0.45);
+}
+.month-close {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.month-titlebar .month-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  text-align: left;
+}
+.month-head {
+  padding: 2px 14px;
+}
+.month-scroll {
+  margin-top: 0;
+}
+.month-table {
+  min-width: 700px;
+  font-size: 15px;
+}
+.month-table th,
+.month-table td {
+  padding: 12px 12px;
+  text-align: center;
+}
+.month-table th:first-child,
+.month-table td:first-child,
+.month-table th:nth-child(2),
+.month-table td:nth-child(2) {
+  text-align: left;
+}
+.month-table thead th {
+  background: rgba(154, 138, 112, 0.32);
+  color: var(--ink);
+}
+.month-table tbody tr:nth-child(even) {
+  background: rgba(154, 138, 112, 0.13);
+}
+.month-table tbody tr:nth-child(odd) {
+  background: transparent;
+}
+.month-table .month-today {
+  background: rgba(154, 138, 112, 0.5);
+  color: var(--ink);
+  font-weight: 800;
+}
+.month-card > .card-text {
+  padding: 16px;
+}
+.dialog-source {
+  margin: 12px 2px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Terakhir baca di bawah judul Al-Qur'an, judul dinaikkan
+   sedikit, khatam ringkas tetap di kanan. */
+.quran-head {
+  margin-top: -10px;
+  align-items: flex-start;
+}
+.quran-title-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.quran-title-wrap .page-title {
+  margin-top: 0;
+}
+.quran-continue {
+  width: 100%;
+  padding: 12px 16px;
+  gap: 10px;
+  text-align: left;
+}
+.quran-continue .card-title {
+  margin: 0;
+  font-size: 16px;
+  white-space: nowrap;
+}
+.quran-continue .card-text {
+  margin: 0;
+  font-size: 14px;
+}

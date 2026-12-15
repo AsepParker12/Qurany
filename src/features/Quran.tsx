@@ -374,24 +374,12 @@ function Quran({
   return (
     <section className="page" aria-label="Al-Qur'an">
       <div className="quran-head">
-        <h1 className="page-title">Al-Qur'an</h1>
-        <KhatamCompact chapters={chapters} lastRead={lastRead} />
-      </div>
-
-      {!hasData ? (
-        <div className="card">
-          <h2 className="card-title">Data belum siap</h2>
-          <p className="card-text">
-            Teks dan terjemahan dibundel di aplikasi. Kalau kartu ini muncul,
-            data lokalnya bermasalah. Tutup aplikasi lalu buka lagi.
-          </p>
-        </div>
-      ) : (
-        <>
-          {lastRead ? (
+        <div className="quran-title-wrap">
+          <h1 className="page-title">Al-Qur'an</h1>
+          {hasData && lastRead ? (
             <button
               type="button"
-              className="card continue-card"
+              className="card continue-card quran-continue"
               onClick={() =>
                 setView({
                   kind: "reader",
@@ -409,7 +397,20 @@ function Quran({
               </span>
             </button>
           ) : null}
+        </div>
+        <KhatamCompact chapters={chapters} lastRead={lastRead} />
+      </div>
 
+      {!hasData ? (
+        <div className="card">
+          <h2 className="card-title">Data belum siap</h2>
+          <p className="card-text">
+            Teks dan terjemahan dibundel di aplikasi. Kalau kartu ini muncul,
+            data lokalnya bermasalah. Tutup aplikasi lalu buka lagi.
+          </p>
+        </div>
+      ) : (
+        <>
           <div className="segmented segmented-4 glass" role="tablist" aria-label="Daftar">
             <span
               className="segmented-indicator"
@@ -1733,7 +1734,7 @@ function Reader({
       : verse.text_uthmani;
 
   return (
-    <section className="page reader" aria-label="Halaman baca">
+    <section className={`page reader${isPlaying ? " reader-playing" : ""}`} aria-label="Halaman baca">
       <ReaderScrollBar deps={verses.length} />
       {isPageMode ? (
         <div

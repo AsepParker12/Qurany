@@ -318,11 +318,15 @@ public class LocationPlugin extends Plugin {
                     );
                     if (addresses != null && !addresses.isEmpty()) {
                         Address address = addresses.get(0);
-                        label = firstNonEmpty(
+                        // Daerahnya dulu, misalnya Binjai Barat,
+                        // baru kota. Kata Kecamatan dibuang di
+                        // cleanLabel, cukup Binjai Barat.
+                        label = cleanLabel(firstNonEmpty(
+                            address.getSubLocality(),
                             address.getLocality(),
                             address.getSubAdminArea(),
                             address.getAdminArea()
-                        );
+                        ));
                     }
                 }
             } catch (Exception ignored) {
@@ -342,6 +346,19 @@ public class LocationPlugin extends Plugin {
                 call.resolve(result);
             }
         }).start();
+    }
+
+    private String cleanLabel(String value) {
+        if (value == null) {
+            return "";
+        }
+        return value
+            .trim()
+            .replaceFirst(
+                "(?i)^(kecamatan|kelurahan|desa|kota|kabupaten|kab\\.)\\s+",
+                ""
+            )
+            .trim();
     }
 
     private String firstNonEmpty(String... values) {

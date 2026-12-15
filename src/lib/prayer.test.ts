@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  cleanRegionName,
   countdownLabel,
   nextPrayer,
   parsePrayerDay,
@@ -153,5 +154,14 @@ describe("parsePrayerMonth", () => {
     expect(days.map((day) => day.dateKey)).toEqual(["2026-12-01", "2026-12-02"]);
     expect(days[0].hijriLabel).toBe("21 Jumada al-Akhirah 1448 H");
     expect(days[0].times[0]).toEqual({ key: "Imsak", label: "Imsak", time: "04:47" });
+  });
+});
+
+describe("cleanRegionName", () => {
+  it("Kecamatan dibuang, cukup Binjai Barat dan Medan Barat", () => {
+    expect(cleanRegionName("Kecamatan Binjai Barat")).toBe("Binjai Barat");
+    expect(cleanRegionName("Kecamatan Medan Barat")).toBe("Medan Barat");
+    expect(cleanRegionName("Kota Binjai")).toBe("Binjai");
+    expect(cleanRegionName("Binjai")).toBe("Binjai");
   });
 });

@@ -63,6 +63,26 @@ interface AladhanResponse {
   };
 }
 
+// Nama wilayah tampil singkat: Kecamatan Binjai Barat cukup
+// Binjai Barat, Kota Binjai cukup Binjai. Kata administratif di
+// depan atau sesudah koma dibuang, nama daerahnya tidak diubah.
+export function cleanRegionName(name: string): string {
+  return name
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((part) =>
+      part.replace(
+        /^(kecamatan|kelurahan|desa|kota|kabupaten|kab\.)\s+/i,
+        "",
+      ),
+    )
+    .filter(Boolean)
+    .join(", ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export function parsePrayerDay(
   payload: AladhanResponse,
   city: string,
@@ -102,7 +122,7 @@ export function parsePrayerDay(
       : null;
   return {
     dateKey: dateKeyOf(date),
-    city,
+    city: cleanRegionName(city) || city,
     country,
     hijriLabel,
     times,
@@ -329,17 +349,42 @@ export function countdownLabel(next: NextPrayer, now: Date): string {
     : `${hours} jam ${minutes} menit lagi`;
 }
 
+function coordsCacheKey(
+  latitude: number,
+  longitude: number,
+  date: Date,
+): string {
+  return `${CACHE_KEY}.coords.${dateKeyOf(date)}.${latitude.toFixed(3)}.${longitude.toFixed(3)}`;
+}
+
 export async function fetchPrayerDayByCoords(
   latitude: number,
   longitude: number,
   label: string,
   date: Date,
   force = false,
+  country = "Indonesia",
 ): Promise<PrayerDay> {
-  const city = label.trim() || "Lokasi saya";
+  const city = cleanRegionName(label) || "Lokasi saya";
+  const cleanCountry = country.trim() || "Indonesia";
   if (!force) {
-    const cached = readCache(city, "Indonesia", date);
-    if (cached) return cached;
+    try {
+      const raw = window.localStorage.getItem(
+        coordsCacheKey(latitude, longitude, date),
+      );
+      if (raw) {
+        const cached = JSON.parse(raw) as PrayerDay;
+        if (
+          cached.dateKey === dateKeyOf(date) &&
+          Array.isArray(cached.times) &&
+          typeof cached.timezone === "string"
+        ) {
+          return { ...cached, city, country: cleanCountry, latitude, longitude };
+        }
+      }
+    } catch {
+      // Cache rusak, ambil dari jaringan.
+    }
   }
   const url =
     `https://api.aladhan.com/v1/timings/${aladhanDate(date)}` +
@@ -354,10 +399,11 @@ export async function fetchPrayerDayByCoords(
     throw new Error(`Aladhan menjawab ${response.status} untuk lokasimu.`);
   }
   const payload = (await response.json()) as AladhanResponse;
-  const day = parsePrayerDay(payload, city, "Indonesia", date);
+  const parsed = parsePrayerDay(payload, city, cleanCountry, date);
+  const day = { ...parsed, latitude, longitude };
   try {
     window.localStorage.setItem(
-      cacheKeyFor(city, "Indonesia", date),
+      coordsCacheKey(latitude, longitude, date),
       JSON.stringify(day),
     );
   } catch {
@@ -368,10 +414,15 @@ export async function fetchPrayerDayByCoords(
 
 // Nama kota dari koordinat lewat BigDataCloud, gratis tanpa kunci.
 // Gagal apa pun mengembalikan null, pemanggil menampilkan "Lokasi saya".
-export async function reverseGeocodeCity(
+export interface ReversePlace {
+  name: string;
+  country: string;
+}
+
+export async function reverseGeocodePlace(
   latitude: number,
   longitude: number,
-): Promise<string | null> {
+): Promise<ReversePlace | null> {
   try {
     const response = await fetch(
       "https://api.bigdatacloud.net/data/reverse-geocode-client" +
@@ -382,12 +433,26 @@ export async function reverseGeocodeCity(
       city?: string;
       locality?: string;
       principalSubdivision?: string;
+      countryName?: string;
     };
-    const name = data.city || data.locality || data.principalSubdivision;
-    return name?.trim() ? name.trim() : null;
+    // locality biasanya kecamatan atau daerahnya, misalnya
+    // Kecamatan Binjai Barat. Itu yang Yaff mau tampil, cukup
+    // Binjai Barat sesudah kata Kecamatan dibuang. Kota jadi
+    // cadangan bila locality kosong.
+    const raw = data.locality || data.city || data.principalSubdivision;
+    const name = raw ? cleanRegionName(raw) : "";
+    if (!name) return null;
+    return { name, country: data.countryName?.trim() || "Indonesia" };
   } catch {
     return null;
   }
+}
+
+export async function reverseGeocodeCity(
+  latitude: number,
+  longitude: number,
+): Promise<string | null> {
+  return (await reverseGeocodePlace(latitude, longitude))?.name ?? null;
 }
 
 // Jadwal beberapa hari ke depan untuk alarm azan, supaya alarm tidak
@@ -429,7 +494,13 @@ export async function fetchPrayerRange(
 // supaya membuka lagi tidak menunggu jaringan.
 export type PrayerLocation =
   | { kind: "city"; city: string; country: string }
-  | { kind: "coords"; latitude: number; longitude: number; label: string };
+  | {
+      kind: "coords";
+      latitude: number;
+      longitude: number;
+      label: string;
+      country?: string;
+    };
 
 interface AladhanCalendarResponse {
   code?: number;
@@ -461,9 +532,17 @@ export async function fetchPrayerMonth(
   year: number,
   month: number,
 ): Promise<PrayerDay[]> {
-  const city = location.kind === "city" ? location.city : location.label;
-  const country = location.kind === "city" ? location.country : "Indonesia";
-  const cacheKey = `${CACHE_KEY}.month.${year}-${String(month).padStart(2, "0")}.${city.toLowerCase()}.${country.toLowerCase()}`;
+  const city =
+    location.kind === "city" ? location.city : cleanRegionName(location.label);
+  const country =
+    location.kind === "city"
+      ? location.country
+      : (location.country ?? "Indonesia");
+  const placeKey =
+    location.kind === "coords"
+      ? `${location.latitude.toFixed(3)}.${location.longitude.toFixed(3)}`
+      : `${city.toLowerCase()}.${country.toLowerCase()}`;
+  const cacheKey = `${CACHE_KEY}.month.${year}-${String(month).padStart(2, "0")}.${placeKey}`;
   try {
     const raw = window.localStorage.getItem(cacheKey);
     if (raw) {

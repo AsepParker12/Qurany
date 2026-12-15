@@ -375,3 +375,40 @@ Lint, typecheck, 85 tes 13 file, build web lolos. Belum
 terbukti di HP Yaff: tab pas, garis scroll, mode Halaman dan
 stripnya, Kiblat dan Beranda muat satu layar di Redmi 10C,
 dan navigasi bawah dari Kiblat serta Tasbih.
+
+Koreksi lanjutan sesudah 0.19.0, belum dirilis:
+
+- Pemutar murotal diturunkan sedikit pas di atas navigasi bawah,
+  lebarnya dikunci selebar halaman baca supaya tulisan tidak
+  kepotong kiri. Pas murotal play, strip Hal, kapsul surah, dan
+  toolbar mengecil supaya ayat lebih kelihatan.
+- Jadwal bulanan seperti foto acuan: kepala bulan, Bulan Lalu
+  dan Bulan Depan, tabel Tgl, Hijriah, Imsak, Subuh, Terbit,
+  Zuhur, Asar, Magrib, Isya, baris selang-seling, hari ini
+  ditandai, warna khaki Alqurany.
+- Gunakan lokasi saya: nama daerah selalu dicari ulang dari
+  koordinat baru, kolom wilayah dan negara ikut diperbarui,
+  kata Kecamatan dibuang, cukup Binjai Barat atau Medan Barat.
+  Cache jadwal koordinat sekarang dikunci koordinat, bukan nama,
+  supaya nama dan jadwal lama tidak menimpa lokasi baru.
+- Menu Salat jadi Jadwal Shalat dengan ikon kalender, lokasi
+  saya, dan pin di atas kanan. Kalender membuka jadwal bulanan,
+  lokasi saya memakai lokasi, pin membuka Pilih Negara lalu
+  provinsi atau daerah mengikuti negara itu. Indonesia tetap
+  38 provinsi dan ibu kotanya, negara lain daerah tingkat
+  pertama dari Countries States Cities Database lisensi ODbL
+  v1.0, diunduh saat build oleh scripts/fetch-regions.mjs ke
+  public/data/regions.json (gitignore, dibundel APK), atribusi
+  tampil di dialog dan Pengaturan. Nama kota dan tanggal
+  Hijriah tampil di kartu jadwal.
+- Menu Al-Qur'an: Terakhir baca pindah di bawah judul
+  Al-Qur'an, judul dinaikkan sedikit, khatam ringkas tetap di
+  kanan.
+
+Lint, typecheck, 88 tes 14 file, build web lolos termasuk
+unduh data negara 250 negara dan 4.065 daerah. Java
+LocationPlugin lolos javac terhadap android.jar SDK 37 dan
+Capacitor. Belum terbukti di HP Yaff: pemutar tidak menutupi
+ayat dan kepala bacaan mengecil pas play, tabel bulanan,
+nama kota berubah sesudah lokasi saya di MIUI, ikon Jadwal
+Shalat, Pilih Negara dan daerahnya, dan posisi Terakhir baca.

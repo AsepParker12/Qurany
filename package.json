@@ -1,11 +1,11 @@
 {
   "name": "qurany",
   "private": true,
-  "version": "0.19.0",
+  "version": "0.20.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/generate-logo.mjs && node scripts/generate-adhan.mjs && node scripts/fetch-font.mjs && node scripts/fetch-pages.mjs && node scripts/copy-sql-wasm.mjs && tsc -b && vite build",
+    "build": "node scripts/generate-logo.mjs && node scripts/generate-adhan.mjs && node scripts/fetch-font.mjs && node scripts/fetch-pages.mjs && node scripts/fetch-regions.mjs && node scripts/copy-sql-wasm.mjs && tsc -b && vite build",
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "tsc -b --noEmit",
