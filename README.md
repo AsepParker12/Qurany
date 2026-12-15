@@ -10,11 +10,14 @@ dan Capacitor, dengan desain Liquid Glass yang tenang: kaca hanya di lapisan
 navigasi dan kontrol, area baca selalu solid dan kontras tinggi.
 
 Namanya Alqurany sejak 15 Des 2026, logo kubah kuning di atas rehal merah
-dengan bulan bintang di latar putih. Tema putih krem dengan aksen biru navy dan sentuhan oranye lembut,
-tanpa hijau dan emas. Pola heksagon di latar dibuat sangat tipis versi
-ringan SVG lokal supaya tenang dan tidak ramai. Kartu dan area baca
-tetap solid supaya tulisan kebaca, pola hanya di latar. Tema gelap navy
-gelap dengan aksen oranye lembut. Warna tajwid tidak ikut berubah.
+dengan bulan bintang di latar putih. Tema palet referensi Yaff: abu terang
+#C9D0D6, abu #6F7780, hijau lime terang #C7FF2E, hitam #0A0A0A, dan
+putih tulang #F7F7F1. Latar putih tulang dengan bentuk organik
+melengkung lime dan hitam di pojok pojok, versi SVG lokal ringan.
+Lime hanya aksen tombol dan penanda dengan tulisan hitam di atasnya.
+Kartu dan area baca tetap solid putih tulang supaya tulisan kebaca,
+bentuk latar hanya di pojok. Tema gelap hitam #0A0A0A aksen lime.
+Warna tajwid tidak ikut berubah.
 
 ## Status: 0.5.0, data bundel Kemenag
 
@@ -168,10 +171,11 @@ baru selalu mulai dari Beranda. Posisi tidak disimpan ke localStorage
 atau Preferences, sisa simpanan versi lama dibersihkan saat mulai.
 Terakhir baca dan bookmark tetap tersimpan di SQLite. Bar tahan ayat tampil di tengah
 layar dan tertutup dengan menekan di luarnya. Penjelasan tajwid melayang
-di bawah tanpa menggeser ayat. Warna UI putih krem, biru navy, dan
-oranye lembut, heksagon latar sangat tipis, permukaan solid tanpa
-gradasi menyala, tema terang dan gelap navy.
-Pembuka aplikasi berlatar krem dengan logo Alqurany sejak
+di bawah tanpa menggeser ayat. Warna UI palet abu terang, abu, hijau
+lime terang, hitam, dan putih tulang, latar bentuk organik melengkung
+lime dan hitam di pojok pojok, permukaan bacaan solid putih tulang,
+tema gelap hitam aksen lime.
+Pembuka aplikasi berlatar putih tulang dengan logo Alqurany sejak
 splash Android dan cat pertama WebView, tidak ada layar hitam kosong,
 dan Beranda tampil sebelum database dibuka. Keyboard muncul, navigasi bawah tetap
 di bawah tertutup keyboard. Kartu Wilayah tanpa tulisan status lokasi.
