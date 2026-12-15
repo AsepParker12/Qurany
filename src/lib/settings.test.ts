@@ -43,5 +43,9 @@ describe("DEFAULT_SETTINGS", () => {
     // Lokasi bawaan kosong: jadwal belum tampil sebelum pengguna
     // memilih lokasi saya atau mengisi wilayah manual.
     expect(DEFAULT_SETTINGS.prayerCity).toBe("");
+    // Ukuran huruf bawaan pengguna baru pilihan Yaff. Pilihan lama
+    // yang tersimpan dibaca apa adanya oleh loadSettings.
+    expect(DEFAULT_SETTINGS.arabicFontSize).toBe(39);
+    expect(DEFAULT_SETTINGS.translationFontSize).toBe(14);
   });
 });

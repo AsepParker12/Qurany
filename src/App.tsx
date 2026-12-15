@@ -72,7 +72,7 @@ import {
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.23.0";
+const APP_VERSION = "0.24.0";
 
 function LogoMark() {
   return (
@@ -390,7 +390,7 @@ function MonthZoom({ children }: { children: React.ReactNode }) {
     <div
       ref={boxRef}
       className="month-scroll"
-      style={{ touchAction: view.scale > 1.02 ? "none" : "pan-y" }}
+      style={{ touchAction: view.scale > 1.02 ? "none" : "pan-x pan-y" }}
     >
       <div
         className="month-zoom"
@@ -1573,14 +1573,13 @@ export default function App() {
                               <td>
                                 {new Intl.DateTimeFormat("id-ID", {
                                   weekday: "short",
-                                }).format(date)}{" "}
-                                {date.getDate()}
+                                }).format(date)}
+                                , {String(date.getDate()).padStart(2, "0")}{" "}
+                                {new Intl.DateTimeFormat("id-ID", {
+                                  month: "short",
+                                }).format(date)}
                               </td>
-                              <td>
-                                {day.hijriLabel
-                                  ? day.hijriLabel.replace(/ \d{4} H$/, "")
-                                  : "-"}
-                              </td>
+                              <td>{day.hijriLabel ?? "-"}</td>
                               <td>{timeOf("Imsak")}</td>
                               <td>{timeOf("Fajr")}</td>
                               <td>{timeOf("Sunrise")}</td>

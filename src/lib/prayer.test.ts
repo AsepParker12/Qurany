@@ -152,7 +152,7 @@ describe("parsePrayerMonth", () => {
       12,
     );
     expect(days.map((day) => day.dateKey)).toEqual(["2026-12-01", "2026-12-02"]);
-    expect(days[0].hijriLabel).toBe("21 Jumada al-Akhirah 1448 H");
+    expect(days[0].hijriLabel).toBe("21 Jumadil Akhir 1448 H");
     expect(days[0].times[0]).toEqual({ key: "Imsak", label: "Imsak", time: "04:47" });
   });
 });

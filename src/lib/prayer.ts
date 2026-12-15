@@ -83,6 +83,35 @@ export function cleanRegionName(name: string): string {
     .trim();
 }
 
+// Nama bulan Hijriah dari Aladhan berbahasa Inggris, ditampilkan
+// dengan ejaan Indonesia seperti kalender acuan Yaff, misalnya
+// 21 Jumadil Akhir 1448 H dan 6 Rajab 1448 H. Nama yang tidak
+// dikenal ditampilkan apa adanya dari Aladhan.
+const HIJRI_MONTHS_ID: Record<string, string> = {
+  muharram: "Muharam",
+  safar: "Safar",
+  "rabi al-awwal": "Rabiul Awal",
+  "rabi' al-awwal": "Rabiul Awal",
+  "rabi al-thani": "Rabiul Akhir",
+  "rabi' al-thani": "Rabiul Akhir",
+  "jumada al-awwal": "Jumadil Awal",
+  "jumada al-ula": "Jumadil Awal",
+  "jumada al-akhirah": "Jumadil Akhir",
+  "jumada al-thani": "Jumadil Akhir",
+  rajab: "Rajab",
+  "sha'ban": "Syakban",
+  shaban: "Syakban",
+  ramadan: "Ramadan",
+  shawwal: "Syawal",
+  "dhu al-qa'dah": "Zulkaidah",
+  "dhu al-qidah": "Zulkaidah",
+  "dhu al-hijjah": "Zulhijah",
+};
+
+function hijriMonthID(en: string): string {
+  return HIJRI_MONTHS_ID[en.trim().toLowerCase()] ?? en;
+}
+
 export function parsePrayerDay(
   payload: AladhanResponse,
   city: string,
@@ -110,7 +139,7 @@ export function parsePrayerDay(
   const hijri = payload.data?.date?.hijri;
   const hijriLabel =
     hijri?.day && hijri.month?.en && hijri.year
-      ? `${hijri.day} ${hijri.month.en} ${hijri.year} H`
+      ? `${hijri.day} ${hijriMonthID(hijri.month.en)} ${hijri.year} H`
       : null;
   const latitude =
     typeof payload.data?.meta?.latitude === "number"

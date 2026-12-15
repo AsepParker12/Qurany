@@ -535,3 +535,30 @@ terbukti di HP Yaff: pindah menu mulus tidak dobel, judul
 Jadwal Shalat normal, kalender menu sendiri, Terakhir baca
 dua baris dan khatam tidak ketutup kepala, kepala menyusut
 dan membesar dari scroll saja.
+
+Koreksi sesudah 0.23.0, lokal belum rilis:
+
+- Kepala Alqurany di tempat asalnya saja di atas halaman,
+  tidak melayang menimpa isi menu. Kepala menempati slot tetap
+  di atas isi, kapsulnya mengecil di slot yang sama pas scroll
+  ke bawah dan membesar lagi pas scroll ke atas, dari gestur
+  scroll pengguna. Tidak bisa dipencet. Menu selain Beranda
+  kapsulnya di kanan slot yang sama. Halaman baca slot kepala
+  hilang karena ada kapsul surah sendiri. Khatam di menu
+  Al-Qur'an tidak perlu diturunkan lagi.
+- Tanggal kalender jadwal bulanan seperti video acuan Yaff:
+  satu baris Sel, 15 Des dan Hijriah 6 Rajab 1448 H. Tabel
+  lebar digeser menyamping seperti video, tidak dipaksa muat
+  selebar layar sampai tanggal dan Hijriah bertumpuk. Nama
+  bulan Hijriah ejaan Indonesia, misalnya Jumadil Akhir dan
+  Rajab, dari nama Inggris Aladhan. Cubitan memperbesar tetap
+  jalan.
+- Ukuran huruf bawaan pengguna baru: Arab 39px, terjemahan
+  14px. Pilihan tersimpan pengguna lama dibaca apa adanya,
+  tidak ditimpa.
+
+Lint, typecheck, 88 tes 14 file, build web lolos. Belum
+terbukti di HP Yaff: kepala di tempat asal mengecil dan
+membesar pas scroll tanpa menimpa isi, tanggal kalender rapi
+satu baris dan geser menyamping, ukuran huruf bawaan di
+pemasangan baru.
