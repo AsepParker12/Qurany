@@ -309,7 +309,8 @@ Alqurany, tulisan singkat jelas untuk orang tua.
   Pengaturan. Isinya menu yang sudah ada, tidak ada menu kosong
   seperti Temani Ibadah atau Bersedekah dari video. Terakhir
   Baca membuka dialog Lanjut Membaca: Surat - Ayat, Halaman,
-  Pilih mode Surah/Juz/Halaman, Lanjut baca, Riwayat membuka
+  Pilih mode Surah/Juz/Halaman yang diketuk langsung lanjut
+  membaca dari tanda terakhir dengan mode itu, Riwayat membuka
   dialog Riwayat Bookmark dari bookmark lokal, Tutup.
 - Jadwal Salat: baris waktu salat wajib diketuk membuka dialog
   Pengaturan Subuh/Zuhur/Asar/Magrib/Isya berisi saklar Suara
@@ -346,3 +347,31 @@ dan riwayat tasbih, kotak Beranda dan dialognya, dialog
 pengaturan per salat dan getar notifikasi di MIUI, tabel
 bulanan digeser menyamping, Pilih Provinsi, daftar Halaman
 604 baris digeser, dan hasil Terjemahan saat ngetik.
+
+Koreksi tampilan sesudah 0.18.0, belum dirilis:
+
+- Penanda tab Surah/Juz/Halaman/Bookmark pas satu tab, tidak
+  lagi dobel menutupi tulisan Halaman.
+- Garis scroll khaki di kiri halaman baca menunjukkan posisi
+  baca.
+- Mode baca per Halaman: strip Hal 1 sampai Hal 604 di atas
+  bisa digeser, isi ayat per halaman mushaf menyusul halaman
+  berikutnya saat digeser ke bawah, penanda Halaman di tengah
+  dengan garis, nama surah dan bismillah di awal surah.
+  Khusus mode Halaman kapsul surah melayang tidak tampil,
+  mode Surah tetap seperti sebelumnya. Cari di toolbar mode
+  ini mencari nomor halaman, murotal bisa lintas surah.
+- Kepala Alqurany menyusut ke kanan di Kiblat, tombol kembali
+  di atas kiri, Kiblat muat satu layar tidak bisa di-scroll.
+- Navigasi bawah selalu bisa pindah menu langsung dari
+  Kiblat, Tasbih, dan halaman lain. Akar masalah lama:
+  subhalaman tab-nya tetap Beranda, jadi pencet Beranda tidak
+  mengubah apa pun dan subhalaman tetap terbuka.
+- Beranda: kartu Terakhir Baca dan tombol Digital Tasbih
+  dobel dihapus, tombol Terakhir Baca tinggal satu, isi naik
+  dan muat satu layar tidak bisa di-scroll.
+
+Lint, typecheck, 85 tes 13 file, build web lolos. Belum
+terbukti di HP Yaff: tab pas, garis scroll, mode Halaman dan
+stripnya, Kiblat dan Beranda muat satu layar di Redmi 10C,
+dan navigasi bawah dari Kiblat serta Tasbih.

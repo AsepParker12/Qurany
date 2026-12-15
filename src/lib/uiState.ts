@@ -9,7 +9,12 @@ import { Preferences } from "@capacitor/preferences";
 export interface UiState {
   tab: "home" | "quran" | "salat" | "settings";
   listMode: "surah" | "juz" | "halaman" | "bookmark";
-  reader: { chapter: number; verse: number } | null;
+  reader: {
+    chapter: number;
+    verse: number;
+    mode?: "surah" | "juz" | "halaman";
+    page?: number;
+  } | null;
 }
 
 export const DEFAULT_UI_STATE: UiState = {
@@ -30,7 +35,9 @@ export function updateUiState(prev: UiState, patch: Partial<UiState>): UiState {
     prev.tab === next.tab &&
     prev.listMode === next.listMode &&
     prev.reader?.chapter === next.reader?.chapter &&
-    prev.reader?.verse === next.reader?.verse
+    prev.reader?.verse === next.reader?.verse &&
+    prev.reader?.mode === next.reader?.mode &&
+    prev.reader?.page === next.reader?.page
   ) {
     return prev;
   }

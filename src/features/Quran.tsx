@@ -1,4 +1,12 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Fragment,
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   getBookmarkList,
   getBookmarks,
@@ -38,7 +46,12 @@ import {
   searchVerses,
   type SearchResult,
 } from "../lib/search";
-import { buildPages, loadPageStarts, type MushafPage } from "../lib/pages";
+import {
+  buildPages,
+  loadPageStarts,
+  pageOfVerse,
+  type MushafPage,
+} from "../lib/pages";
 import KhatamCompact from "./KhatamCompact";
 import {
   parseVerseKey,
@@ -47,9 +60,13 @@ import {
   type Verse,
 } from "../lib/quran";
 
+export type ReaderMode = "surah" | "juz" | "halaman";
+
 export interface ReaderTarget {
   chapter: number;
   verse: number;
+  mode?: ReaderMode;
+  page?: number;
 }
 
 interface QuranProps {
@@ -73,7 +90,13 @@ interface QuranProps {
 
 type View =
   | { kind: "list" }
-  | { kind: "reader"; chapter: number; verse: number; fromJuz?: boolean };
+  | {
+      kind: "reader";
+      chapter: number;
+      verse: number;
+      mode: ReaderMode;
+      page?: number;
+    };
 
 const PAGE_SIZE = 40;
 
@@ -100,7 +123,13 @@ function Quran({
   const [translationId, setTranslationId] = useState<number | null>(null);
   const [view, setView] = useState<View>(
     initialReader
-      ? { kind: "reader", chapter: initialReader.chapter, verse: initialReader.verse }
+      ? {
+          kind: "reader",
+          chapter: initialReader.chapter,
+          verse: initialReader.verse,
+          mode: initialReader.mode ?? "surah",
+          page: initialReader.page,
+        }
       : { kind: "list" },
   );
   const [listMode, setListMode] = useState<"surah" | "juz" | "halaman" | "bookmark">(
@@ -156,7 +185,14 @@ function Quran({
 
   useEffect(() => {
     if (openTarget) {
-      setView({ kind: "reader", chapter: openTarget.chapter, verse: openTarget.verse });
+      setView({
+        kind: "reader",
+        chapter: openTarget.chapter,
+        verse: openTarget.verse,
+        mode: openTarget.mode ?? "surah",
+        page: openTarget.page,
+      });
+      if (openTarget.mode) setListMode(openTarget.mode);
       onOpenTargetDone();
     }
   }, [openTarget, onOpenTargetDone]);
@@ -223,7 +259,12 @@ function Quran({
       listMode,
       reader:
         view.kind === "reader"
-          ? { chapter: view.chapter, verse: view.verse }
+          ? {
+              chapter: view.chapter,
+              verse: view.verse,
+              mode: view.mode,
+              page: view.page,
+            }
           : null,
     };
     const key = JSON.stringify(position);
@@ -237,12 +278,12 @@ function Quran({
   const viewRef = useRef(view);
   viewRef.current = view;
   const handleVisibleVerse = useCallback(
-    (verse: number) => {
+    (chapter: number, verse: number, page?: number) => {
       const current = viewRef.current;
       if (current.kind !== "reader") return;
       onPositionChange({
         listMode: listModeRef.current,
-        reader: { chapter: current.chapter, verse },
+        reader: { chapter, verse, mode: current.mode, page },
       });
     },
     [onPositionChange],
@@ -287,9 +328,12 @@ function Quran({
     const chapter = chapters.find((item) => item.chapter_number === view.chapter);
     return (
       <Reader
+        key={`${view.mode}-${view.chapter}-${view.verse}-${view.page ?? ""}`}
         chapterNumber={view.chapter}
         chapter={chapter ?? null}
         initialVerse={view.verse}
+        mode={view.mode}
+        initialPage={view.page}
         translationId={translationId}
         chapters={chapters}
         reciterId={reciterId}
@@ -299,9 +343,14 @@ function Quran({
         showTranslation={showTranslation}
         onBack={() => setView({ kind: "list" })}
         onNavigate={(chapterNumber) =>
-          setView({ kind: "reader", chapter: chapterNumber, verse: 1 })
+          setView({
+            kind: "reader",
+            chapter: chapterNumber,
+            verse: 1,
+            mode: view.mode === "halaman" ? "surah" : view.mode,
+          })
         }
-        bismillahUnnumbered={view.fromJuz === true && view.chapter === 1}
+        bismillahUnnumbered={view.mode === "juz" && view.chapter === 1}
         onMarkReadDone={onMarkReadDone}
         onVisibleVerse={handleVisibleVerse}
         onLastReadChange={handleReaderLastReadChange}
@@ -348,6 +397,7 @@ function Quran({
                   kind: "reader",
                   chapter: lastRead.chapter_id,
                   verse: lastRead.verse_number,
+                  mode: "surah",
                 })
               }
             >
@@ -410,6 +460,7 @@ function Quran({
                   kind: "reader",
                   chapter: jumpTarget.chapter,
                   verse: jumpTarget.verse,
+                  mode: "surah",
                 })
               }
             >
@@ -422,7 +473,7 @@ function Quran({
               onClose={() => setVerseSearchOpen(false)}
               onOpen={(chapter, verse) => {
                 setVerseSearchOpen(false);
-                setView({ kind: "reader", chapter, verse });
+                setView({ kind: "reader", chapter, verse, mode: "surah" });
               }}
             />
           ) : (
@@ -452,6 +503,7 @@ function Quran({
                           kind: "reader",
                           chapter: bookmark.chapter_id,
                           verse: bookmark.verse_number,
+                          mode: "surah",
                         })
                       }
                     >
@@ -501,6 +553,7 @@ function Quran({
                         kind: "reader",
                         chapter: chapter.chapter_number,
                         verse: 1,
+                        mode: "surah",
                       })
                     }
                   >
@@ -543,7 +596,8 @@ function Quran({
                           kind: "reader",
                           chapter: page.startChapter,
                           verse: page.startVerse,
-                          fromJuz: page.startChapter === 1,
+                          mode: "halaman",
+                          page: page.page,
                         })
                       }
                     >
@@ -579,7 +633,7 @@ function Quran({
                           kind: "reader",
                           chapter: first.chapter,
                           verse: first.from,
-                          fromJuz: true,
+                          mode: "juz",
                         });
                       }
                     }}
@@ -612,6 +666,7 @@ function Quran({
                       kind: "reader",
                       chapter: result.entry.chapter,
                       verse: result.entry.verse,
+                      mode: "surah",
                     })
                   }
                 >
@@ -642,6 +697,7 @@ function Quran({
                         kind: "reader",
                         chapter: entry.chapter_id,
                         verse: entry.verse_number,
+                        mode: "surah",
                       })
                     }
                   >
@@ -679,11 +735,63 @@ function EyeIcon({ off }: { off: boolean }) {
   );
 }
 
+// Garis scroll khaki di kiri halaman baca, seperti foto acuan
+// Yaff: kelihatan posisi baca di mana. Batangnya mengikuti
+// guliran .content, panjangnya sebanding bagian yang terlihat.
+function ReaderScrollBar({ deps }: { deps: unknown }) {
+  const [thumb, setThumb] = useState<{ top: number; height: number } | null>(
+    null,
+  );
+  useEffect(() => {
+    const content = document.querySelector<HTMLElement>(".content");
+    if (!content) return;
+    let raf: number | null = null;
+    const update = () => {
+      raf = null;
+      const max = content.scrollHeight - content.clientHeight;
+      if (max <= 0) {
+        setThumb(null);
+        return;
+      }
+      const height = Math.max(
+        8,
+        (content.clientHeight / content.scrollHeight) * 100,
+      );
+      const top = (content.scrollTop / max) * (100 - height);
+      setThumb({ top, height });
+    };
+    const onScroll = () => {
+      if (raf === null) raf = window.requestAnimationFrame(update);
+    };
+    update();
+    content.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    const timer = window.setTimeout(update, 350);
+    return () => {
+      content.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      window.clearTimeout(timer);
+      if (raf !== null) window.cancelAnimationFrame(raf);
+    };
+  }, [deps]);
+  if (!thumb) return null;
+  return (
+    <div className="reader-scrollbar" aria-hidden="true">
+      <span
+        className="reader-scrollbar-thumb"
+        style={{ top: `${thumb.top}%`, height: `${thumb.height}%` }}
+      />
+    </div>
+  );
+}
+
 function Reader({
   chapterNumber,
   chapter,
   chapters,
   initialVerse,
+  mode,
+  initialPage,
   translationId,
   reciterId,
   tajweedEnabled,
@@ -701,6 +809,8 @@ function Reader({
   chapter: Chapter | null;
   chapters: Chapter[];
   initialVerse: number;
+  mode: ReaderMode;
+  initialPage?: number;
   translationId: number | null;
   reciterId: string;
   tajweedEnabled: boolean;
@@ -712,9 +822,19 @@ function Reader({
   onLastReadChange: () => void;
   onMarkReadDone: () => void;
   bismillahUnnumbered: boolean;
-  onVisibleVerse: (verse: number) => void;
+  onVisibleVerse: (chapter: number, verse: number, page?: number) => void;
 }) {
+  const isPageMode = mode === "halaman";
   const [verses, setVerses] = useState<Verse[]>([]);
+  const [mushafPages, setMushafPages] = useState<MushafPage[]>([]);
+  const [currentPage, setCurrentPage] = useState<number | null>(
+    initialPage ?? null,
+  );
+  const [loadedThroughPage, setLoadedThroughPage] = useState<number | null>(
+    null,
+  );
+  const [appendingPages, setAppendingPages] = useState(false);
+  const chapterVersesCacheRef = useRef(new Map<number, Verse[]>());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -779,6 +899,7 @@ function Reader({
   }, [explainRule, closeExplain]);
   const [bismillah, setBismillah] = useState<Verse | null>(null);
   const [playingVerse, setPlayingVerse] = useState<number | null>(null);
+  const [playingChapter, setPlayingChapter] = useState<number | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [backgroundMode, setBackgroundMode] = useState(false);
   const [playerClosing, setPlayerClosing] = useState(false);
@@ -801,13 +922,20 @@ function Reader({
     }, 280);
   }, []);
   const [currentVerse, setCurrentVerse] = useState(initialVerse);
+  const [currentChapter, setCurrentChapter] = useState(chapterNumber);
   const currentVerseRef = useRef(initialVerse);
+  const currentChapterRef = useRef(chapterNumber);
   const [swipeDirection, setSwipeDirection] = useState<"next" | "prev" | null>(null);
   const [dragX, setDragX] = useState(0);
   const touchStartXRef = useRef<number | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const preloadRef = useRef<{ verse: number; audio: HTMLAudioElement } | null>(null);
+  const preloadRef = useRef<{
+    chapter: number;
+    verse: number;
+    audio: HTMLAudioElement;
+  } | null>(null);
   const playingVerseRef = useRef<number | null>(null);
+  const playingChapterRef = useRef<number | null>(null);
   const backgroundRef = useRef(false);
   backgroundRef.current = backgroundMode;
   const closingTimerRef = useRef<number | null>(null);
@@ -828,7 +956,10 @@ function Reader({
   // Bismillah pembuka surah selain Al-Fatihah dan At-Taubah: teks dan arti
   // diambil apa adanya dari ayat 1:1 di bundel, bukan ayat surah ini.
   useEffect(() => {
-    if (chapterNumber === 9 || (chapterNumber === 1 && !bismillahUnnumbered)) {
+    if (
+      !isPageMode &&
+      (chapterNumber === 9 || (chapterNumber === 1 && !bismillahUnnumbered))
+    ) {
       setBismillah(null);
       return;
     }
@@ -843,7 +974,7 @@ function Reader({
     return () => {
       active = false;
     };
-  }, [chapterNumber, translationId, bismillahUnnumbered]);
+  }, [chapterNumber, translationId, bismillahUnnumbered, isPageMode]);
 
   // Toolbar: scroll ke bawah, Kembali, kolom ayat, dan Cari menyusut ke
   // samping, mata dan murotal memisah tetap melayang. Scroll ke atas lagi
@@ -880,40 +1011,169 @@ function Reader({
 
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const scrolledRef = useRef(false);
+  const pageStripRef = useRef<HTMLDivElement | null>(null);
+
+  const getChapterVerses = useCallback(
+    async (chapterId: number): Promise<Verse[]> => {
+      const cached = chapterVersesCacheRef.current.get(chapterId);
+      if (cached) return cached;
+      const loaded = await getVerses(chapterId, translationId);
+      chapterVersesCacheRef.current.set(chapterId, loaded);
+      return loaded;
+    },
+    [translationId],
+  );
+
+  // Ayat satu rentang halaman mushaf, bisa lintas surah. Nomor
+  // halaman ditempel ke salinan ayat dari batas Tanzil, teks ayat
+  // dan terjemahannya tidak diubah.
+  const loadPageRange = useCallback(
+    async (pages: MushafPage[], from: number, to: number): Promise<Verse[]> => {
+      const result: Verse[] = [];
+      for (let pageNumber = from; pageNumber <= to; pageNumber += 1) {
+        const page = pages[pageNumber - 1];
+        if (!page) continue;
+        for (
+          let chapterId = page.startChapter;
+          chapterId <= page.endChapter;
+          chapterId += 1
+        ) {
+          const chapterVerses = await getChapterVerses(chapterId);
+          const fromVerse =
+            chapterId === page.startChapter ? page.startVerse : 1;
+          const toVerse =
+            chapterId === page.endChapter
+              ? page.endVerse
+              : chapterVerses.length;
+          for (const verse of chapterVerses) {
+            if (verse.verse_number >= fromVerse && verse.verse_number <= toVerse) {
+              result.push({ ...verse, page_number: pageNumber });
+            }
+          }
+        }
+      }
+      return result;
+    },
+    [getChapterVerses],
+  );
+
+  const openPage = useCallback(
+    async (pageNumber: number) => {
+      if (!isPageMode || mushafPages.length === 0) return;
+      const page = mushafPages[pageNumber - 1];
+      if (!page) return;
+      setLoading(true);
+      try {
+        const through = Math.min(604, pageNumber + 1);
+        const [nextVerses, nextBookmarks] = await Promise.all([
+          loadPageRange(mushafPages, pageNumber, through),
+          getBookmarks(),
+        ]);
+        setVerses(nextVerses);
+        setBookmarks(nextBookmarks);
+        setLoadedThroughPage(through);
+        setCurrentPage(pageNumber);
+        setCurrentChapter(page.startChapter);
+        setCurrentVerse(page.startVerse);
+        currentChapterRef.current = page.startChapter;
+        currentVerseRef.current = page.startVerse;
+        onVisibleVerse(page.startChapter, page.startVerse, pageNumber);
+        document.querySelector(".content")?.scrollTo({ top: 0 });
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : "Halaman gagal dimuat dari data lokal.",
+        );
+      } finally {
+        setLoading(false);
+      }
+    },
+    [isPageMode, mushafPages, loadPageRange, onVisibleVerse],
+  );
 
   useEffect(() => {
     let active = true;
     setLoading(true);
+    setError(null);
     // Pulihkan posisi jauh secara bertahap, jangan render ratusan kartu
     // ayat dalam satu frame, itu yang membuat aplikasi tidak merespons.
     setVisibleCount(PAGE_SIZE);
     setCurrentVerse(initialVerse);
+    setCurrentChapter(chapterNumber);
     currentVerseRef.current = initialVerse;
+    currentChapterRef.current = chapterNumber;
     scrolledRef.current = false;
-    if (initialVerse <= 1) {
+    if (!isPageMode && initialVerse <= 1) {
       document.querySelector(".content")?.scrollTo({ top: 0 });
     }
-    Promise.all([getVerses(chapterNumber, translationId), getBookmarks()])
-      .then(([nextVerses, nextBookmarks]) => {
-        if (!active) return;
-        setVerses(nextVerses);
-        setBookmarks(nextBookmarks);
-      })
-      .catch((err: unknown) => {
-        if (active) {
-          setError(err instanceof Error ? err.message : "Ayat gagal dimuat dari data lokal.");
+    void (async () => {
+      try {
+        if (isPageMode) {
+          const starts = await loadPageStarts();
+          const counts = chapters.map((chapter) => chapter.verses_count);
+          const pages = buildPages(starts, counts);
+          if (!active) return;
+          setMushafPages(pages);
+          const startPage =
+            initialPage ??
+            pageOfVerse(starts, counts, chapterNumber, initialVerse) ??
+            1;
+          const through = Math.min(604, startPage + 1);
+          const [nextVerses, nextBookmarks] = await Promise.all([
+            loadPageRange(pages, startPage, through),
+            getBookmarks(),
+          ]);
+          if (!active) return;
+          setVerses(nextVerses);
+          setBookmarks(nextBookmarks);
+          setLoadedThroughPage(through);
+          setCurrentPage(startPage);
+          if (initialPage) {
+            const page = pages[startPage - 1];
+            if (page) {
+              setCurrentChapter(page.startChapter);
+              setCurrentVerse(page.startVerse);
+              currentChapterRef.current = page.startChapter;
+              currentVerseRef.current = page.startVerse;
+            }
+            document.querySelector(".content")?.scrollTo({ top: 0 });
+            scrolledRef.current = true;
+          }
+        } else {
+          const [nextVerses, nextBookmarks] = await Promise.all([
+            getChapterVerses(chapterNumber),
+            getBookmarks(),
+          ]);
+          if (!active) return;
+          setVerses(nextVerses);
+          setBookmarks(nextBookmarks);
         }
-      })
-      .finally(() => {
+      } catch (err) {
+        if (active) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Ayat gagal dimuat dari data lokal.",
+          );
+        }
+      } finally {
         if (active) setLoading(false);
-      });
+      }
+    })();
     return () => {
       active = false;
     };
-  }, [chapterNumber, translationId, initialVerse]);
+  }, [
+    chapterNumber,
+    chapters,
+    initialVerse,
+    initialPage,
+    isPageMode,
+    getChapterVerses,
+    loadPageRange,
+  ]);
 
   useEffect(() => {
-    if (loading || verses.length === 0) return;
+    if (isPageMode || loading || verses.length === 0) return;
     const target = Math.min(
       verses.length,
       Math.max(PAGE_SIZE, initialVerse + 10),
@@ -923,24 +1183,55 @@ function Reader({
       setVisibleCount((count) => Math.min(count + PAGE_SIZE, target));
     }, 16);
     return () => window.clearTimeout(timer);
-  }, [loading, verses.length, visibleCount, initialVerse]);
+  }, [isPageMode, loading, verses.length, visibleCount, initialVerse]);
 
   useEffect(() => {
-    if (loading || scrolledRef.current || initialVerse <= 1) return;
-    if (visibleCount < initialVerse) return;
-    const element = document.getElementById(`verse-${chapterNumber}-${initialVerse}`);
+    if (loading || scrolledRef.current) return;
+    if (!isPageMode && (initialVerse <= 1 || visibleCount < initialVerse)) return;
+    const element = document.getElementById(
+      `verse-${chapterNumber}-${initialVerse}`,
+    );
     if (element) {
       element.scrollIntoView({ block: "start" });
       scrolledRef.current = true;
     }
-  }, [loading, verses, visibleCount, chapterNumber, initialVerse]);
+  }, [loading, verses, visibleCount, chapterNumber, initialVerse, isPageMode]);
+
+  // Mode Halaman menyusul halaman berikutnya saat digeser ke bawah,
+  // seperti foto acuan Halaman 1 lanjut Halaman 2 di bawahnya.
+  const appendNextPages = useCallback(async () => {
+    if (
+      !isPageMode ||
+      appendingPages ||
+      loadedThroughPage === null ||
+      loadedThroughPage >= 604 ||
+      mushafPages.length === 0
+    ) {
+      return;
+    }
+    setAppendingPages(true);
+    try {
+      const from = loadedThroughPage + 1;
+      const through = Math.min(604, from + 1);
+      const more = await loadPageRange(mushafPages, from, through);
+      setVerses((prev) => [...prev, ...more]);
+      setLoadedThroughPage(through);
+    } catch {
+      setNotice("Halaman berikutnya gagal dimuat dari data lokal.");
+    } finally {
+      setAppendingPages(false);
+    }
+  }, [isPageMode, appendingPages, loadedThroughPage, mushafPages, loadPageRange]);
 
   useEffect(() => {
     const sentinel = sentinelRef.current;
     if (!sentinel) return;
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        if (isPageMode) {
+          void appendNextPages();
+        } else {
           setVisibleCount((count) => Math.min(count + PAGE_SIZE, verses.length));
         }
       },
@@ -948,7 +1239,7 @@ function Reader({
     );
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [verses.length, visibleCount]);
+  }, [isPageMode, appendNextPages, verses.length, visibleCount]);
 
   useEffect(() => {
     const cards = document.querySelectorAll<HTMLElement>("[data-verse-number]");
@@ -957,13 +1248,24 @@ function Reader({
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            const verseNumber = Number(
-              (entry.target as HTMLElement).dataset.verseNumber,
-            );
-            if (verseNumber > 0 && verseNumber !== currentVerseRef.current) {
+            const el = entry.target as HTMLElement;
+            const verseNumber = Number(el.dataset.verseNumber);
+            const chapterId = Number(el.dataset.chapterNumber);
+            const pageNumber = el.dataset.pageNumber
+              ? Number(el.dataset.pageNumber)
+              : undefined;
+            if (
+              verseNumber > 0 &&
+              chapterId > 0 &&
+              (verseNumber !== currentVerseRef.current ||
+                chapterId !== currentChapterRef.current)
+            ) {
               currentVerseRef.current = verseNumber;
+              currentChapterRef.current = chapterId;
               setCurrentVerse(verseNumber);
-              onVisibleVerse(verseNumber);
+              setCurrentChapter(chapterId);
+              if (pageNumber) setCurrentPage(pageNumber);
+              onVisibleVerse(chapterId, verseNumber, pageNumber);
             }
           }
         }
@@ -974,15 +1276,28 @@ function Reader({
     return () => observer.disconnect();
   }, [visibleCount, verses.length, chapterNumber, onVisibleVerse]);
 
+  // Strip Hal 1 Hal 2 mengikuti halaman yang sedang dibaca.
+  useEffect(() => {
+    if (!isPageMode || currentPage === null) return;
+    const strip = pageStripRef.current;
+    const item = strip?.querySelector<HTMLElement>(
+      `[data-hal="${currentPage}"]`,
+    );
+    if (strip && item) {
+      strip.scrollTo({
+        left: item.offsetLeft - strip.clientWidth / 2 + item.clientWidth / 2,
+        behavior: "smooth",
+      });
+    }
+  }, [isPageMode, currentPage]);
+
   const visibleVerses = useMemo(
     () =>
-      verses
-        .slice(0, visibleCount)
-        .filter(
-          (verse) =>
-            !(bismillahUnnumbered && verse.chapter_id === 1 && verse.verse_number === 1),
-        ),
-    [verses, visibleCount, bismillahUnnumbered],
+      (isPageMode ? verses : verses.slice(0, visibleCount)).filter(
+        (verse) =>
+          !(bismillahUnnumbered && verse.chapter_id === 1 && verse.verse_number === 1),
+      ),
+    [isPageMode, verses, visibleCount, bismillahUnnumbered],
   );
 
   const clearPlayer = useCallback(() => {
@@ -992,7 +1307,9 @@ function Reader({
     }
     setPlayerClosing(false);
     playingVerseRef.current = null;
+    playingChapterRef.current = null;
     setPlayingVerse(null);
+    setPlayingChapter(null);
     setIsPlaying(false);
   }, []);
 
@@ -1059,14 +1376,21 @@ function Reader({
     let active = true;
     void murotalNative
       .addStateListener((state) => {
-        if (!active || state.chapter !== chapterNumber) return;
+        if (!active) return;
         playingVerseRef.current = state.verse;
+        playingChapterRef.current = state.chapter;
         setPlayingVerse(state.verse);
+        setPlayingChapter(state.chapter);
         setCurrentVerse(state.verse);
+        setCurrentChapter(state.chapter);
+        currentVerseRef.current = state.verse;
+        currentChapterRef.current = state.chapter;
         setIsPlaying(state.playing);
-        setVisibleCount((count) => Math.max(count, state.verse + 10));
+        if (!isPageMode) {
+          setVisibleCount((count) => Math.max(count, state.verse + 10));
+        }
         document
-          .getElementById(`verse-${chapterNumber}-${state.verse}`)
+          .getElementById(`verse-${state.chapter}-${state.verse}`)
           ?.scrollIntoView({ block: "center", behavior: "smooth" });
       })
       .then((fn) => {
@@ -1077,79 +1401,127 @@ function Reader({
       active = false;
       remove?.();
     };
-  }, [chapterNumber]);
+  }, [isPageMode]);
+
+  const chapterNameOf = useCallback(
+    (chapterId: number) =>
+      chapters.find((item) => item.chapter_number === chapterId)?.name_simple ??
+      `Surah ${chapterId}`,
+    [chapters],
+  );
+
+  const fullChapterVerses = getChapterVerses;
+
+  const startBackground = useCallback(
+    async (chapterId: number, verseNumber: number) => {
+      const chapterVerses = await fullChapterVerses(chapterId);
+      await murotalNative.start({
+        chapter: chapterId,
+        chapterName: chapterNameOf(chapterId),
+        reciterName: reciterName(reciterId),
+        startVerse: verseNumber,
+        urls: chapterVerses.map((verse) =>
+          verseAudioUrl(chapterId, verse.verse_number, reciterId),
+        ),
+      });
+      playingVerseRef.current = verseNumber;
+      playingChapterRef.current = chapterId;
+      setPlayingVerse(verseNumber);
+      setPlayingChapter(chapterId);
+      setCurrentVerse(verseNumber);
+      setCurrentChapter(chapterId);
+      currentVerseRef.current = verseNumber;
+      currentChapterRef.current = chapterId;
+      setIsPlaying(true);
+    },
+    [chapterNameOf, fullChapterVerses, reciterId],
+  );
 
   const preloadNext = useCallback(
-    (verseNumber: number) => {
-      const next = verseNumber + 1;
-      if (next > versesRef.current.length) {
+    (chapterId: number, verseNumber: number) => {
+      const list = versesRef.current;
+      const index = list.findIndex(
+        (verse) =>
+          verse.chapter_id === chapterId && verse.verse_number === verseNumber,
+      );
+      const next = index >= 0 ? list[index + 1] : undefined;
+      if (!next) {
         preloadRef.current = null;
         return;
       }
-      if (preloadRef.current?.verse === next) return;
+      if (
+        preloadRef.current?.chapter === next.chapter_id &&
+        preloadRef.current.verse === next.verse_number
+      ) {
+        return;
+      }
       const audio = new Audio();
       audio.preload = "auto";
-      audio.src = verseAudioUrl(chapterNumber, next, reciterId);
+      audio.src = verseAudioUrl(next.chapter_id, next.verse_number, reciterId);
       audio.load();
-      preloadRef.current = { verse: next, audio };
+      preloadRef.current = {
+        chapter: next.chapter_id,
+        verse: next.verse_number,
+        audio,
+      };
     },
-    [chapterNumber, reciterId],
+    [reciterId],
   );
 
   const playVerse = useCallback(
-    (verseNumber: number) => {
+    (chapterId: number, verseNumber: number) => {
       if (backgroundRef.current) {
-        void murotalNative
-          .start({
-            chapter: chapterNumber,
-            chapterName: chapter?.name_simple ?? `Surah ${chapterNumber}`,
-            reciterName: reciterName(reciterId),
-            startVerse: verseNumber,
-            urls: versesRef.current.map((verse) =>
-              verseAudioUrl(chapterNumber, verse.verse_number, reciterId),
-            ),
-          })
-          .then(() => {
-            playingVerseRef.current = verseNumber;
-            setPlayingVerse(verseNumber);
-            setCurrentVerse(verseNumber);
-            setIsPlaying(true);
-          })
-          .catch(() =>
-            setNotice(
-              "Mode latar belakang gagal dimulai. Murotal streaming dari EQuran.id, jadi perlu internet.",
-            ),
-          );
+        void startBackground(chapterId, verseNumber).catch(() =>
+          setNotice(
+            "Mode latar belakang gagal dimulai. Murotal streaming dari EQuran.id, jadi perlu internet.",
+          ),
+        );
         return;
       }
-      // Pakai elemen yang sudah dimuat duluan bila ayatnya cocok, supaya
-      // ganti ayat tanpa jeda muat.
       let audio: HTMLAudioElement;
-      if (preloadRef.current?.verse === verseNumber) {
+      if (
+        preloadRef.current?.chapter === chapterId &&
+        preloadRef.current.verse === verseNumber
+      ) {
         audio = preloadRef.current.audio;
         preloadRef.current = null;
       } else {
         audio = audioRef.current ?? new Audio();
-        audio.src = verseAudioUrl(chapterNumber, verseNumber, reciterId);
+        audio.src = verseAudioUrl(chapterId, verseNumber, reciterId);
       }
       audioRef.current = audio;
       playingVerseRef.current = verseNumber;
+      playingChapterRef.current = chapterId;
       setPlayerClosing(false);
       setPlayingVerse(verseNumber);
+      setPlayingChapter(chapterId);
       setCurrentVerse(verseNumber);
-      setVisibleCount((count) => Math.max(count, verseNumber + 10));
+      setCurrentChapter(chapterId);
+      currentVerseRef.current = verseNumber;
+      currentChapterRef.current = chapterId;
+      if (!isPageMode) {
+        setVisibleCount((count) => Math.max(count, verseNumber + 10));
+      }
       window.setTimeout(() => {
         document
-          .getElementById(`verse-${chapterNumber}-${verseNumber}`)
+          .getElementById(`verse-${chapterId}-${verseNumber}`)
           ?.scrollIntoView({ block: "center", behavior: "smooth" });
       }, 60);
       audio.onended = () => {
-        const current = playingVerseRef.current;
-        if (current !== null && current < versesRef.current.length) {
-          playVerse(current + 1);
+        const list = versesRef.current;
+        const index = list.findIndex(
+          (verse) =>
+            verse.chapter_id === chapterId &&
+            verse.verse_number === verseNumber,
+        );
+        const next = index >= 0 ? list[index + 1] : undefined;
+        if (next) {
+          playVerse(next.chapter_id, next.verse_number);
         } else {
           stopAudio(true);
-          setNotice("Murotal surah selesai.");
+          setNotice(
+            isPageMode ? "Murotal halaman selesai." : "Murotal surah selesai.",
+          );
         }
       };
       audio.onerror = () => {
@@ -1162,7 +1534,7 @@ function Reader({
         .play()
         .then(() => {
           setIsPlaying(true);
-          preloadNext(verseNumber);
+          preloadNext(chapterId, verseNumber);
         })
         .catch(() => {
           stopAudio();
@@ -1171,11 +1543,11 @@ function Reader({
           );
         });
     },
-    [reciterId, chapterNumber, chapter, stopAudio, preloadNext],
+    [reciterId, isPageMode, startBackground, stopAudio, preloadNext],
   );
 
   const toggleAudio = () => {
-    if (playingVerse === null) return;
+    if (playingVerse === null || playingChapter === null) return;
     if (backgroundMode) {
       const action = isPlaying ? murotalNative.pause() : murotalNative.resume();
       void action
@@ -1189,7 +1561,7 @@ function Reader({
     }
     const audio = audioRef.current;
     if (!audio) {
-      playVerse(playingVerse);
+      playVerse(playingChapter, playingVerse);
       return;
     }
     if (isPlaying) {
@@ -1200,7 +1572,7 @@ function Reader({
         .play()
         .then(() => {
           setIsPlaying(true);
-          preloadNext(playingVerse);
+          preloadNext(playingChapter, playingVerse);
         })
         .catch(() =>
           setNotice(
@@ -1213,25 +1585,13 @@ function Reader({
   const toggleBackground = () => {
     if (!murotalNative.isAvailable()) return;
     if (!backgroundMode) {
+      const startChapter = playingChapter ?? currentChapter;
       const startVerse = playingVerse ?? currentVerse;
       audioRef.current?.pause();
       setBackgroundMode(true);
       backgroundRef.current = true;
-      void murotalNative
-        .start({
-          chapter: chapterNumber,
-          chapterName: chapter?.name_simple ?? `Surah ${chapterNumber}`,
-          reciterName: reciterName(reciterId),
-          startVerse,
-          urls: verses.map((verse) =>
-            verseAudioUrl(chapterNumber, verse.verse_number, reciterId),
-          ),
-        })
+      void startBackground(startChapter, startVerse)
         .then(() => {
-          playingVerseRef.current = startVerse;
-          setPlayingVerse(startVerse);
-          setCurrentVerse(startVerse);
-          setIsPlaying(true);
           setNotice(
             "Mode latar belakang nyala. Murotal tetap jalan walau aplikasi ditutup, kontrolnya di notifikasi.",
           );
@@ -1248,9 +1608,9 @@ function Reader({
       setBackgroundMode(false);
       backgroundRef.current = false;
       setIsPlaying(false);
-      if (playingVerse !== null) {
+      if (playingVerse !== null && playingChapter !== null) {
         const audio = audioRef.current ?? new Audio();
-        audio.src = verseAudioUrl(chapterNumber, playingVerse, reciterId);
+        audio.src = verseAudioUrl(playingChapter, playingVerse, reciterId);
         audioRef.current = audio;
       }
       setNotice(
@@ -1282,7 +1642,7 @@ function Reader({
     const text = verse.translation
       ? `${verse.text_uthmani}\n${verse.translation}\n(${verse.verse_key})`
       : `${verse.text_uthmani}\n(${verse.verse_key})`;
-    const title = `${chapter?.name_simple ?? `Surah ${verse.chapter_id}`} ayat ${verse.verse_number}`;
+    const title = `${chapterNameOf(verse.chapter_id)} ayat ${verse.verse_number}`;
     if (shareNative.isAvailable()) {
       try {
         await shareNative.share(title, text);
@@ -1309,11 +1669,22 @@ function Reader({
 
   const jumpToVerse = () => {
     const target = Number(jump);
+    if (isPageMode) {
+      if (!Number.isInteger(target) || target < 1 || target > 604) {
+        setNotice("Nomor halaman harus antara 1 dan 604.");
+        return;
+      }
+      void openPage(target);
+      return;
+    }
     if (!Number.isInteger(target) || target < 1 || target > verses.length) {
       setNotice(`Nomor ayat harus antara 1 dan ${verses.length}.`);
       return;
     }
     setCurrentVerse(target);
+    setCurrentChapter(chapterNumber);
+    currentVerseRef.current = target;
+    currentChapterRef.current = chapterNumber;
     setVisibleCount((count) => Math.max(count, target + 10));
     window.setTimeout(() => {
       document
@@ -1323,6 +1694,17 @@ function Reader({
   };
 
   const floatingVerse = playingVerse ?? currentVerse;
+  const floatingChapter = playingChapter ?? currentChapter;
+  const floatingPlaying =
+    playingVerse === floatingVerse && playingChapter === floatingChapter;
+  const playingIndex =
+    playingVerse !== null && playingChapter !== null
+      ? verses.findIndex(
+          (verse) =>
+            verse.chapter_id === playingChapter &&
+            verse.verse_number === playingVerse,
+        )
+      : -1;
 
   const renderArabic = (verse: Verse) =>
     tajweedEnabled && tajweed
@@ -1352,6 +1734,32 @@ function Reader({
 
   return (
     <section className="page reader" aria-label="Halaman baca">
+      <ReaderScrollBar deps={verses.length} />
+      {isPageMode ? (
+        <div
+          className="page-strip glass"
+          ref={pageStripRef}
+          role="navigation"
+          aria-label="Pilih halaman mushaf"
+        >
+          {Array.from({ length: 604 }, (_, index) => index + 1).map(
+            (pageNumber) => (
+              <button
+                key={pageNumber}
+                type="button"
+                data-hal={pageNumber}
+                className={`page-strip-item${
+                  currentPage === pageNumber ? " page-strip-active" : ""
+                }`}
+                aria-current={currentPage === pageNumber ? "page" : undefined}
+                onClick={() => void openPage(pageNumber)}
+              >
+                Hal {pageNumber}
+              </button>
+            ),
+          )}
+        </div>
+      ) : (
       <div
         className={`surah-pill glass${swipeDirection ? ` surah-pill-${swipeDirection}` : ""}`}
         role="group"
@@ -1430,7 +1838,8 @@ function Reader({
         </button>
       </div>
 
-      {pickerOpen ? (
+      )}
+      {!isPageMode && pickerOpen ? (
         <div
           className={`surah-picker-backdrop${pickerClosing ? " surah-picker-closing" : ""}`}
           role="dialog"
@@ -1509,9 +1918,9 @@ function Reader({
               onKeyDown={(event) => {
                 if (event.key === "Enter") jumpToVerse();
               }}
-              placeholder="Ayat"
+              placeholder={isPageMode ? "Hal" : "Ayat"}
               inputMode="numeric"
-              aria-label="Cari ayat"
+              aria-label={isPageMode ? "Cari halaman" : "Cari ayat"}
             />
             <button
               type="button"
@@ -1537,23 +1946,23 @@ function Reader({
             type="button"
             className="toolbar-murotal"
             aria-label={
-              playingVerse === floatingVerse && isPlaying
+              floatingPlaying && isPlaying
                 ? `Jeda murotal ayat ${floatingVerse}`
                 : `Putar murotal ayat ${floatingVerse}`
             }
             onClick={() =>
-              playingVerse === floatingVerse ? toggleAudio() : playVerse(floatingVerse)
+              floatingPlaying ? toggleAudio() : playVerse(floatingChapter, floatingVerse)
             }
           >
             <span className="toolbar-murotal-icon" aria-hidden="true">
-              {playingVerse === floatingVerse && isPlaying ? "❚❚" : "▶"}
+              {floatingPlaying && isPlaying ? "❚❚" : "▶"}
             </span>
             <span className="toolbar-murotal-verse">{floatingVerse}</span>
           </button>
         </div>
       </div>
 
-      {chapter ? (
+      {!isPageMode && chapter ? (
         <p className="reader-meta">
           {surahIntro(chapter.chapter_number) ??
             `${chapter.verses_count} ayat.`}
@@ -1606,7 +2015,7 @@ function Reader({
         </div>
       ) : (
         <div className="verse-list">
-          {bismillah ? (
+          {!isPageMode && bismillah ? (
             <article className="verse-card bismillah-card" aria-label="Bismillah">
               <p
                 className="verse-arabic bismillah-arabic"
@@ -1626,12 +2035,70 @@ function Reader({
               ) : null}
             </article>
           ) : null}
-          {visibleVerses.map((verse) => (
+          {visibleVerses.map((verse, index) => {
+            const prev = visibleVerses[index - 1];
+            const pageStart =
+              isPageMode &&
+              verse.page_number !== null &&
+              verse.page_number !== prev?.page_number;
+            const surahStart = isPageMode && verse.verse_number === 1;
+            const verseChapter = chapters.find(
+              (item) => item.chapter_number === verse.chapter_id,
+            );
+            const isPlayingVerse =
+              playingChapter === verse.chapter_id &&
+              playingVerse === verse.verse_number;
+            return (
+            <Fragment key={verse.verse_key}>
+            {pageStart ? (
+              <div className="page-marker" aria-label={`Halaman ${verse.page_number}`}>
+                <span className="page-marker-line" aria-hidden="true" />
+                <span>✳ Halaman {verse.page_number} ✳</span>
+                <span className="page-marker-line" aria-hidden="true" />
+              </div>
+            ) : null}
+            {surahStart && verseChapter ? (
+              <div className="page-surah-head">
+                <p className="page-surah-name">
+                  {verseChapter.name_simple.toUpperCase()}
+                </p>
+                <p className="page-surah-sub">
+                  {verseChapter.translated_name
+                    ? `${verseChapter.translated_name} ✳ `
+                    : ""}
+                  {verseChapter.verses_count} Ayat
+                </p>
+              </div>
+            ) : null}
+            {surahStart &&
+            verse.chapter_id !== 1 &&
+            verse.chapter_id !== 9 &&
+            bismillah ? (
+              <article className="verse-card bismillah-card" aria-label="Bismillah">
+                <p
+                  className="verse-arabic bismillah-arabic"
+                  lang="ar"
+                  dir="rtl"
+                  style={{ fontSize: arabicFontSize }}
+                >
+                  {renderArabic(bismillah)}
+                </p>
+                {showTranslation && bismillah.translation ? (
+                  <p
+                    className="verse-translation bismillah-translation"
+                    style={{ fontSize: translationFontSize }}
+                  >
+                    {bismillah.translation}
+                  </p>
+                ) : null}
+              </article>
+            ) : null}
             <article
-              key={verse.verse_key}
               id={`verse-${verse.chapter_id}-${verse.verse_number}`}
               data-verse-number={verse.verse_number}
-              className={`verse-card${playingVerse === verse.verse_number ? " verse-playing" : ""}${selectVerseKey === verse.verse_key ? " verse-selectable" : ""}`}
+              data-chapter-number={verse.chapter_id}
+              data-page-number={verse.page_number ?? undefined}
+              className={`verse-card${isPlayingVerse ? " verse-playing" : ""}${selectVerseKey === verse.verse_key ? " verse-selectable" : ""}`}
               onPointerDown={(event) => {
                 // Tahan ayat memunculkan bar Tandai terakhir dibaca dan
                 // Pilih teks di semua keadaan, tombol disembunyikan
@@ -1697,12 +2164,12 @@ function Reader({
                   type="button"
                   className="verse-action"
                   onClick={() =>
-                    playingVerse === verse.verse_number
+                    isPlayingVerse
                       ? toggleAudio()
-                      : playVerse(verse.verse_number)
+                      : playVerse(verse.chapter_id, verse.verse_number)
                   }
                 >
-                  {playingVerse === verse.verse_number && isPlaying
+                  {isPlayingVerse && isPlaying
                     ? "Jeda murotal"
                     : "Putar ayat"}
                 </button>
@@ -1750,8 +2217,12 @@ function Reader({
               </div>
               ) : null}
             </article>
-          ))}
-          {visibleCount < verses.length ? (
+            </Fragment>
+            );
+          })}
+          {(isPageMode
+            ? loadedThroughPage !== null && loadedThroughPage < 604
+            : visibleCount < verses.length) ? (
             <div ref={sentinelRef} className="verse-sentinel" aria-hidden="true" />
           ) : null}
         </div>
@@ -1771,7 +2242,7 @@ function Reader({
             onClick={(event) => event.stopPropagation()}
           >
             <span className="longpress-label">
-              {chapter?.name_simple ?? `Surah ${chapterNumber}`} ayat{" "}
+              {chapterNameOf(longPressVerse.chapter_id)} ayat{" "}
               {longPressVerse.verse_number}
             </span>
             <button
@@ -1823,8 +2294,10 @@ function Reader({
         >
           <div className="mini-player-info">
             <strong>
-              {chapter ? chapter.name_simple : `Surah ${chapterNumber}`} ayat{" "}
-              {playingVerse}
+              {playingChapter !== null
+                ? chapterNameOf(playingChapter)
+                : `Surah ${chapterNumber}`}{" "}
+              ayat {playingVerse}
             </strong>
             <span>
               {reciterName(reciterId)}
@@ -1834,8 +2307,11 @@ function Reader({
           <button
             type="button"
             className="mini-player-button"
-            disabled={playingVerse <= 1}
-            onClick={() => playVerse(playingVerse - 1)}
+            disabled={playingIndex <= 0}
+            onClick={() => {
+              const prev = verses[playingIndex - 1];
+              if (prev) playVerse(prev.chapter_id, prev.verse_number);
+            }}
             aria-label="Ayat sebelumnya"
           >
             Sebelumnya
@@ -1850,8 +2326,11 @@ function Reader({
           <button
             type="button"
             className="mini-player-button"
-            disabled={playingVerse >= verses.length}
-            onClick={() => playVerse(playingVerse + 1)}
+            disabled={playingIndex < 0 || playingIndex >= verses.length - 1}
+            onClick={() => {
+              const next = verses[playingIndex + 1];
+              if (next) playVerse(next.chapter_id, next.verse_number);
+            }}
             aria-label="Ayat berikutnya"
           >
             Berikutnya
@@ -1877,22 +2356,45 @@ function Reader({
       ) : null}
 
       <div className="reader-nav">
-        <button
-          type="button"
-          className="secondary-button"
-          disabled={chapterNumber <= 1}
-          onClick={() => onNavigate(chapterNumber - 1)}
-        >
-          Surah sebelumnya
-        </button>
-        <button
-          type="button"
-          className="secondary-button"
-          disabled={chapterNumber >= 114}
-          onClick={() => onNavigate(chapterNumber + 1)}
-        >
-          Surah berikutnya
-        </button>
+        {isPageMode ? (
+          <>
+            <button
+              type="button"
+              className="secondary-button"
+              disabled={(currentPage ?? 1) <= 1}
+              onClick={() => void openPage((currentPage ?? 1) - 1)}
+            >
+              Halaman sebelumnya
+            </button>
+            <button
+              type="button"
+              className="secondary-button"
+              disabled={(currentPage ?? 1) >= 604}
+              onClick={() => void openPage((currentPage ?? 1) + 1)}
+            >
+              Halaman berikutnya
+            </button>
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              className="secondary-button"
+              disabled={chapterNumber <= 1}
+              onClick={() => onNavigate(chapterNumber - 1)}
+            >
+              Surah sebelumnya
+            </button>
+            <button
+              type="button"
+              className="secondary-button"
+              disabled={chapterNumber >= 114}
+              onClick={() => onNavigate(chapterNumber + 1)}
+            >
+              Surah berikutnya
+            </button>
+          </>
+        )}
       </div>
     </section>
   );

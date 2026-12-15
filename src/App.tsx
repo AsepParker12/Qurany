@@ -62,7 +62,7 @@ import {
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.18.0";
+const APP_VERSION = "0.19.0";
 
 function LogoMark() {
   return (
@@ -645,25 +645,6 @@ export default function App() {
     : null;
 
   const upcoming = prayerDay ? nextPrayer(prayerDay, now) : null;
-  const versesBefore = lastRead
-    ? chapters
-        .filter((chapter) => chapter.chapter_number < lastRead.chapter_id)
-        .reduce((sum, chapter) => sum + chapter.verses_count, 0)
-    : 0;
-  const readProgress =
-    lastRead && chapters.length > 0
-      ? Math.min(100, Math.max(1, Math.round(((versesBefore + lastRead.verse_number) / 6236) * 100)))
-      : 0;
-
-  const openLastRead = () => {
-    if (!lastRead) {
-      setTab("quran");
-      return;
-    }
-    setOpenTarget({ chapter: lastRead.chapter_id, verse: lastRead.verse_number });
-    setTab("quran");
-  };
-
   const prayerLocation: PrayerLocation | null = !hasPrayerLocation
     ? null
     : settings.prayerUseLocation &&
@@ -751,10 +732,40 @@ export default function App() {
     }
   };
 
+  // Surah, Juz, Halaman di dialog adalah pilihan cara membaca.
+  // Ketuk salah satu langsung lanjut dari tanda terakhir dibaca
+  // dengan mode itu, bukan cuma membuka daftarnya.
   const openQuranMode = (mode: "surah" | "juz" | "halaman") => {
     setContinueOpen(false);
     updateUi({ listMode: mode });
+    if (lastRead) {
+      setOpenTarget({
+        chapter: lastRead.chapter_id,
+        verse: lastRead.verse_number,
+        mode,
+        page: mode === "halaman" ? (lastReadPage ?? undefined) : undefined,
+      });
+    }
     setTab("quran");
+  };
+
+  // Navigasi bawah selalu bisa pindah menu langsung, termasuk dari
+  // Kiblat dan Tasbih. Akar masalah lama: subhalaman itu tab-nya
+  // tetap "home", jadi pencet Beranda memanggil setTab("home") yang
+  // tidak mengubah apa pun dan Kiblat atau Tasbih tetap terbuka.
+  // Sekarang subhalaman selalu ditutup, menu sama pun kembali ke
+  // isi menu itu.
+  const goTab = (next: Tab) => {
+    setIbadahOpen(false);
+    setQiblaOpen(false);
+    setContinueOpen(false);
+    setBookmarkDialogOpen(false);
+    if (next === tab) {
+      contentRef.current?.scrollTo({ top: 0 });
+      setNavCollapsed(false);
+      navCollapsedRef.current = false;
+    }
+    setTab(next);
   };
 
   const openBookmarkDialog = () => {
@@ -827,7 +838,7 @@ export default function App() {
       <div className="backdrop" aria-hidden="true" />
 
       <header
-        className={`header${tab !== "home" ? " header-compact" : ""}${
+        className={`header${tab !== "home" || qiblaOpen || ibadahOpen ? " header-compact" : ""}${
           readerOpen ? " header-hidden" : ""
         }${scrolled ? " header-shrunk" : ""}`}
         aria-hidden={readerOpen}
@@ -841,7 +852,11 @@ export default function App() {
 
       <main
         ref={contentRef}
-        className={`content${readerOpen ? " content-reader" : ""}`}
+        className={`content${readerOpen ? " content-reader" : ""}${
+          tab === "home" && (qiblaOpen || !ibadahOpen)
+            ? " content-fit"
+            : ""
+        }`}
         onScroll={handleContentScroll}
         onTouchStart={(event) => {
           gestureRef.current.touching = true;
@@ -875,11 +890,19 @@ export default function App() {
             </button>
           </section>
         ) : tab === "home" && qiblaOpen ? (
-          <section className="page" aria-label="Kiblat">
-            <div className="home-head">
+          <section className="page page-fit qibla-page" aria-label="Kiblat">
+            <div className="subpage-head">
+              <button
+                type="button"
+                className="subpage-back"
+                onClick={() => setQiblaOpen(false)}
+                aria-label="Kembali ke Beranda"
+              >
+                ‹
+              </button>
               <h1 className="page-title salat-title">Kiblat</h1>
             </div>
-            <div className="card">
+            <div className="card qibla-card">
               {!hasPrayerLocation ? (
                 <>
                   <p className="card-text">Pilih wilayah dulu di menu Salat.</p>
@@ -914,16 +937,9 @@ export default function App() {
                 </p>
               )}
             </div>
-            <button
-              type="button"
-              className="secondary-button"
-              onClick={() => setQiblaOpen(false)}
-            >
-              Kembali ke Beranda
-            </button>
           </section>
         ) : tab === "home" ? (
-          <section className="page" aria-label="Beranda">
+          <section className="page page-fit home-page" aria-label="Beranda">
             <div className="home-head">
               <p className="home-date">
                 {formatDateID(now)}
@@ -967,60 +983,19 @@ export default function App() {
               </span>
             </button>
 
-            {lastRead ? (
-              <button type="button" className="card continue-card" onClick={() => setContinueOpen(true)}>
-                <span className="progress-ring" aria-hidden="true">
-                  <svg viewBox="0 0 44 44">
-                    <circle className="ring-track" cx="22" cy="22" r="18" />
-                    <circle
-                      className="ring-value"
-                      cx="22"
-                      cy="22"
-                      r="18"
-                      strokeDasharray={`${(readProgress / 100) * 113.1} 113.1`}
-                    />
-                  </svg>
-                  <span>{readProgress}%</span>
-                </span>
-                <span className="continue-main">
-                  <span className="continue-label">Terakhir baca</span>
-                  <span className="continue-title">
-                    {lastReadChapter?.name_simple ?? `Surah ${lastRead.chapter_id}`}
-                  </span>
-                  <span className="continue-sub">
-                    Ayat {lastRead.verse_number}
-                    {lastReadChapter ? ` dari ${lastReadChapter.verses_count}` : ""}
-                  </span>
-                </span>
-                <ChevronIcon />
-              </button>
-            ) : (
-              <div className="card continue-empty">
-                <h2 className="card-title">Terakhir baca</h2>
-                <p className="card-text">Belum ada bacaan terakhir</p>
-                <button type="button" className="primary-button" onClick={() => setTab("quran")}>
-                  Buka Al-Qur'an
-                </button>
-              </div>
-            )}
-
-            <div className="home-pills">
+            <div className="home-pills home-pills-single">
               <button
                 type="button"
                 className="home-pill"
                 onClick={() => setContinueOpen(true)}
               >
                 <BookIcon /> Terakhir Baca
-              </button>
-              <button
-                type="button"
-                className="home-pill"
-                onClick={() => {
-                  setIbadahOpen(true);
-                  void refreshLastRead();
-                }}
-              >
-                <TasbihIcon /> Digital Tasbih
+                {lastRead ? (
+                  <span className="home-pill-sub">
+                    {lastReadChapter?.name_simple ?? `Surah ${lastRead.chapter_id}`},
+                    ayat {lastRead.verse_number}
+                  </span>
+                ) : null}
               </button>
             </div>
 
@@ -1088,18 +1063,6 @@ export default function App() {
                       Halaman
                     </button>
                   </div>
-                  {lastRead ? (
-                    <button
-                      type="button"
-                      className="primary-button dialog-continue"
-                      onClick={() => {
-                        setContinueOpen(false);
-                        openLastRead();
-                      }}
-                    >
-                      Lanjut baca
-                    </button>
-                  ) : null}
                   <div className="dialog-actions">
                     <button type="button" className="dialog-close" onClick={openBookmarkDialog}>
                       Riwayat
@@ -1886,7 +1849,7 @@ export default function App() {
             type="button"
             className={`nav-item${tab === "home" ? " nav-active" : ""}`}
             aria-current={tab === "home" ? "page" : undefined}
-            onClick={() => setTab("home")}
+            onClick={() => goTab("home")}
           >
             <HomeIcon />
             <span>Beranda</span>
@@ -1895,7 +1858,7 @@ export default function App() {
             type="button"
             className={`nav-item${tab === "quran" ? " nav-active" : ""}`}
             aria-current={tab === "quran" ? "page" : undefined}
-            onClick={() => setTab("quran")}
+            onClick={() => goTab("quran")}
           >
             <BookIcon />
             <span>Al-Qur'an</span>
@@ -1904,7 +1867,7 @@ export default function App() {
             type="button"
             className={`nav-item${tab === "salat" ? " nav-active" : ""}`}
             aria-current={tab === "salat" ? "page" : undefined}
-            onClick={() => setTab("salat")}
+            onClick={() => goTab("salat")}
           >
             <ClockIcon />
             <span>Salat</span>
@@ -1913,7 +1876,7 @@ export default function App() {
             type="button"
             className={`nav-item${tab === "settings" ? " nav-active" : ""}`}
             aria-current={tab === "settings" ? "page" : undefined}
-            onClick={() => setTab("settings")}
+            onClick={() => goTab("settings")}
           >
             <SettingsIcon />
             <span>Pengaturan</span>

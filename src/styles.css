@@ -3428,3 +3428,223 @@ textarea {
 :root[data-theme="dark"] .search-group-label {
   color: #c9b896;
 }
+
+/* Koreksi Yaff 15 Des 2026 malam: tab pas satu, garis scroll,
+   mode Halaman, Kiblat dan Beranda satu layar. */
+
+/* Akar penanda tab dobel: lebar indikator segmented-4 masih
+   sepertiga dari aturan segmented dasar, ditambah latar aktif
+   satu tab, jadi kelihatan menutupi tab sebelahnya. Indikator
+   sekarang seperempat dan latar aktif dimatikan. */
+.segmented-4 .segmented-indicator {
+  width: calc((100% - 10px) / 4);
+}
+.segmented-4 .segmented-active {
+  background: transparent;
+}
+.segmented-4 .segmented-item {
+  font-size: 14px;
+  padding-left: 2px;
+  padding-right: 2px;
+  white-space: nowrap;
+}
+
+/* Beranda dan Kiblat tidak bisa di-scroll, muat satu layar. */
+.content-fit {
+  overflow: hidden;
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 104px);
+}
+.page-fit {
+  height: 100%;
+  min-height: 0;
+}
+.home-page {
+  gap: 12px;
+}
+.home-page .home-pills {
+  margin-top: 0;
+}
+.home-pills-single {
+  grid-template-columns: 1fr;
+}
+.home-pill-sub {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.home-page .section-title {
+  margin-top: 2px;
+}
+.home-page .home-tiles {
+  flex: 1;
+  min-height: 0;
+  grid-template-rows: 1fr 1fr;
+}
+.home-page .home-tile-big {
+  min-height: 0;
+}
+.home-page .home-tile-stack {
+  min-height: 0;
+  grid-template-rows: 1fr 1fr;
+}
+.home-page .home-tile-small {
+  min-height: 0;
+}
+
+.subpage-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.subpage-back {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--ink);
+  background: rgba(154, 138, 112, 0.22);
+}
+.subpage-back:active {
+  transform: scale(0.94);
+}
+.qibla-page {
+  gap: 10px;
+}
+.qibla-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.qibla-page .qibla {
+  gap: 3px;
+  padding: 0;
+}
+.qibla-page .qibla-dial {
+  width: min(74vw, 36dvh, 320px);
+}
+.qibla-page .qibla-angle {
+  margin-top: 4px;
+  font-size: 46px;
+}
+.qibla-page .qibla-turn {
+  margin-top: 3px;
+  font-size: 18px;
+}
+.qibla-page .qibla-calibrate {
+  margin-top: 8px;
+  min-height: 46px;
+  padding: 9px 24px;
+}
+.qibla-page .qibla-calibration {
+  margin-top: 8px;
+  padding: 10px 14px;
+}
+
+/* Garis scroll khaki kiri halaman baca. */
+.reader-scrollbar {
+  position: fixed;
+  z-index: 7;
+  left: 4px;
+  top: 16dvh;
+  height: 68dvh;
+  width: 6px;
+  pointer-events: none;
+}
+.reader-scrollbar-thumb {
+  position: absolute;
+  left: 0;
+  width: 6px;
+  min-height: 28px;
+  border-radius: 999px;
+  background: #9a8a70;
+  box-shadow: 0 2px 8px rgba(111, 96, 70, 0.45);
+}
+
+/* Mode Halaman: strip Hal 1 Hal 2 di atas, penanda halaman di
+   tengah, kepala surah di awal surah. Khusus mode ini kapsul
+   surah melayang tidak tampil. */
+.page-strip {
+  position: sticky;
+  top: 12px;
+  z-index: 6;
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 8px 10px;
+  border-radius: 999px;
+  animation: surah-pill-in 0.45s var(--spring);
+}
+.page-strip::-webkit-scrollbar {
+  display: none;
+}
+.page-strip-item {
+  flex: none;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-bottom: 3px solid transparent;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.page-strip-active {
+  color: var(--ink);
+  font-weight: 800;
+  border-bottom-color: #9a8a70;
+}
+.page-marker {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 2px 2px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #6f6046;
+  white-space: nowrap;
+}
+:root[data-theme="dark"] .page-marker {
+  color: #c9b896;
+}
+.page-marker-line {
+  flex: 1;
+  height: 1.5px;
+  background: rgba(154, 138, 112, 0.65);
+}
+.page-surah-head {
+  text-align: center;
+  padding: 18px 16px 14px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid rgba(154, 138, 112, 0.4);
+  box-shadow: 0 8px 22px rgba(10, 10, 10, 0.08);
+}
+.page-surah-name {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #6f6046;
+}
+:root[data-theme="dark"] .page-surah-name {
+  color: #c9b896;
+}
+.page-surah-sub {
+  display: inline-block;
+  margin: 8px 0 0;
+  padding: 5px 16px;
+  border-radius: 999px;
+  background: rgba(154, 138, 112, 0.2);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+}
