@@ -75,23 +75,23 @@ jobs:
         run: gradle assembleDebug --stacktrace
 
       - name: Siapkan APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk qurany-0.9.1-debug.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk qurany-0.9.2-debug.apk
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: qurany-0.9.1-debug
-          path: qurany-0.9.1-debug.apk
+          name: qurany-0.9.2-debug
+          path: qurany-0.9.2-debug.apk
 
-      - name: Terbitkan ke Release v0.9.1-debug
+      - name: Terbitkan ke Release v0.9.2-debug
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view v0.9.1-debug >/dev/null 2>&1; then
-            gh release upload v0.9.1-debug qurany-0.9.1-debug.apk --clobber
+          if gh release view v0.9.2-debug >/dev/null 2>&1; then
+            gh release upload v0.9.2-debug qurany-0.9.2-debug.apk --clobber
           else
-            gh release create v0.9.1-debug qurany-0.9.1-debug.apk \
+            gh release create v0.9.2-debug qurany-0.9.2-debug.apk \
               --prerelease \
-              --title "Qurany 0.9.1 Beranda saat dibuka lagi (APK debug)" \
-              --notes "APK debug 0.9.1: dihapus dari recent apps mulai Beranda, pembuka khaki berlogo, warna natural Pale Khaki, tahan ayat selalu bisa. Update bisa ditimpa."
+              --title "Qurany 0.9.2 Penjelasan tajwid mudah (APK debug)" \
+              --notes "APK debug 0.9.2: penjelasan tajwid ditulis ulang bahasa sederhana dengan contoh bacaan, penjelasan hilang saat scroll."
           fi
