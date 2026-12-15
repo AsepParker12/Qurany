@@ -39,6 +39,7 @@ import {
   buildAdhanAlarms,
   type AdhanStatus,
 } from "./lib/adhan";
+import { locationNative } from "./lib/locationNative";
 import {
   clearLegacyUiState,
   createInitialUiState,
@@ -49,7 +50,7 @@ import {
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.14.0";
+const APP_VERSION = "0.15.0";
 
 function LogoMark() {
   return (
@@ -581,44 +582,39 @@ export default function App() {
   };
 
   const useMyLocation = () => {
-    if (!("geolocation" in navigator)) {
-      setLocationMessage(
-        "Perangkat ini tidak mendukung lokasi. Isi wilayah manual di bawah.",
-      );
-      return;
-    }
     setLocationBusy(true);
     setLocationMessage("Meminta izin lokasi...");
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const latitude = position.coords.latitude;
-        const longitude = position.coords.longitude;
-        void (async () => {
-          const cityName = await reverseGeocodeCity(latitude, longitude);
-          const label =
-            cityName ??
-            `Lokasi saya (${latitude.toFixed(3)}, ${longitude.toFixed(3)})`;
-          update({
-            prayerUseLocation: true,
-            prayerLatitude: latitude,
-            prayerLongitude: longitude,
-            prayerLocationLabel: label,
-          });
-          setLocationMessage(null);
-          setLocationBusy(false);
-          void loadPrayerCoords(latitude, longitude, label, true);
-        })();
-      },
-      (err) => {
-        setLocationBusy(false);
+    void (async () => {
+      try {
+        // Native Android: izin runtime diminta plugin, koordinat
+        // dari LocationManager. navigator.geolocation WebView
+        // selalu gagal di HP, hanya cadangan web.
+        const position = await locationNative.getCurrentPosition();
+        const { latitude, longitude } = position;
+        const cityName =
+          position.label.trim() ||
+          (await reverseGeocodeCity(latitude, longitude));
+        const label =
+          cityName ??
+          `Lokasi saya (${latitude.toFixed(3)}, ${longitude.toFixed(3)})`;
+        update({
+          prayerUseLocation: true,
+          prayerLatitude: latitude,
+          prayerLongitude: longitude,
+          prayerLocationLabel: label,
+        });
+        setLocationMessage(null);
+        void loadPrayerCoords(latitude, longitude, label, true);
+      } catch (err) {
         setLocationMessage(
-          err.code === err.PERMISSION_DENIED
-            ? "Izin lokasi ditolak. Jadwal tetap memakai wilayah manual di bawah. Izinkan lokasi di pengaturan HP kalau mau memakai lokasi saya."
-            : "Lokasi tidak terbaca. Coba lagi, atau isi wilayah manual di bawah.",
+          err instanceof Error
+            ? err.message
+            : "Lokasi tidak terbaca. Coba lagi, atau isi manual.",
         );
-      },
-      { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 },
-    );
+      } finally {
+        setLocationBusy(false);
+      }
+    })();
   };
 
   const handleOpenTargetDone = useCallback(() => setOpenTarget(null), []);
@@ -956,16 +952,19 @@ export default function App() {
 
 
             <div className="card">
-              <h2 className="card-title">Alarm azan</h2>
-              <p className="card-text">
-                Notifikasi selalu muncul. Saklar jadwal = bunyi azan.
-              </p>
+              <h2 className="card-title">Notifikasi azan</h2>
               {!hasPrayerLocation ? (
                 <p className="card-text">Pilih wilayah dulu di bawah.</p>
               ) : !adhanNative.isAvailable() ? (
                 <p className="card-text">Hanya di aplikasi Android.</p>
               ) : (
                 <>
+                  <p className="card-text adhan-status" role="status">
+                    {adhanStatus?.notificationsGranted &&
+                    adhanStatus.exactAlarmGranted
+                      ? "Aktif"
+                      : "Tidak aktif"}
+                  </p>
                   {adhanStatus && !adhanStatus.notificationsGranted ? (
                     <button
                       type="button"
@@ -988,25 +987,6 @@ export default function App() {
                       Izinkan alarm tepat waktu
                     </button>
                   ) : null}
-                  <p className="card-text">
-                    Xiaomi/Redmi: nyalakan autostart, matikan hemat baterai.
-                  </p>
-                  <div className="adhan-actions">
-                    <button
-                      type="button"
-                      className="secondary-button"
-                      onClick={() => void adhanNative.openAutostartSettings()}
-                    >
-                      Autostart
-                    </button>
-                    <button
-                      type="button"
-                      className="secondary-button"
-                      onClick={() => void adhanNative.openAppSettings()}
-                    >
-                      Pengaturan aplikasi
-                    </button>
-                  </div>
                   <div className="adhan-actions">
                     <button
                       type="button"

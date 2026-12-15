@@ -71,9 +71,11 @@ Yang sudah berfungsi:
 - Beranda ringkas: logo simple, tanggal kecil di kiri, salat berikutnya dan
   hitung mundurnya, jadwal lengkap di menu Salat dari Aladhan metode
   Kementerian Agama RI. Wilayah bisa dari lokasi pengguna lewat tombol
-  Gunakan lokasi saya, nama wilayah dari reverse geocode BigDataCloud
-  gratis tanpa kunci, atau isi manual. Izin lokasi ditolak menampilkan
-  pesan jelas dan jadwal tetap memakai wilayah manual. Teks UI tidak
+  Gunakan lokasi saya, di Android izin lokasi diminta plugin native
+  dan koordinat dibaca LocationManager, nama wilayah dari Geocoder
+  Android atau reverse geocode BigDataCloud gratis tanpa kunci, atau
+  isi manual. Izin ditolak atau lokasi HP mati pesannya singkat dan
+  jadwal tetap memakai wilayah manual. Teks UI tidak
   bisa diseleksi sembarangan, kecuali kolom input dan ayat saat mode
   Pilih teks aktif.
 - Pengaturan: tema Terang (bawaan), Gelap, atau Sistem, font dan ukuran
@@ -196,9 +198,10 @@ saat build. Alarm tepat waktu dipasang 7 hari ke depan dari wilayah
 tersimpan, metode Kemenag, diperbarui tiap aplikasi dibuka atau
 wilayah dan saklar berubah, dan dipasang ulang sesudah HP restart
 atau zona waktu berubah. Aplikasi perlu dibuka berkala supaya jadwal
-berikutnya ikut terpasang. Ada tombol tes azan Subuh dan biasa,
-panduan izin notifikasi dan alarm tepat waktu, serta autostart dan
-hemat baterai MIUI. Belum dites di HP Yaff.
+berikutnya ikut terpasang. Kartu di menu Salat judulnya Notifikasi
+azan, isinya keterangan Aktif atau Tidak aktif saja, tombol izin
+bila belum diberikan, dan tes azan Subuh dan biasa. Belum dites di
+HP Yaff.
 
 ## Kiblat dan pencarian ayat 15 Des 2026
 
@@ -213,7 +216,8 @@ sensor kompas atau izin ditolak tetap dapat sudutnya dengan pesan
 jujur. Wilayah belum dipilih diajak pilih lokasi dulu, tidak ada kota
 bawaan.
 
-Pencarian ayat dari tombol Cari ayat di menu Al-Qur'an: kata Arab
+Pencarian ayat dari tombol Cari ayat di bawah cari surah di menu
+Al-Qur'an: kata Arab
 tanpa harakat, latin tanpa aksen, atau arti Indonesia, offline dari
 data bundel yang sama dengan bacaan. Hasil nama surah, nomor ayat,
 potongan Arab dan arti dengan kata cocok ditandai, ketuk hasil lompat

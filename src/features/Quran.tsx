@@ -295,24 +295,6 @@ function Quran({
             </button>
           ) : null}
 
-          {verseSearchOpen ? (
-            <VerseSearch
-              onClose={() => setVerseSearchOpen(false)}
-              onOpen={(chapter, verse) => {
-                setVerseSearchOpen(false);
-                setView({ kind: "reader", chapter, verse });
-              }}
-            />
-          ) : (
-            <button
-              type="button"
-              className="primary-button verse-search-open"
-              onClick={() => setVerseSearchOpen(true)}
-            >
-              Cari ayat
-            </button>
-          )}
-
           <div className="segmented segmented-3 glass" role="tablist" aria-label="Daftar">
             <span
               className="segmented-indicator"
@@ -373,6 +355,24 @@ function Quran({
               Buka {jumpTarget.chapter}:{jumpTarget.verse}
             </button>
           ) : null}
+
+          {verseSearchOpen ? (
+            <VerseSearch
+              onClose={() => setVerseSearchOpen(false)}
+              onOpen={(chapter, verse) => {
+                setVerseSearchOpen(false);
+                setView({ kind: "reader", chapter, verse });
+              }}
+            />
+          ) : (
+            <button
+              type="button"
+              className="secondary-button verse-search-open"
+              onClick={() => setVerseSearchOpen(true)}
+            >
+              Cari ayat
+            </button>
+          )}
 
           {listMode === "bookmark" ? (
             <div className="list-card">

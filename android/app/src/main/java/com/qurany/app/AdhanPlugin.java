@@ -1,7 +1,6 @@
 package com.qurany.app;
 
 import android.Manifest;
-import android.content.ComponentName;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
@@ -103,9 +102,8 @@ public class AdhanPlugin extends Plugin {
         openAppSettings(call);
     }
 
-    /** Buka pengaturan aplikasi, untuk izin notifikasi dan baterai. */
-    @PluginMethod
-    public void openAppSettings(PluginCall call) {
+    /** Cadangan bila layar alarm tepat waktu tidak bisa dibuka. */
+    private void openAppSettings(PluginCall call) {
         Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
         intent.setData(Uri.parse("package:" + getContext().getPackageName()));
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -114,28 +112,6 @@ public class AdhanPlugin extends Plugin {
             call.resolve();
         } catch (Exception e) {
             call.reject("Pengaturan aplikasi tidak bisa dibuka.", e);
-        }
-    }
-
-    /**
-     * Buka pengaturan autostart MIUI bila ada. Di HP lain yang tidak
-     * punya layar itu, jatuh ke pengaturan aplikasi.
-     */
-    @PluginMethod
-    public void openAutostartSettings(PluginCall call) {
-        Intent intent = new Intent();
-        intent.setComponent(
-            new ComponentName(
-                "com.miui.securitycenter",
-                "com.miui.permcenter.autostart.AutoStartManagementActivity"
-            )
-        );
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        try {
-            getContext().startActivity(intent);
-            call.resolve();
-        } catch (Exception e) {
-            openAppSettings(call);
         }
     }
 

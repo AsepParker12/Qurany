@@ -75,8 +75,6 @@ interface AdhanPlugin {
   getStatus(): Promise<AdhanStatus>;
   requestNotifications(): Promise<{ notificationsGranted: boolean }>;
   openExactAlarmSettings(): Promise<void>;
-  openAppSettings(): Promise<void>;
-  openAutostartSettings(): Promise<void>;
   test(options: { fajr: boolean; label: string }): Promise<void>;
   stop(): Promise<{ wasPlaying: boolean }>;
 }
@@ -120,16 +118,6 @@ export const adhanNative = {
   async openExactAlarmSettings(): Promise<void> {
     ensureNative();
     await nativePlugin.openExactAlarmSettings();
-  },
-
-  async openAppSettings(): Promise<void> {
-    ensureNative();
-    await nativePlugin.openAppSettings();
-  },
-
-  async openAutostartSettings(): Promise<void> {
-    ensureNative();
-    await nativePlugin.openAutostartSettings();
   },
 
   async test(fajr: boolean): Promise<void> {

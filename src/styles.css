@@ -2917,3 +2917,37 @@ textarea {
 .tasbih-count {
   font-size: 104px;
 }
+
+/* Koreksi Yaff 15 Des 2026 malam: notifikasi azan ringkas, Cari
+   ayat di bawah cari surah, tulisan navigasi aktif jelas. */
+
+/* Akar tulisan navigasi aktif tidak jelas: aturan .nav-item
+   color muted di bagian blur lebih akhir daripada .nav-active
+   putih, sama-sama satu class, jadi yang akhir menang dan
+   tulisan aktif jadi cokelat abu di atas kapsul hitam. Aturan
+   ini paling akhir dan lebih spesifik. */
+.bottom-nav .nav-item.nav-active {
+  color: #ffffff;
+  font-weight: 800;
+}
+:root[data-theme="dark"] .bottom-nav .nav-item.nav-active {
+  color: #0a0a0a;
+}
+.bottom-nav .nav-item {
+  font-size: 13px;
+}
+
+/* Cari ayat di bawah cari surah, bukan tombol besar di atas tab. */
+.verse-search-open {
+  width: 100%;
+  margin: 12px 0 16px;
+}
+.verse-search {
+  margin-top: 12px;
+}
+
+/* Keterangan aktif atau tidak saja di kartu Notifikasi azan. */
+.adhan-status {
+  font-weight: 800;
+  color: var(--ink);
+}
