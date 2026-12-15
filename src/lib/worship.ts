@@ -1,11 +1,28 @@
 import { Preferences } from "@capacitor/preferences";
 
-// Tasbih dan khatam. Label dzikir diketik sendiri pengguna, aplikasi
-// tidak menyediakan daftar dzikir, doa, atau Asmaul Husna karena data
-// JSON dari Yaff belum ada. Progres khatam dihitung dari tanda
+// Tasbih dan khatam. Preset dzikir hanya enam yang terlihat di
+// video acuan Yaff, label ketik sendiri tetap bisa. Doa dan
+// Asmaul Husna tidak ditambah, data JSON dari Yaff belum ada.
+// Progres khatam dihitung dari tanda
 // terakhir dibaca yang benar-benar ditandai pengguna, bukan tebakan.
 
 export const TOTAL_VERSES = 6236;
+
+// Persis yang tampil di video acuan Yaff, urutan sama.
+export const TASBIH_PRESETS = [
+  "Subhanallah",
+  "Alhamdulillah",
+  "Allahu Akbar",
+  "Astaghfirullah",
+  "La ilaha illallah",
+  "Shalawat Nabi",
+];
+
+export interface TasbihHistoryEntry {
+  label: string;
+  count: number;
+  date: string;
+}
 
 export interface TasbihState {
   label: string;
@@ -25,11 +42,13 @@ export interface KhatamState {
 export interface WorshipState {
   tasbih: TasbihState;
   khatam: KhatamState;
+  tasbihHistory: TasbihHistoryEntry[];
 }
 
 export const DEFAULT_WORSHIP: WorshipState = {
   tasbih: { label: "", count: 0, target: 33, todayCount: 0, todayDate: "" },
   khatam: { targetDays: 0, startDate: "" },
+  tasbihHistory: [],
 };
 
 const KEY = "qurany.worship.v1";
@@ -64,6 +83,17 @@ export function parseWorship(raw: string | null): WorshipState {
         targetDays: Math.min(3650, cleanCount(khatam.targetDays)),
         startDate: typeof khatam.startDate === "string" ? khatam.startDate : "",
       },
+      tasbihHistory: Array.isArray(parsed.tasbihHistory)
+        ? parsed.tasbihHistory
+            .filter(
+              (entry): entry is TasbihHistoryEntry =>
+                !!entry &&
+                typeof entry.label === "string" &&
+                cleanCount(entry.count) > 0 &&
+                typeof entry.date === "string",
+            )
+            .slice(0, 50)
+        : [],
     };
   } catch {
     return DEFAULT_WORSHIP;
@@ -113,6 +143,24 @@ export function undoTasbih(state: TasbihState, now: Date): TasbihState {
 
 export function resetTasbih(state: TasbihState): TasbihState {
   return { ...state, count: 0 };
+}
+
+// Sesi yang selesai (reset atau ganti preset) masuk riwayat bila
+// hitungannya ada. Paling baru di atas, simpan 50 terakhir.
+export function archiveTasbih(
+  state: WorshipState,
+  now: Date,
+): WorshipState {
+  if (state.tasbih.count <= 0) return state;
+  const entry: TasbihHistoryEntry = {
+    label: state.tasbih.label.trim() || "Tasbih",
+    count: state.tasbih.count,
+    date: dateKey(now),
+  };
+  return {
+    ...state,
+    tasbihHistory: [entry, ...state.tasbihHistory].slice(0, 50),
+  };
 }
 
 export function tasbihReached(state: TasbihState): boolean {

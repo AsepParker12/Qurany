@@ -18,11 +18,14 @@ const payload = {
 };
 
 describe("buildAdhanAlarms", () => {
-  it("notifikasi selalu dijadwalkan, bunyi mengikuti saklar", () => {
+  it("bawaan notifikasi dan getar nyala, suara mengikuti pengaturan", () => {
     const day = parsePrayerDay(payload, "Binjai", "Indonesia", new Date(2026, 11, 16));
     const alarms = buildAdhanAlarms(
       [day],
-      { Fajr: true, Maghrib: true },
+      {
+        Fajr: { sound: true, notify: true, vibrate: true },
+        Maghrib: { sound: true, notify: false, vibrate: false },
+      },
       new Date(2026, 11, 15, 20, 0),
     );
     // Lima salat wajib, Terbit tidak ikut.
@@ -40,6 +43,20 @@ describe("buildAdhanAlarms", () => {
       true,
       false,
     ]);
+    expect(alarms.map((alarm) => alarm.notify)).toEqual([
+      true,
+      true,
+      true,
+      false,
+      true,
+    ]);
+    expect(alarms.map((alarm) => alarm.vibrate)).toEqual([
+      true,
+      true,
+      true,
+      false,
+      true,
+    ]);
     expect(alarms[0].fajr).toBe(true);
     expect(alarms[0].timeLabel).toBe("05.00");
   });
@@ -53,7 +70,7 @@ describe("buildAdhanAlarms", () => {
   it("id stabil untuk tanggal dan waktu yang sama", () => {
     const day = parsePrayerDay(payload, "Binjai", "Indonesia", new Date(2026, 11, 16));
     const first = buildAdhanAlarms([day], {}, new Date(2026, 11, 15));
-    const second = buildAdhanAlarms([day], { Fajr: true }, new Date(2026, 11, 15));
+    const second = buildAdhanAlarms([day], { Fajr: { sound: true, notify: true, vibrate: true } }, new Date(2026, 11, 15));
     expect(second.map((alarm) => alarm.id)).toEqual(first.map((alarm) => alarm.id));
   });
 });

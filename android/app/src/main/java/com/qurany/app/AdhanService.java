@@ -16,6 +16,9 @@ import android.media.MediaPlayer;
 import android.os.Build;
 import android.os.IBinder;
 import android.os.PowerManager;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.os.VibratorManager;
 
 /**
  * Pemutar azan dan notifikasi waktu salat.
@@ -24,9 +27,8 @@ import android.os.PowerManager;
  * - Bunyi nyala: foreground service memutar azan penuh (Subuh pakai
  *   file Subuh, lainnya file biasa) dengan notifikasi nama salat,
  *   jam, dan tombol Berhenti. Layar terkunci tetap bunyi.
- * - Bunyi mati: notifikasi biasa saja, tanpa suara azan. Notifikasi
- *   waktu salat memang selalu muncul bila wilayah dipilih dan izin
- *   notifikasi diberikan, saklar hanya mengatur bunyinya.
+ * - Bunyi mati: notifikasi biasa saja bila notifikasi salatnya
+ *   nyala. Getar mengikuti pengaturan per waktu salat.
  */
 public class AdhanService extends Service {
 
@@ -37,8 +39,12 @@ public class AdhanService extends Service {
     public static final String EXTRA_LABEL = "label";
     public static final String EXTRA_TIME_LABEL = "timeLabel";
     public static final String EXTRA_FAJR = "fajr";
+    public static final String EXTRA_VIBRATE = "vibrate";
 
     private static final String CHANNEL_ID = "adhan";
+    // Kanal terpisah tanpa getar: di Android 8 ke atas getar
+    // notifikasi diatur kanal, bukan per notifikasi.
+    private static final String CHANNEL_ID_NO_VIBRATE = "adhan_tanpa_getar";
     private static final int NOTIFICATION_ID = 4201;
     private static final int NOTIFY_ONLY_BASE_ID = 4300;
 
@@ -71,23 +77,54 @@ public class AdhanService extends Service {
     public static void ensureChannel(Context context) {
         NotificationManager manager =
             (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (manager == null || manager.getNotificationChannel(CHANNEL_ID) != null) {
+        if (manager == null) {
             return;
         }
-        NotificationChannel channel = new NotificationChannel(
-            CHANNEL_ID,
-            "Alarm azan",
-            NotificationManager.IMPORTANCE_HIGH
-        );
-        channel.setDescription("Notifikasi waktu salat dan bunyi azan Alqurany.");
-        // Suara azan dari pemutar sendiri, bukan bunyi notifikasi.
-        channel.setSound(null, null);
-        channel.enableVibration(true);
-        manager.createNotificationChannel(channel);
+        if (manager.getNotificationChannel(CHANNEL_ID) == null) {
+            NotificationChannel channel = new NotificationChannel(
+                CHANNEL_ID,
+                "Alarm azan",
+                NotificationManager.IMPORTANCE_HIGH
+            );
+            channel.setDescription("Notifikasi waktu salat dan bunyi azan Alqurany.");
+            // Suara azan dari pemutar sendiri, bukan bunyi notifikasi.
+            channel.setSound(null, null);
+            channel.enableVibration(true);
+            channel.setVibrationPattern(new long[] {0, 400, 200, 400});
+            manager.createNotificationChannel(channel);
+        }
+        if (manager.getNotificationChannel(CHANNEL_ID_NO_VIBRATE) == null) {
+            NotificationChannel quiet = new NotificationChannel(
+                CHANNEL_ID_NO_VIBRATE,
+                "Alarm azan tanpa getar",
+                NotificationManager.IMPORTANCE_HIGH
+            );
+            quiet.setDescription("Notifikasi waktu salat Alqurany tanpa getar.");
+            quiet.setSound(null, null);
+            quiet.enableVibration(false);
+            manager.createNotificationChannel(quiet);
+        }
+    }
+
+    /** Getar saja, untuk waktu salat yang notifikasinya mati. */
+    public static void vibrateOnly(Context context) {
+        Vibrator vibrator;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            VibratorManager manager =
+                (VibratorManager) context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+            vibrator = manager == null ? null : manager.getDefaultVibrator();
+        } else {
+            vibrator = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
+        }
+        if (vibrator != null && vibrator.hasVibrator()) {
+            vibrator.vibrate(
+                VibrationEffect.createWaveform(new long[] {0, 400, 200, 400}, -1)
+            );
+        }
     }
 
     /** Notifikasi biasa tanpa bunyi azan, untuk saklar yang mati. */
-    public static void postNotifyOnly(Context context, String label, String timeLabel) {
+    public static void postNotifyOnly(Context context, String label, String timeLabel, boolean vibrate) {
         if (!notificationsGranted(context)) {
             return;
         }
@@ -98,14 +135,15 @@ public class AdhanService extends Service {
             return;
         }
         int id = NOTIFY_ONLY_BASE_ID + Math.abs((label + timeLabel).hashCode() % 100);
-        manager.notify(id, buildNotification(context, label, timeLabel, false));
+        manager.notify(id, buildNotification(context, label, timeLabel, false, vibrate));
     }
 
     private static Notification buildNotification(
         Context context,
         String label,
         String timeLabel,
-        boolean playing
+        boolean playing,
+        boolean vibrate
     ) {
         Intent openIntent = new Intent(context, MainActivity.class);
         openIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
@@ -116,7 +154,7 @@ public class AdhanService extends Service {
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
 
-        Notification.Builder builder = new Notification.Builder(context, CHANNEL_ID)
+        Notification.Builder builder = new Notification.Builder(context, vibrate ? CHANNEL_ID : CHANNEL_ID_NO_VIBRATE)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setContentTitle("Waktu " + label + (timeLabel.isEmpty() ? "" : " " + timeLabel))
             .setContentText(
@@ -165,6 +203,7 @@ public class AdhanService extends Service {
         String label = intent == null ? "Salat" : intent.getStringExtra(EXTRA_LABEL);
         String timeLabel = intent == null ? "" : intent.getStringExtra(EXTRA_TIME_LABEL);
         boolean fajr = intent != null && intent.getBooleanExtra(EXTRA_FAJR, false);
+        boolean vibrate = intent == null || intent.getBooleanExtra(EXTRA_VIBRATE, true);
         if (label == null) {
             label = "Salat";
         }
@@ -173,7 +212,7 @@ public class AdhanService extends Service {
         }
 
         ensureChannel(this);
-        Notification notification = buildNotification(this, label, timeLabel, true);
+        Notification notification = buildNotification(this, label, timeLabel, true, vibrate);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             startForeground(
                 NOTIFICATION_ID,

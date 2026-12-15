@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  archiveTasbih,
   DEFAULT_WORSHIP,
+  TASBIH_PRESETS,
   khatamProgress,
   parseWorship,
   resetTasbih,
@@ -54,6 +56,26 @@ describe("tasbih", () => {
     expect(resetTasbih(state).count).toBe(0);
     expect(undoTasbih(state, now).count).toBe(2);
     expect(undoTasbih({ ...state, count: 0 }, now).count).toBe(0);
+  });
+
+  it("preset persis enam dari video acuan, sesi masuk riwayat", () => {
+    expect(TASBIH_PRESETS).toEqual([
+      "Subhanallah",
+      "Alhamdulillah",
+      "Allahu Akbar",
+      "Astaghfirullah",
+      "La ilaha illallah",
+      "Shalawat Nabi",
+    ]);
+    const state = {
+      ...DEFAULT_WORSHIP,
+      tasbih: { ...DEFAULT_WORSHIP.tasbih, label: "Astaghfirullah", count: 10 },
+    };
+    const archived = archiveTasbih(state, new Date(2026, 11, 15));
+    expect(archived.tasbihHistory).toEqual([
+      { label: "Astaghfirullah", count: 10, date: "2026-12-15" },
+    ]);
+    expect(archiveTasbih(DEFAULT_WORSHIP, new Date()).tasbihHistory).toEqual([]);
   });
 
   it("simpanan rusak kembali ke bawaan, label pengguna dipertahankan", () => {

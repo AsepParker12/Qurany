@@ -394,9 +394,7 @@ export async function reverseGeocodeCity(
 // putus kalau aplikasi lama tidak dibuka. Hari yang gagal dimuat
 // dilewati, bukan mengarang jam.
 export async function fetchPrayerRange(
-  location:
-    | { kind: "city"; city: string; country: string }
-    | { kind: "coords"; latitude: number; longitude: number; label: string },
+  location: PrayerLocation,
   days: number,
   from: Date = new Date(),
 ): Promise<PrayerDay[]> {
@@ -423,4 +421,85 @@ export async function fetchPrayerRange(
         result.status === "fulfilled",
     )
     .map((result) => result.value);
+}
+
+// Jadwal sebulan penuh seperti video acuan: tabel tanggal, Hijriah,
+// dan jam tiap waktu, bisa Bulan Lalu dan Bulan Depan. Data dari
+// Aladhan calendar, metode Kemenag yang sama, disimpan per bulan
+// supaya membuka lagi tidak menunggu jaringan.
+export type PrayerLocation =
+  | { kind: "city"; city: string; country: string }
+  | { kind: "coords"; latitude: number; longitude: number; label: string };
+
+interface AladhanCalendarResponse {
+  code?: number;
+  data?: AladhanResponse["data"][];
+}
+
+export function parsePrayerMonth(
+  payload: AladhanCalendarResponse,
+  city: string,
+  country: string,
+  year: number,
+  month: number,
+): PrayerDay[] {
+  if (!Array.isArray(payload.data) || payload.data.length === 0) {
+    throw new Error("Aladhan tidak mengirim jadwal bulanan.");
+  }
+  return payload.data.map((item, index) =>
+    parsePrayerDay(
+      { data: item },
+      city,
+      country,
+      new Date(year, month - 1, index + 1),
+    ),
+  );
+}
+
+export async function fetchPrayerMonth(
+  location: PrayerLocation,
+  year: number,
+  month: number,
+): Promise<PrayerDay[]> {
+  const city = location.kind === "city" ? location.city : location.label;
+  const country = location.kind === "city" ? location.country : "Indonesia";
+  const cacheKey = `${CACHE_KEY}.month.${year}-${String(month).padStart(2, "0")}.${city.toLowerCase()}.${country.toLowerCase()}`;
+  try {
+    const raw = window.localStorage.getItem(cacheKey);
+    if (raw) {
+      const parsed = JSON.parse(raw) as PrayerDay[];
+      if (Array.isArray(parsed) && parsed.length >= 28) return parsed;
+    }
+  } catch {
+    // Cache rusak, ambil dari jaringan.
+  }
+  const url =
+    location.kind === "city"
+      ? `https://api.aladhan.com/v1/calendarByCity/${year}/${month}` +
+        `?city=${encodeURIComponent(location.city)}` +
+        `&country=${encodeURIComponent(location.country)}&method=20`
+      : `https://api.aladhan.com/v1/calendar/${year}/${month}` +
+        `?latitude=${location.latitude}&longitude=${location.longitude}&method=20`;
+  let response: Response;
+  try {
+    response = await fetch(url);
+  } catch {
+    throw new Error("Tidak bisa menghubungi Aladhan. Cek koneksi internetmu.");
+  }
+  if (!response.ok) {
+    throw new Error(`Aladhan menjawab ${response.status} untuk jadwal bulanan.`);
+  }
+  const days = parsePrayerMonth(
+    (await response.json()) as AladhanCalendarResponse,
+    city,
+    country,
+    year,
+    month,
+  );
+  try {
+    window.localStorage.setItem(cacheKey, JSON.stringify(days));
+  } catch {
+    // Cache gagal bukan masalah.
+  }
+  return days;
 }

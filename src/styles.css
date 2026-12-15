@@ -2984,3 +2984,447 @@ textarea {
   font-weight: 800;
   color: var(--ink);
 }
+
+/* Semua fitur video acuan Yaff 15 Des 2026 malam: tasbih preset,
+   beranda kotak, jadwal bulanan, pengaturan per salat, provinsi,
+   tab Halaman. Warna khaki Alqurany, tulisan jelas orang tua. */
+
+/* Dialog tengah bersama: Riwayat Tasbih, Pengaturan salat,
+   Pilih Provinsi, Lanjut Membaca, Riwayat Bookmark. */
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  background: rgba(10, 10, 10, 0.52);
+}
+.dialog-card {
+  width: min(100%, 420px);
+  max-height: 82dvh;
+  overflow-y: auto;
+  padding: 22px;
+  border-radius: 26px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+.dialog-title {
+  margin: 0 0 14px;
+  font-size: 20px;
+  font-weight: 800;
+  color: #6f6046;
+}
+:root[data-theme="dark"] .dialog-title {
+  color: #c9b896;
+}
+.dialog-line {
+  margin: 4px 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+.dialog-empty {
+  text-align: center;
+  padding: 18px 0;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 18px;
+  margin-top: 16px;
+}
+.dialog-close {
+  min-height: 48px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #6f6046;
+}
+:root[data-theme="dark"] .dialog-close {
+  color: #c9b896;
+}
+.dialog-close-primary {
+  background: #9a8a70;
+  color: #171208;
+}
+.dialog-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+.dialog-list-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  padding: 13px 2px;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+}
+.dialog-list li + li .dialog-list-row {
+  border-top: 1px solid var(--accent-3);
+}
+.dialog-list-button:active {
+  opacity: 0.7;
+}
+.dialog-list-end {
+  color: var(--muted);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.dialog-toggle {
+  width: 100%;
+}
+.dialog-modes {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+.dialog-mode {
+  flex: 1;
+  min-height: 52px;
+  border-radius: 999px;
+  background: rgba(154, 138, 112, 0.25);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.dialog-mode:active {
+  background: #9a8a70;
+  color: #171208;
+}
+.dialog-continue {
+  width: 100%;
+  margin-top: 14px;
+}
+.province-list {
+  max-height: 46dvh;
+  overflow-y: auto;
+}
+
+/* Tasbih Digital: preset, angka besar, TAP bulat besar, RESET. */
+.tasbih-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.tasbih-history-button {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--ink);
+}
+.tasbih-history-button svg {
+  width: 26px;
+  height: 26px;
+}
+.tasbih-presets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 6px;
+  padding: 10px;
+  border-radius: 20px;
+  background: rgba(154, 138, 112, 0.16);
+}
+.tasbih-preset {
+  min-height: 48px;
+  padding: 8px 4px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.tasbih-preset-active {
+  background: #9a8a70;
+  color: #171208;
+  font-weight: 800;
+}
+.tasbih-big-count {
+  margin: 26px 0 0;
+  text-align: center;
+  font-size: 92px;
+  line-height: 1;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: #6f6046;
+}
+:root[data-theme="dark"] .tasbih-big-count {
+  color: #c9b896;
+}
+.tasbih-big-reached {
+  color: #171208;
+  background: #9a8a70;
+  border-radius: 24px;
+  padding: 6px 0;
+}
+.tasbih-big-label {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+}
+.tasbih-target-line {
+  text-align: center;
+  margin-top: 4px;
+}
+.tasbih-tap {
+  display: block;
+  width: min(64vw, 240px);
+  aspect-ratio: 1;
+  margin: 22px auto 8px;
+  border-radius: 999px;
+  background: #9a8a70;
+  color: #171208;
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  box-shadow: 0 16px 34px rgba(111, 96, 70, 0.4);
+  transition: transform 0.12s var(--spring);
+  touch-action: manipulation;
+}
+.tasbih-tap:active {
+  transform: scale(0.96);
+}
+.tasbih-tap-reached {
+  background: #171208;
+  color: #f7f7f1;
+}
+.tasbih-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 10px 0 16px;
+}
+.tasbih-reset {
+  min-height: 48px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: rgba(154, 138, 112, 0.22);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--ink);
+}
+.tasbih-reset:disabled {
+  opacity: 0.4;
+}
+.tasbih-reset-confirm {
+  background: #9a8a70;
+  color: #171208;
+}
+.tasbih-custom {
+  margin-top: 12px;
+}
+
+/* Beranda kotak warna khaki seperti video, isi menu yang ada. */
+.greeting {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--ink);
+  margin: 2px 0 0;
+}
+.greeting-sub {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-weight: 600;
+}
+.home-pills {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 16px;
+}
+.home-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 10px;
+  border-radius: 18px;
+  background: rgba(154, 138, 112, 0.2);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.home-pill svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.home-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.home-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 26px;
+  font-size: 17px;
+  font-weight: 800;
+  color: #171208;
+  padding: 18px 10px;
+}
+.home-tile:active {
+  transform: scale(0.98);
+}
+.home-tile-big {
+  min-height: 132px;
+}
+.home-tile-stack {
+  display: grid;
+  gap: 12px;
+}
+.home-tile-small {
+  flex-direction: row;
+  min-height: 60px;
+  font-size: 15.5px;
+  border-radius: 20px;
+}
+.home-tile-icon {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: rgba(247, 247, 241, 0.85);
+  color: #171208;
+  flex: none;
+}
+.home-tile-small .home-tile-icon {
+  width: 38px;
+  height: 38px;
+}
+.home-tile-icon svg {
+  width: 27px;
+  height: 27px;
+}
+.home-tile-small .home-tile-icon svg {
+  width: 21px;
+  height: 21px;
+}
+.tile-a { background: #b7a888; }
+.tile-b { background: #cdbfa4; }
+.tile-c { background: #a99a7e; }
+.tile-d { background: #d8cdb4; }
+.tile-e { background: #bfb096; }
+:root[data-theme="dark"] .tile-a { background: #6f6046; color: #f7f7f1; }
+:root[data-theme="dark"] .tile-b { background: #857452; color: #f7f7f1; }
+:root[data-theme="dark"] .tile-c { background: #5f5340; color: #f7f7f1; }
+:root[data-theme="dark"] .tile-d { background: #77684e; color: #f7f7f1; }
+:root[data-theme="dark"] .tile-e { background: #665a44; color: #f7f7f1; }
+
+/* Jadwal: ikon speaker, baris ketuk, bulanan, provinsi. */
+.prayer-row-button {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+.prayer-speaker {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  flex: none;
+}
+.prayer-speaker svg {
+  width: 24px;
+  height: 24px;
+}
+.prayer-speaker-on {
+  color: #6f6046;
+}
+:root[data-theme="dark"] .prayer-speaker-on {
+  color: #c9b896;
+}
+.month-open,
+.province-open {
+  width: 100%;
+  margin: 0 0 16px;
+}
+.province-open {
+  margin: 12px 0;
+}
+.month-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.month-title {
+  margin: 0;
+  text-align: center;
+}
+.month-nav {
+  min-height: 48px;
+  padding: 8px 6px;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #6f6046;
+  white-space: nowrap;
+}
+:root[data-theme="dark"] .month-nav {
+  color: #c9b896;
+}
+.month-scroll {
+  overflow-x: auto;
+  margin-top: 10px;
+}
+.month-table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 640px;
+  font-size: 14.5px;
+  font-variant-numeric: tabular-nums;
+}
+.month-table th,
+.month-table td {
+  padding: 10px 8px;
+  text-align: left;
+  white-space: nowrap;
+}
+.month-table thead th {
+  background: rgba(154, 138, 112, 0.35);
+  font-weight: 800;
+}
+.month-table tbody tr:nth-child(even) {
+  background: rgba(154, 138, 112, 0.12);
+}
+.month-table .month-today {
+  background: #9a8a70;
+  color: #171208;
+  font-weight: 800;
+}
+
+/* Daftar halaman dan hasil terjemahan. */
+.page-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 72px;
+}
+.translation-results {
+  margin-top: 16px;
+}
+.search-group-label {
+  margin: 0;
+  padding: 14px 16px 4px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #6f6046;
+}
+:root[data-theme="dark"] .search-group-label {
+  color: #c9b896;
+}

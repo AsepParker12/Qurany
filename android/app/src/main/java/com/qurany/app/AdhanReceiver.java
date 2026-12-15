@@ -7,9 +7,9 @@ import android.content.Intent;
 /**
  * Penerima alarm azan dan peristiwa sistem.
  *
- * Alarm berbunyi: mulai AdhanService. Alarm tanpa bunyi: notifikasi
- * biasa saja, karena notifikasi waktu salat selalu muncul walaupun
- * bunyi azannya dimatikan. Restart, ganti zona waktu, jam diubah,
+ * Pengaturan per waktu salat: suara adzan, notifikasi salat, getar.
+ * Bawaan notifikasi dan getar nyala, suara mati. Restart, ganti
+ * zona waktu, jam diubah,
  * dan aplikasi diperbarui: jadwalkan ulang dari simpanan.
  */
 public class AdhanReceiver extends BroadcastReceiver {
@@ -20,6 +20,8 @@ public class AdhanReceiver extends BroadcastReceiver {
     public static final String EXTRA_TIME_LABEL = "timeLabel";
     public static final String EXTRA_FAJR = "fajr";
     public static final String EXTRA_SOUND = "sound";
+    public static final String EXTRA_NOTIFY = "notify";
+    public static final String EXTRA_VIBRATE = "vibrate";
 
     @Override
     public void onReceive(Context context, Intent intent) {
@@ -29,6 +31,8 @@ public class AdhanReceiver extends BroadcastReceiver {
             String timeLabel = intent.getStringExtra(EXTRA_TIME_LABEL);
             boolean fajr = intent.getBooleanExtra(EXTRA_FAJR, false);
             boolean sound = intent.getBooleanExtra(EXTRA_SOUND, false);
+            boolean notify = intent.getBooleanExtra(EXTRA_NOTIFY, true);
+            boolean vibrate = intent.getBooleanExtra(EXTRA_VIBRATE, true);
             if (label == null) {
                 label = "Salat";
             }
@@ -36,7 +40,11 @@ public class AdhanReceiver extends BroadcastReceiver {
                 timeLabel = "";
             }
             if (!sound) {
-                AdhanService.postNotifyOnly(context, label, timeLabel);
+                if (notify) {
+                    AdhanService.postNotifyOnly(context, label, timeLabel, vibrate);
+                } else if (vibrate) {
+                    AdhanService.vibrateOnly(context);
+                }
                 return;
             }
             Intent service = new Intent(context, AdhanService.class);
@@ -44,6 +52,7 @@ public class AdhanReceiver extends BroadcastReceiver {
             service.putExtra(AdhanService.EXTRA_LABEL, label);
             service.putExtra(AdhanService.EXTRA_TIME_LABEL, timeLabel);
             service.putExtra(AdhanService.EXTRA_FAJR, fajr);
+            service.putExtra(AdhanService.EXTRA_VIBRATE, vibrate);
             // minSdk 26, startForegroundService selalu tersedia.
             // Pengecualian latar belakang berlaku karena dipicu alarm
             // tepat waktu yang dipasang pengguna sendiri.

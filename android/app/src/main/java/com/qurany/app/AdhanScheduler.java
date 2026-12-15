@@ -32,14 +32,18 @@ public final class AdhanScheduler {
         public final long triggerAtMillis;
         public final boolean fajr;
         public final boolean sound;
+        public final boolean notify;
+        public final boolean vibrate;
 
-        public Alarm(int id, String label, String timeLabel, long triggerAtMillis, boolean fajr, boolean sound) {
+        public Alarm(int id, String label, String timeLabel, long triggerAtMillis, boolean fajr, boolean sound, boolean notify, boolean vibrate) {
             this.id = id;
             this.label = label;
             this.timeLabel = timeLabel;
             this.triggerAtMillis = triggerAtMillis;
             this.fajr = fajr;
             this.sound = sound;
+            this.notify = notify;
+            this.vibrate = vibrate;
         }
     }
 
@@ -197,7 +201,11 @@ public final class AdhanScheduler {
             item.optString("timeLabel", ""),
             item.optLong("triggerAtMillis", 0),
             item.optBoolean("fajr", false),
-            item.optBoolean("sound", false)
+            item.optBoolean("sound", false),
+            // Alarm simpanan lama belum punya dua kolom ini:
+            // notifikasi dan getar dianggap nyala seperti dulu.
+            item.optBoolean("notify", true),
+            item.optBoolean("vibrate", true)
         );
     }
 
@@ -209,6 +217,8 @@ public final class AdhanScheduler {
         intent.putExtra(AdhanReceiver.EXTRA_TIME_LABEL, alarm.timeLabel);
         intent.putExtra(AdhanReceiver.EXTRA_FAJR, alarm.fajr);
         intent.putExtra(AdhanReceiver.EXTRA_SOUND, alarm.sound);
+        intent.putExtra(AdhanReceiver.EXTRA_NOTIFY, alarm.notify);
+        intent.putExtra(AdhanReceiver.EXTRA_VIBRATE, alarm.vibrate);
         // Data unik per id supaya PendingIntent tiap alarm beda.
         intent.setData(android.net.Uri.parse("adhan://alarm/" + alarm.id));
         return PendingIntent.getBroadcast(

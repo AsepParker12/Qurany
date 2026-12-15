@@ -288,3 +288,61 @@ negara luar negeri jalan dengan metode Kemenag yang sama,
 jadwal, zona waktu, kiblat dari koordinat wilayah, hitung mundur,
 dan alarm azan ikut jam daerah wilayah itu, bukan jam HP. Belum
 dites di HP Yaff.
+
+## Semua video acuan 15 Des 2026 malam
+
+Atas perintah Yaff lanjut semua yang di 7 video acuan, Kiblat
+sudah jadi sebelumnya dan tidak diubah. Warna ikut khaki
+Alqurany, tulisan singkat jelas untuk orang tua.
+
+- Tasbih Digital: preset persis enam yang terlihat di video
+  (Subhanallah, Alhamdulillah, Allahu Akbar, Astaghfirullah,
+  La ilaha illallah, Shalawat Nabi), angka besar, label dzikir,
+  tombol TAP bulat besar, RESET dan Mundur 1, target 33/99/100/
+  bebas, label ketik sendiri tetap bisa. Ikon riwayat membuka
+  dialog Riwayat Tasbih, sesi masuk riwayat saat RESET atau
+  ganti preset, kosong tampil Belum ada riwayat.
+- Beranda kotak warna khaki: Assalamu'alaikum, Semoga harimu
+  penuh berkah, tanggal dan Hijriah, kartu salat berikutnya,
+  tombol Terakhir Baca dan Digital Tasbih, kotak besar
+  Al-Qur'an, Jadwal Salat, Kiblat, kotak kecil Tasbih dan
+  Pengaturan. Isinya menu yang sudah ada, tidak ada menu kosong
+  seperti Temani Ibadah atau Bersedekah dari video. Terakhir
+  Baca membuka dialog Lanjut Membaca: Surat - Ayat, Halaman,
+  Pilih mode Surah/Juz/Halaman, Lanjut baca, Riwayat membuka
+  dialog Riwayat Bookmark dari bookmark lokal, Tutup.
+- Jadwal Salat: baris waktu salat wajib diketuk membuka dialog
+  Pengaturan Subuh/Zuhur/Asar/Magrib/Isya berisi saklar Suara
+  Adzan, Notifikasi Salat, Getar, tombol Tutup. Ikon speaker di
+  kanan jam menunjukkan suara nyala atau mati. Bawaan suara
+  mati, notifikasi dan getar nyala, simpanan saklar lama
+  dibaca sebagai suara. Native: kanal notifikasi getar dan
+  tanpa getar terpisah, notifikasi mati tapi getar nyala
+  berarti getar saja, izin VIBRATE ditambah. Suara nyala tetap
+  notifikasi foreground selama azan bunyi. Jadwal bulanan:
+  tombol Jadwal bulanan, Bulan Lalu dan Bulan Depan, tabel
+  Tgl, Hijriah, Imsak, Subuh, Terbit, Zuhur, Asar, Magrib,
+  Isya dari Aladhan calendar metode Kemenag, hari ini ditandai,
+  disimpan per bulan. Pilih Provinsi: dialog cari 38 provinsi,
+  ketuk mengisi wilayah ibu kotanya.
+- Daftar Al-Qur'an: tab Surah, Juz, Halaman, Bookmark. Juz
+  rentangnya tampil, misalnya Al-Fatihah: 1 - Al-Baqarah: 141.
+  Halaman 1 sampai 604 mushaf Madinah, rentang ayatnya tampil,
+  ketuk membuka ayat awal halaman. Batas halaman dari metadata
+  Tanzil Project lisensi CC BY, sumber yang sama dengan batas
+  juz, diunduh saat build oleh scripts/fetch-pages.mjs ke
+  public/data/pages.json (gitignore, dibundel APK), script
+  berhenti kalau tidak persis 604 halaman urut dari 1:1.
+  Halaman 1 sampai 9 cocok dengan video acuan. Cari surah atau
+  terjemahan: hasil Terjemahan berkelompok di bawah daftar
+  surah, ketuk lompat ke ayat, Cari ayat lengkap tetap di
+  bawah cari surah.
+
+Lint, typecheck, 84 tes 13 file, build web lolos termasuk
+unduh data halaman 604. Java AdhanService, AdhanReceiver,
+AdhanScheduler lolos javac terhadap android.jar SDK 37 dengan
+stub R dan MainActivity. Belum terbukti di HP Yaff: rasa TAP
+dan riwayat tasbih, kotak Beranda dan dialognya, dialog
+pengaturan per salat dan getar notifikasi di MIUI, tabel
+bulanan digeser menyamping, Pilih Provinsi, daftar Halaman
+604 baris digeser, dan hasil Terjemahan saat ngetik.

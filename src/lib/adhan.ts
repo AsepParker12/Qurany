@@ -1,10 +1,12 @@
-// Alarm azan: notifikasi waktu salat selalu dijadwalkan bila
-// wilayah dipilih, bunyi azan mengikuti saklar per waktu salat.
+// Alarm azan: pengaturan per waktu salat suara adzan, notifikasi
+// salat, dan getar, seperti video acuan Yaff. Bawaan notifikasi
+// dan getar nyala, suara mati.
 // Jadwal dipasang 7 hari ke depan, jadi aplikasi perlu dibuka
 // berkala supaya jadwal berikutnya ikut terpasang.
 
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { prayerInstant, type PrayerDay } from "./prayer";
+import { prayerAlertFor, type PrayerAlert } from "./settings";
 
 export const ADHAN_DAYS_AHEAD = 7;
 
@@ -15,6 +17,8 @@ export interface AdhanAlarm {
   triggerAtMillis: number;
   fajr: boolean;
   sound: boolean;
+  notify: boolean;
+  vibrate: boolean;
 }
 
 export interface AdhanStatus {
@@ -41,7 +45,7 @@ function alarmId(dateKey: string, key: string): number {
 
 export function buildAdhanAlarms(
   days: PrayerDay[],
-  soundByKey: Record<string, boolean>,
+  alerts: Record<string, PrayerAlert>,
   now: Date = new Date(),
 ): AdhanAlarm[] {
   const alarms: AdhanAlarm[] = [];
@@ -58,7 +62,7 @@ export function buildAdhanAlarms(
         timeLabel: time.time.replace(":", "."),
         triggerAtMillis: at.getTime(),
         fajr: time.key === "Fajr",
-        sound: soundByKey[time.key] === true,
+        ...prayerAlertFor(alerts, time.key),
       });
     }
   }

@@ -3,6 +3,7 @@ import {
   countdownLabel,
   nextPrayer,
   parsePrayerDay,
+  parsePrayerMonth,
   prayerInstant,
   timezoneLabel,
 } from "./prayer";
@@ -124,5 +125,33 @@ describe("wilayah luar negeri", () => {
     const next = nextPrayer(day, new Date("2026-12-15T01:00:00.000Z"));
     expect(next?.label).toBe("Subuh");
     expect(next?.at.toISOString()).toBe("2026-12-15T02:00:00.000Z");
+  });
+});
+
+describe("parsePrayerMonth", () => {
+  it("jadwal bulanan urut tanggal dengan Hijriah dan Imsak", () => {
+    const item = (day: string) => ({
+      timings: {
+        Imsak: "04:47",
+        Fajr: "04:57",
+        Sunrise: "06:20",
+        Dhuhr: "12:25",
+        Asr: "15:48",
+        Maghrib: "18:23",
+        Isha: "19:37",
+      },
+      date: { hijri: { day, month: { en: "Jumada al-Akhirah" }, year: "1448" } },
+      meta: { latitude: 3.6, longitude: 98.48, timezone: "Asia/Jakarta" },
+    });
+    const days = parsePrayerMonth(
+      { data: [item("21"), item("22")] },
+      "Binjai",
+      "Indonesia",
+      2026,
+      12,
+    );
+    expect(days.map((day) => day.dateKey)).toEqual(["2026-12-01", "2026-12-02"]);
+    expect(days[0].hijriLabel).toBe("21 Jumada al-Akhirah 1448 H");
+    expect(days[0].times[0]).toEqual({ key: "Imsak", label: "Imsak", time: "04:47" });
   });
 });

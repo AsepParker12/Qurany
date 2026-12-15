@@ -33,6 +33,12 @@ import { murotalNative } from "../lib/murotalNative";
 import { shareNative } from "../lib/shareNative";
 import { surahIntro } from "../lib/surahIntro";
 import VerseSearch from "./VerseSearch";
+import {
+  loadSearchIndex,
+  searchVerses,
+  type SearchResult,
+} from "../lib/search";
+import { buildPages, loadPageStarts, type MushafPage } from "../lib/pages";
 import KhatamCompact from "./KhatamCompact";
 import {
   parseVerseKey,
@@ -57,10 +63,10 @@ interface QuranProps {
   onOpenTargetDone: () => void;
   onLastReadChange: () => void;
   onMarkReadDone: () => void;
-  initialListMode: "surah" | "juz" | "bookmark";
+  initialListMode: "surah" | "juz" | "halaman" | "bookmark";
   initialReader: ReaderTarget | null;
   onPositionChange: (position: {
-    listMode: "surah" | "juz" | "bookmark";
+    listMode: "surah" | "juz" | "halaman" | "bookmark";
     reader: ReaderTarget | null;
   }) => void;
 }
@@ -97,13 +103,16 @@ function Quran({
       ? { kind: "reader", chapter: initialReader.chapter, verse: initialReader.verse }
       : { kind: "list" },
   );
-  const [listMode, setListMode] = useState<"surah" | "juz" | "bookmark">(
+  const [listMode, setListMode] = useState<"surah" | "juz" | "halaman" | "bookmark">(
     initialListMode,
   );
   const [bookmarkList, setBookmarkList] = useState<BookmarkEntry[]>([]);
   const [search, setSearch] = useState("");
   const [verseSearchOpen, setVerseSearchOpen] = useState(false);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
+  const [pages, setPages] = useState<MushafPage[]>([]);
+  const [pagesError, setPagesError] = useState<string | null>(null);
+  const [translationResults, setTranslationResults] = useState<SearchResult[]>([]);
   const [lastRead, setLastReadState] = useState<LastRead | null>(null);
 
   const refresh = useCallback(async () => {
@@ -151,6 +160,62 @@ function Quran({
       onOpenTargetDone();
     }
   }, [openTarget, onOpenTargetDone]);
+
+  // Tab Halaman: batas 604 halaman mushaf Madinah dari metadata
+  // Tanzil, dimuat sekali saat tabnya dibuka.
+  useEffect(() => {
+    if (listMode !== "halaman" || pages.length > 0 || chapters.length === 0) return;
+    let active = true;
+    loadPageStarts()
+      .then((starts) => {
+        if (active) {
+          setPages(
+            buildPages(
+              starts,
+              chapters.map((chapter) => chapter.verses_count),
+            ),
+          );
+        }
+      })
+      .catch((err: unknown) => {
+        if (active) {
+          setPagesError(
+            err instanceof Error ? err.message : "Data halaman gagal dimuat.",
+          );
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [listMode, pages.length, chapters]);
+
+  // Cari surah atau terjemahan seperti video acuan: hasil
+  // terjemahan tampil berkelompok di bawah daftar surah.
+  useEffect(() => {
+    const query = search.trim();
+    if (query.length < 2 || parseVerseKey(query)) {
+      setTranslationResults([]);
+      return;
+    }
+    let active = true;
+    const timer = window.setTimeout(() => {
+      loadSearchIndex()
+        .then((index) => {
+          if (!active) return;
+          const { results } = searchVerses(index, query, 0, 30);
+          setTranslationResults(
+            results.filter((result) => result.matchedIn !== "arabic").slice(0, 10),
+          );
+        })
+        .catch(() => {
+          if (active) setTranslationResults([]);
+        });
+    }, 250);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [search]);
 
   const lastPositionRef = useRef<string>("");
   useEffect(() => {
@@ -295,43 +360,39 @@ function Quran({
             </button>
           ) : null}
 
-          <div className="segmented segmented-3 glass" role="tablist" aria-label="Daftar">
+          <div className="segmented segmented-4 glass" role="tablist" aria-label="Daftar">
             <span
               className="segmented-indicator"
-              style={{ transform: `translateX(${listMode === "surah" ? 0 : listMode === "juz" ? 100 : 200}%)` }}
+              style={{
+                transform: `translateX(${
+                  listMode === "surah" ? 0 : listMode === "juz" ? 100 : listMode === "halaman" ? 200 : 300
+                }%)`,
+              }}
               aria-hidden="true"
             />
-            <button
-              type="button"
-              role="tab"
-              aria-selected={listMode === "surah"}
-              className={`segmented-item${listMode === "surah" ? " segmented-active" : ""}`}
-              onClick={() => setListMode("surah")}
-            >
-              Surah
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={listMode === "juz"}
-              className={`segmented-item${listMode === "juz" ? " segmented-active" : ""}`}
-              onClick={() => setListMode("juz")}
-            >
-              Juz
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={listMode === "bookmark"}
-              className={`segmented-item${listMode === "bookmark" ? " segmented-active" : ""}`}
-              onClick={() => setListMode("bookmark")}
-            >
-              Bookmark
-            </button>
+            {(
+              [
+                ["surah", "Surah"],
+                ["juz", "Juz"],
+                ["halaman", "Halaman"],
+                ["bookmark", "Bookmark"],
+              ] as const
+            ).map(([mode, label]) => (
+              <button
+                key={mode}
+                type="button"
+                role="tab"
+                aria-selected={listMode === mode}
+                className={`segmented-item${listMode === mode ? " segmented-active" : ""}`}
+                onClick={() => setListMode(mode)}
+              >
+                {label}
+              </button>
+            ))}
           </div>
 
           <label className="search-box">
-            <span className="search-label">Cari surah atau lompat ke ayat, contoh 2:255</span>
+            <span className="search-label">Cari surah atau terjemahan, atau lompat ke ayat 2:255</span>
             <input
               className="text-input"
               value={search}
@@ -458,10 +519,54 @@ function Quran({
                 ))
               )}
             </div>
+          ) : listMode === "halaman" ? (
+            <div className="list-card">
+              {pagesError ? (
+                <p className="card-text list-empty">{pagesError}</p>
+              ) : pages.length === 0 ? (
+                <p className="card-text list-empty">Memuat halaman...</p>
+              ) : (
+                pages.map((page) => {
+                  const startName =
+                    chapters.find((c) => c.chapter_number === page.startChapter)
+                      ?.name_simple ?? `Surah ${page.startChapter}`;
+                  const endName =
+                    chapters.find((c) => c.chapter_number === page.endChapter)
+                      ?.name_simple ?? `Surah ${page.endChapter}`;
+                  return (
+                    <button
+                      key={page.page}
+                      type="button"
+                      className="list-row page-row"
+                      onClick={() =>
+                        setView({
+                          kind: "reader",
+                          chapter: page.startChapter,
+                          verse: page.startVerse,
+                          fromJuz: page.startChapter === 1,
+                        })
+                      }
+                    >
+                      <span className="list-number">{page.page}</span>
+                      <span className="list-main">
+                        <span className="list-title">Halaman {page.page}</span>
+                        <span className="list-sub">
+                          {startName}: {page.startVerse} - {endName}: {page.endVerse}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })
+              )}
+            </div>
           ) : (
             <div className="list-card">
               {juzBounds.map((bound) => {
                 const first = bound.ranges[0];
+                const last = bound.ranges[bound.ranges.length - 1];
+                const nameOf = (chapter: number) =>
+                  chapters.find((c) => c.chapter_number === chapter)
+                    ?.name_simple ?? `Surah ${chapter}`;
                 return (
                   <button
                     key={bound.juz_number}
@@ -483,12 +588,8 @@ function Quran({
                     <span className="list-main">
                       <span className="list-title">Juz {bound.juz_number}</span>
                       <span className="list-sub">
-                        {first
-                          ? `Mulai ${
-                              chapters.find(
-                                (c) => c.chapter_number === first.chapter,
-                              )?.name_simple ?? `Surah ${first.chapter}`
-                            }${first.from > 1 ? ` ayat ${first.from}` : ""}, ${bound.verses_count} ayat`
+                        {first && last
+                          ? `${nameOf(first.chapter)}: ${first.from} - ${nameOf(last.chapter)}: ${last.to}`
                           : "Batas juz tidak terbaca dari data"}
                       </span>
                     </span>
@@ -497,6 +598,35 @@ function Quran({
               })}
             </div>
           )}
+
+          {listMode === "surah" && translationResults.length > 0 ? (
+            <div className="list-card translation-results">
+              <p className="search-group-label">Terjemahan</p>
+              {translationResults.map((result) => (
+                <button
+                  key={`${result.entry.chapter}:${result.entry.verse}`}
+                  type="button"
+                  className="search-result"
+                  onClick={() =>
+                    setView({
+                      kind: "reader",
+                      chapter: result.entry.chapter,
+                      verse: result.entry.verse,
+                    })
+                  }
+                >
+                  <span className="search-result-head">
+                    <span>
+                      {result.entry.chapterName}: {result.entry.verse}
+                    </span>
+                  </span>
+                  <span className="search-result-arti">
+                    {result.entry.translation}
+                  </span>
+                </button>
+              ))}
+            </div>
+          ) : null}
 
           {history.length > 0 ? (
             <div className="card">

@@ -12,25 +12,36 @@ import Qibla from "./features/Qibla";
 import Ibadah from "./features/Ibadah";
 import { RECITERS } from "./lib/audio";
 import { IZHAR_NOTE, TAJWEED_RULE_INFO } from "./lib/tajweed";
-import { getChapters, getLastRead, type LastRead } from "./lib/db";
+import {
+  getBookmarkList,
+  getChapters,
+  getLastRead,
+  type BookmarkEntry,
+  type LastRead,
+} from "./lib/db";
 import type { Chapter } from "./lib/quran";
 import {
   countdownLabel,
   fetchPrayerDay,
   fetchPrayerDayByCoords,
+  fetchPrayerMonth,
   fetchPrayerRange,
   nextPrayer,
   reverseGeocodeCity,
   timezoneLabel,
   type PrayerDay,
+  type PrayerLocation,
 } from "./lib/prayer";
+import { filterProvinces } from "./lib/provinces";
+import { loadPageStarts, pageOfVerse } from "./lib/pages";
 import {
   DEFAULT_SETTINGS,
   formatDateID,
-  greetingForHour,
   loadSettings,
+  prayerAlertFor,
   resolveTheme,
   saveSettings,
+  type PrayerAlert,
   type Settings,
   type ThemeMode,
 } from "./lib/settings";
@@ -51,7 +62,7 @@ import {
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.17.0";
+const APP_VERSION = "0.18.0";
 
 function LogoMark() {
   return (
@@ -126,6 +137,34 @@ function QiblaIcon() {
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="2.2" />
       <path d="m15.5 8.5-2 5-5 2 2-5Z" fill="currentColor" />
+    </svg>
+  );
+}
+
+function SpeakerIcon({ on }: { on: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z"
+        fill="currentColor"
+      />
+      {on ? (
+        <path
+          d="M15 9.2a4 4 0 0 1 0 5.6M17.4 6.8a7.4 7.4 0 0 1 0 10.4"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+      ) : (
+        <path
+          d="m15.5 9.5 5 5m0-5-5 5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+      )}
     </svg>
   );
 }
@@ -208,6 +247,21 @@ export default function App() {
   const [adhanStatus, setAdhanStatus] = useState<AdhanStatus | null>(null);
   const [adhanMessage, setAdhanMessage] = useState<string | null>(null);
   const [adhanStopped, setAdhanStopped] = useState(false);
+  const [alertDialog, setAlertDialog] = useState<{
+    key: string;
+    label: string;
+  } | null>(null);
+  const [monthOpen, setMonthOpen] = useState(false);
+  const [monthOffset, setMonthOffset] = useState(0);
+  const [monthDays, setMonthDays] = useState<PrayerDay[]>([]);
+  const [monthLoading, setMonthLoading] = useState(false);
+  const [monthError, setMonthError] = useState<string | null>(null);
+  const [provinceOpen, setProvinceOpen] = useState(false);
+  const [provinceQuery, setProvinceQuery] = useState("");
+  const [continueOpen, setContinueOpen] = useState(false);
+  const [bookmarkDialogOpen, setBookmarkDialogOpen] = useState(false);
+  const [homeBookmarks, setHomeBookmarks] = useState<BookmarkEntry[]>([]);
+  const [lastReadPage, setLastReadPage] = useState<number | null>(null);
   const tabRef = useRef<Tab>("home");
   tabRef.current = tab;
 
@@ -369,7 +423,7 @@ export default function App() {
   // wilayah dipilih, bunyi mengikuti saklar per waktu. Jadwal
   // dipasang 7 hari ke depan dan diperbarui tiap aplikasi dibuka
   // atau wilayah dan saklar berubah.
-  const adhanSoundKey = JSON.stringify(settings.adhanSound);
+  const prayerAlertsKey = JSON.stringify(settings.prayerAlerts);
   useEffect(() => {
     if (!settingsLoaded || !adhanNative.isAvailable()) return;
     if (!hasPrayerLocation) {
@@ -396,7 +450,7 @@ export default function App() {
       try {
         const days = await fetchPrayerRange(location, ADHAN_DAYS_AHEAD);
         if (!active || days.length === 0) return;
-        const alarms = buildAdhanAlarms(days, settings.adhanSound);
+        const alarms = buildAdhanAlarms(days, settings.prayerAlerts);
         await adhanNative.schedule(alarms);
         if (active) setAdhanStatus(await adhanNative.getStatus());
       } catch {
@@ -410,7 +464,7 @@ export default function App() {
   }, [
     settingsLoaded,
     hasPrayerLocation,
-    adhanSoundKey,
+    prayerAlertsKey,
     settings.prayerCity,
     settings.prayerCountry,
     settings.prayerUseLocation,
@@ -610,6 +664,107 @@ export default function App() {
     setTab("quran");
   };
 
+  const prayerLocation: PrayerLocation | null = !hasPrayerLocation
+    ? null
+    : settings.prayerUseLocation &&
+        settings.prayerLatitude !== null &&
+        settings.prayerLongitude !== null
+      ? {
+          kind: "coords",
+          latitude: settings.prayerLatitude,
+          longitude: settings.prayerLongitude,
+          label: settings.prayerLocationLabel || "Lokasi saya",
+        }
+      : { kind: "city", city: settings.prayerCity, country: settings.prayerCountry };
+  const prayerLocationKey = JSON.stringify(prayerLocation);
+
+  // Jadwal bulanan dimuat saat dibuka atau ganti bulan.
+  useEffect(() => {
+    if (!monthOpen || !prayerLocation) return;
+    let active = true;
+    const base = new Date();
+    const target = new Date(base.getFullYear(), base.getMonth() + monthOffset, 1);
+    setMonthLoading(true);
+    setMonthError(null);
+    fetchPrayerMonth(
+      prayerLocation,
+      target.getFullYear(),
+      target.getMonth() + 1,
+    )
+      .then((days) => {
+        if (active) setMonthDays(days);
+      })
+      .catch((err: unknown) => {
+        if (active) {
+          setMonthDays([]);
+          setMonthError(
+            err instanceof Error ? err.message : "Jadwal bulanan gagal dimuat.",
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setMonthLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+    // prayerLocationKey mewakili isi prayerLocation.
+  }, [monthOpen, monthOffset, prayerLocationKey]);
+
+  // Halaman mushaf terakhir dibaca, untuk dialog Lanjut Membaca.
+  useEffect(() => {
+    if (!continueOpen || !lastRead || chapters.length === 0) return;
+    let active = true;
+    loadPageStarts()
+      .then((starts) => {
+        if (active) {
+          setLastReadPage(
+            pageOfVerse(
+              starts,
+              chapters.map((chapter) => chapter.verses_count),
+              lastRead.chapter_id,
+              lastRead.verse_number,
+            ),
+          );
+        }
+      })
+      .catch(() => {
+        if (active) setLastReadPage(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [continueOpen, lastRead, chapters]);
+
+  const updatePrayerAlert = (key: string, patch: Partial<PrayerAlert>) => {
+    const current = prayerAlertFor(settings.prayerAlerts, key);
+    update({
+      prayerAlerts: {
+        ...settings.prayerAlerts,
+        [key]: { ...current, ...patch },
+      },
+    });
+    if (patch.sound === true && adhanNative.isAvailable()) {
+      void adhanNative.requestNotifications().then(() =>
+        adhanNative.getStatus().then(setAdhanStatus),
+      );
+    }
+  };
+
+  const openQuranMode = (mode: "surah" | "juz" | "halaman") => {
+    setContinueOpen(false);
+    updateUi({ listMode: mode });
+    setTab("quran");
+  };
+
+  const openBookmarkDialog = () => {
+    setContinueOpen(false);
+    setBookmarkDialogOpen(true);
+    void getBookmarkList(null)
+      .then(setHomeBookmarks)
+      .catch(() => setHomeBookmarks([]));
+  };
+
   const saveCity = () => {
     const city = cityDraft.trim();
     const country = countryDraft.trim() || "Indonesia";
@@ -774,7 +929,8 @@ export default function App() {
                 {formatDateID(now)}
                 {prayerDay?.hijriLabel ? ` · ${prayerDay.hijriLabel}` : ""}
               </p>
-              <p className="greeting">{greetingForHour(now.getHours())}</p>
+              <p className="greeting">Assalamu'alaikum</p>
+              <p className="greeting-sub">Semoga harimu penuh berkah</p>
             </div>
 
             <button
@@ -812,7 +968,7 @@ export default function App() {
             </button>
 
             {lastRead ? (
-              <button type="button" className="card continue-card" onClick={openLastRead}>
+              <button type="button" className="card continue-card" onClick={() => setContinueOpen(true)}>
                 <span className="progress-ring" aria-hidden="true">
                   <svg viewBox="0 0 44 44">
                     <circle className="ring-track" cx="22" cy="22" r="18" />
@@ -848,33 +1004,166 @@ export default function App() {
               </div>
             )}
 
-            <h2 className="section-title">Akses cepat</h2>
-            <div className="quick-grid">
-              <button type="button" className="quick-item" onClick={() => setTab("quran")}>
-                <span className="quick-icon"><BookIcon /></span>
-                <span>Al-Qur'an</span>
+            <div className="home-pills">
+              <button
+                type="button"
+                className="home-pill"
+                onClick={() => setContinueOpen(true)}
+              >
+                <BookIcon /> Terakhir Baca
               </button>
-              <button type="button" className="quick-item" onClick={() => setTab("salat")}>
-                <span className="quick-icon"><ClockIcon /></span>
-                <span>Jadwal Salat</span>
-              </button>
-              <button type="button" className="quick-item" onClick={openLastRead}>
-                <span className="quick-icon"><BookIcon /></span>
-                <span>{lastRead ? "Lanjut Baca" : "Mulai Baca"}</span>
-              </button>
-              <button type="button" className="quick-item" onClick={() => setTab("settings")}>
-                <span className="quick-icon"><SettingsIcon /></span>
-                <span>Pengaturan</span>
-              </button>
-              <button type="button" className="quick-item" onClick={() => { setIbadahOpen(true); void refreshLastRead(); }}>
-                <span className="quick-icon"><TasbihIcon /></span>
-                <span>Tasbih</span>
-              </button>
-              <button type="button" className="quick-item" onClick={() => setQiblaOpen(true)}>
-                <span className="quick-icon"><QiblaIcon /></span>
-                <span>Kiblat</span>
+              <button
+                type="button"
+                className="home-pill"
+                onClick={() => {
+                  setIbadahOpen(true);
+                  void refreshLastRead();
+                }}
+              >
+                <TasbihIcon /> Digital Tasbih
               </button>
             </div>
+
+            <h2 className="section-title">Akses cepat</h2>
+            <div className="home-tiles">
+              <button type="button" className="home-tile home-tile-big tile-a" onClick={() => setTab("quran")}>
+                <span className="home-tile-icon"><BookIcon /></span>
+                <span>Al-Qur'an</span>
+              </button>
+              <button type="button" className="home-tile home-tile-big tile-b" onClick={() => setTab("salat")}>
+                <span className="home-tile-icon"><ClockIcon /></span>
+                <span>Jadwal Salat</span>
+              </button>
+              <button type="button" className="home-tile home-tile-big tile-c" onClick={() => setQiblaOpen(true)}>
+                <span className="home-tile-icon"><QiblaIcon /></span>
+                <span>Kiblat</span>
+              </button>
+              <div className="home-tile-stack">
+                <button
+                  type="button"
+                  className="home-tile home-tile-small tile-d"
+                  onClick={() => {
+                    setIbadahOpen(true);
+                    void refreshLastRead();
+                  }}
+                >
+                  <span className="home-tile-icon"><TasbihIcon /></span>
+                  <span>Tasbih</span>
+                </button>
+                <button type="button" className="home-tile home-tile-small tile-e" onClick={() => setTab("settings")}>
+                  <span className="home-tile-icon"><SettingsIcon /></span>
+                  <span>Pengaturan</span>
+                </button>
+              </div>
+            </div>
+
+            {continueOpen ? (
+              <div
+                className="dialog-backdrop"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Lanjut Membaca"
+                onClick={() => setContinueOpen(false)}
+              >
+                <div className="dialog-card" onClick={(event) => event.stopPropagation()}>
+                  <h3 className="dialog-title">Lanjut Membaca</h3>
+                  <p className="dialog-line">
+                    Surat - Ayat -{" "}
+                    {lastRead
+                      ? `${lastReadChapter?.name_simple ?? `Surah ${lastRead.chapter_id}`} ${lastRead.verse_number}`
+                      : "-"}
+                  </p>
+                  <p className="dialog-line">
+                    Halaman - {lastReadPage ?? "-"}
+                  </p>
+                  <p className="card-text">Pilih mode:</p>
+                  <div className="dialog-modes">
+                    <button type="button" className="dialog-mode" onClick={() => openQuranMode("surah")}>
+                      Surah
+                    </button>
+                    <button type="button" className="dialog-mode" onClick={() => openQuranMode("juz")}>
+                      Juz
+                    </button>
+                    <button type="button" className="dialog-mode" onClick={() => openQuranMode("halaman")}>
+                      Halaman
+                    </button>
+                  </div>
+                  {lastRead ? (
+                    <button
+                      type="button"
+                      className="primary-button dialog-continue"
+                      onClick={() => {
+                        setContinueOpen(false);
+                        openLastRead();
+                      }}
+                    >
+                      Lanjut baca
+                    </button>
+                  ) : null}
+                  <div className="dialog-actions">
+                    <button type="button" className="dialog-close" onClick={openBookmarkDialog}>
+                      Riwayat
+                    </button>
+                    <button
+                      type="button"
+                      className="dialog-close"
+                      onClick={() => setContinueOpen(false)}
+                    >
+                      Tutup
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : null}
+
+            {bookmarkDialogOpen ? (
+              <div
+                className="dialog-backdrop"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Riwayat Bookmark"
+                onClick={() => setBookmarkDialogOpen(false)}
+              >
+                <div className="dialog-card" onClick={(event) => event.stopPropagation()}>
+                  <h3 className="dialog-title">Riwayat Bookmark</h3>
+                  {homeBookmarks.length === 0 ? (
+                    <p className="card-text dialog-empty">Belum ada riwayat bookmark.</p>
+                  ) : (
+                    <ul className="dialog-list">
+                      {homeBookmarks.map((bookmark) => (
+                        <li key={bookmark.verse_key}>
+                          <button
+                            type="button"
+                            className="dialog-list-row dialog-list-button"
+                            onClick={() => {
+                              setBookmarkDialogOpen(false);
+                              setOpenTarget({
+                                chapter: bookmark.chapter_id,
+                                verse: bookmark.verse_number,
+                              });
+                              setTab("quran");
+                            }}
+                          >
+                            <span>
+                              {bookmark.chapter_name}, ayat {bookmark.verse_number}
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <div className="dialog-actions">
+                    <button
+                      type="button"
+                      className="dialog-close"
+                      onClick={() => setBookmarkDialogOpen(false)}
+                    >
+                      Tutup
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : null}
           </section>
         ) : tab === "quran" ? (
           <Quran
@@ -952,45 +1241,137 @@ export default function App() {
                   const isNext = upcoming?.label === time.label && !upcoming.tomorrow;
                   const obligatory =
                     time.key !== "Sunrise" && time.key !== "Imsak";
-                  const soundOn = settings.adhanSound[time.key] === true;
-                  return (
-                    <div key={time.key} className={`prayer-row${isNext ? " prayer-row-next" : ""}`}>
+                  const alert = prayerAlertFor(settings.prayerAlerts, time.key);
+                  const row = (
+                    <>
                       <span>{time.label}</span>
                       <span className="prayer-row-end">
                         <span className="prayer-time">{time.time.replace(":", ".")}</span>
-                        {obligatory ? (
-                          <button
-                            type="button"
-                            className="adhan-switch"
-                            role="switch"
-                            aria-checked={soundOn}
-                            aria-label={`Bunyi azan ${time.label}`}
-                            onClick={() => {
-                              const next = { ...settings.adhanSound };
-                              if (soundOn) delete next[time.key];
-                              else next[time.key] = true;
-                              update({ adhanSound: next });
-                              if (!soundOn && adhanNative.isAvailable()) {
-                                void adhanNative.requestNotifications().then(() =>
-                                  adhanNative.getStatus().then(setAdhanStatus),
-                                );
-                              }
-                            }}
-                          >
-                            <span className={`switch${soundOn ? " switch-on" : ""}`} aria-hidden="true">
-                              <span className="switch-thumb" />
-                            </span>
-                          </button>
-                        ) : (
-                          <span className="adhan-switch-spacer" aria-hidden="true" />
-                        )}
+                        <span
+                          className={`prayer-speaker${alert.sound ? " prayer-speaker-on" : ""}`}
+                          aria-hidden="true"
+                        >
+                          <SpeakerIcon on={alert.sound} />
+                        </span>
                       </span>
+                    </>
+                  );
+                  return obligatory ? (
+                    <button
+                      key={time.key}
+                      type="button"
+                      className={`prayer-row prayer-row-button${isNext ? " prayer-row-next" : ""}`}
+                      aria-label={`Pengaturan ${time.label}`}
+                      onClick={() =>
+                        setAlertDialog({ key: time.key, label: time.label })
+                      }
+                    >
+                      {row}
+                    </button>
+                  ) : (
+                    <div
+                      key={time.key}
+                      className={`prayer-row${isNext ? " prayer-row-next" : ""}`}
+                    >
+                      {row}
                     </div>
                   );
                 })
               ) : null}
             </div>
 
+
+            <button
+              type="button"
+              className="secondary-button month-open"
+              disabled={!hasPrayerLocation}
+              aria-expanded={monthOpen}
+              onClick={() => setMonthOpen((value) => !value)}
+            >
+              {monthOpen ? "Tutup jadwal bulanan" : "Jadwal bulanan"}
+            </button>
+
+            {monthOpen && hasPrayerLocation ? (
+              <div className="card month-card">
+                <div className="month-head">
+                  <button
+                    type="button"
+                    className="month-nav"
+                    onClick={() => setMonthOffset((value) => value - 1)}
+                  >
+                    ‹ Bulan Lalu
+                  </button>
+                  <h2 className="card-title month-title">
+                    {new Intl.DateTimeFormat("id-ID", {
+                      month: "long",
+                      year: "numeric",
+                    }).format(
+                      new Date(now.getFullYear(), now.getMonth() + monthOffset, 1),
+                    )}
+                  </h2>
+                  <button
+                    type="button"
+                    className="month-nav"
+                    onClick={() => setMonthOffset((value) => value + 1)}
+                  >
+                    Bulan Depan ›
+                  </button>
+                </div>
+                {monthLoading ? (
+                  <p className="card-text">Memuat jadwal bulanan...</p>
+                ) : monthError ? (
+                  <p className="card-text">{monthError}</p>
+                ) : (
+                  <div className="month-scroll">
+                    <table className="month-table">
+                      <thead>
+                        <tr>
+                          <th>Tgl</th>
+                          <th>Hijriah</th>
+                          <th>Imsak</th>
+                          <th>Subuh</th>
+                          <th>Terbit</th>
+                          <th>Zuhur</th>
+                          <th>Asar</th>
+                          <th>Magrib</th>
+                          <th>Isya</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {monthDays.map((day) => {
+                          const date = new Date(`${day.dateKey}T00:00:00`);
+                          const isToday =
+                            monthOffset === 0 && date.getDate() === now.getDate();
+                          const timeOf = (key: string) =>
+                            day.times
+                              .find((time) => time.key === key)
+                              ?.time.replace(":", ".") ?? "-";
+                          return (
+                            <tr key={day.dateKey} className={isToday ? "month-today" : ""}>
+                              <td>
+                                {new Intl.DateTimeFormat("id-ID", {
+                                  weekday: "short",
+                                  day: "2-digit",
+                                  month: "short",
+                                }).format(date)}
+                              </td>
+                              <td>{day.hijriLabel ?? "-"}</td>
+                              <td>{timeOf("Imsak")}</td>
+                              <td>{timeOf("Fajr")}</td>
+                              <td>{timeOf("Sunrise")}</td>
+                              <td>{timeOf("Dhuhr")}</td>
+                              <td>{timeOf("Asr")}</td>
+                              <td>{timeOf("Maghrib")}</td>
+                              <td>{timeOf("Isha")}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            ) : null}
 
             <div className="card">
               <h2 className="card-title">Notifikasi azan</h2>
@@ -1115,6 +1496,13 @@ export default function App() {
                   {locationMessage}
                 </p>
               ) : null}
+              <button
+                type="button"
+                className="secondary-button province-open"
+                onClick={() => setProvinceOpen(true)}
+              >
+                Pilih Provinsi
+              </button>
               <input
                 className="text-input"
                 value={cityDraft}
@@ -1135,6 +1523,121 @@ export default function App() {
                 Simpan wilayah
               </button>
             </div>
+
+            {alertDialog ? (
+              <div
+                className="dialog-backdrop"
+                role="dialog"
+                aria-modal="true"
+                aria-label={`Pengaturan ${alertDialog.label}`}
+                onClick={() => setAlertDialog(null)}
+              >
+                <div className="dialog-card" onClick={(event) => event.stopPropagation()}>
+                  <h3 className="dialog-title">Pengaturan {alertDialog.label}</h3>
+                  {(
+                    [
+                      ["sound", "Suara Adzan"],
+                      ["notify", "Notifikasi Salat"],
+                      ["vibrate", "Getar"],
+                    ] as const
+                  ).map(([field, label]) => {
+                    const alert = prayerAlertFor(
+                      settings.prayerAlerts,
+                      alertDialog.key,
+                    );
+                    return (
+                      <button
+                        key={field}
+                        type="button"
+                        className="setting-row dialog-toggle"
+                        role="switch"
+                        aria-checked={alert[field]}
+                        onClick={() =>
+                          updatePrayerAlert(alertDialog.key, {
+                            [field]: !alert[field],
+                          })
+                        }
+                      >
+                        <span className="setting-text">
+                          <span className="setting-label">{label}</span>
+                        </span>
+                        <span
+                          className={`switch${alert[field] ? " switch-on" : ""}`}
+                          aria-hidden="true"
+                        >
+                          <span className="switch-thumb" />
+                        </span>
+                      </button>
+                    );
+                  })}
+                  <div className="dialog-actions">
+                    <button
+                      type="button"
+                      className="dialog-close dialog-close-primary"
+                      onClick={() => setAlertDialog(null)}
+                    >
+                      Tutup
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : null}
+
+            {provinceOpen ? (
+              <div
+                className="dialog-backdrop"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Pilih Provinsi"
+                onClick={() => setProvinceOpen(false)}
+              >
+                <div className="dialog-card" onClick={(event) => event.stopPropagation()}>
+                  <h3 className="dialog-title">Pilih Provinsi</h3>
+                  <input
+                    className="text-input"
+                    value={provinceQuery}
+                    onChange={(event) => setProvinceQuery(event.target.value)}
+                    placeholder="Cari Provinsi..."
+                    aria-label="Cari Provinsi"
+                  />
+                  <ul className="dialog-list province-list">
+                    {filterProvinces(provinceQuery).map((province) => (
+                      <li key={province.name}>
+                        <button
+                          type="button"
+                          className="dialog-list-row dialog-list-button"
+                          onClick={() => {
+                            setProvinceOpen(false);
+                            setProvinceQuery("");
+                            setCityDraft(province.capital);
+                            setCountryDraft("Indonesia");
+                            update({
+                              prayerCity: province.capital,
+                              prayerCountry: "Indonesia",
+                              prayerUseLocation: false,
+                            });
+                            setLocationMessage(null);
+                            void loadPrayer(province.capital, "Indonesia", true);
+                          }}
+                        >
+                          <span>{province.name}</span>
+                          <span className="dialog-list-end">{province.capital}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="dialog-actions">
+                    <button
+                      type="button"
+                      className="dialog-close"
+                      onClick={() => setProvinceOpen(false)}
+                    >
+                      Tutup
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : null}
           </section>
         ) : (
           <section className="page" aria-label="Pengaturan">

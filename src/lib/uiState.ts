@@ -8,7 +8,7 @@ import { Preferences } from "@capacitor/preferences";
 // itu tetap tersimpan di SQLite.
 export interface UiState {
   tab: "home" | "quran" | "salat" | "settings";
-  listMode: "surah" | "juz" | "bookmark";
+  listMode: "surah" | "juz" | "halaman" | "bookmark";
   reader: { chapter: number; verse: number } | null;
 }
 

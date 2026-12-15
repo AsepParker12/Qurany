@@ -4,6 +4,21 @@ export type ThemeMode = "light" | "dark" | "system";
 export type ResolvedTheme = "light" | "dark";
 export type ArabicFont = "lpmq" | "amiri";
 
+export interface PrayerAlert {
+  sound: boolean;
+  notify: boolean;
+  vibrate: boolean;
+}
+
+export const PRAYER_ALERT_KEYS = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
+
+export function prayerAlertFor(
+  alerts: Record<string, PrayerAlert>,
+  key: string,
+): PrayerAlert {
+  return alerts[key] ?? { sound: false, notify: true, vibrate: true };
+}
+
 export interface Settings {
   theme: ThemeMode;
   reduceTransparency: boolean;
@@ -21,9 +36,10 @@ export interface Settings {
   prayerLocationLabel: string;
   showTranslation: boolean;
   showBottomNav: boolean;
-  // Bunyi azan per waktu salat, bawaan mati. Notifikasi waktu salat
-  // tetap muncul walaupun bunyinya mati, saklar ini hanya bunyi.
-  adhanSound: Record<string, boolean>;
+  // Pengaturan per waktu salat seperti video acuan: suara adzan,
+  // notifikasi salat, getar. Bawaan suara mati, notifikasi dan
+  // getar nyala, jadi notifikasi tetap muncul walau bunyi mati.
+  prayerAlerts: Record<string, PrayerAlert>;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -43,7 +59,7 @@ export const DEFAULT_SETTINGS: Settings = {
   prayerLocationLabel: "",
   showTranslation: true,
   showBottomNav: true,
-  adhanSound: {},
+  prayerAlerts: {},
 };
 
 const KEY = "qurany.settings.v1";
@@ -76,6 +92,27 @@ export function formatClock(date: Date): string {
     second: "2-digit",
     hour12: false,
   }).format(date);
+}
+
+// Bentuk lama adhanSound (bunyi saja) dibaca sebagai suara,
+ // notifikasi dan getar dianggap nyala seperti sebelumnya.
+function parsePrayerAlerts(
+  parsed: Partial<Settings> & { adhanSound?: Record<string, boolean> },
+): Record<string, PrayerAlert> {
+  const alerts: Record<string, PrayerAlert> = {};
+  for (const key of PRAYER_ALERT_KEYS) {
+    const saved = parsed.prayerAlerts?.[key];
+    if (saved && typeof saved === "object") {
+      alerts[key] = {
+        sound: saved.sound === true,
+        notify: saved.notify !== false,
+        vibrate: saved.vibrate !== false,
+      };
+    } else if (parsed.adhanSound?.[key] === true) {
+      alerts[key] = { sound: true, notify: true, vibrate: true };
+    }
+  }
+  return alerts;
 }
 
 function parseSettings(raw: string | null): Settings {
@@ -131,16 +168,7 @@ function parseSettings(raw: string | null): Settings {
           : "",
       showTranslation: parsed.showTranslation !== false,
       showBottomNav: parsed.showBottomNav !== false,
-      adhanSound:
-        parsed.adhanSound && typeof parsed.adhanSound === "object"
-          ? Object.fromEntries(
-              Object.entries(parsed.adhanSound).filter(
-                ([key, value]) =>
-                  ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"].includes(key) &&
-                  value === true,
-              ),
-            )
-          : {},
+      prayerAlerts: parsePrayerAlerts(parsed),
     };
   } catch {
     return DEFAULT_SETTINGS;

@@ -90,6 +90,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- CPU tetap bangun selama murotal jalan dengan layar mati. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <!-- Alarm azan tepat waktu. USE_EXACT_ALARM untuk aplikasi alarm
          di Android 13+, SCHEDULE_EXACT_ALARM izin yang bisa

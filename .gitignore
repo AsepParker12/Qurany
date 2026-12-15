@@ -29,3 +29,4 @@ android/app/src/main/res/mipmap-*/ic_launcher.png
 android/app/src/main/res/mipmap-*/ic_launcher_round.png
 android/app/src/main/res/raw/azan_subuh.m4a
 android/app/src/main/res/raw/azan_biasa.mp3
+public/data/pages.json
