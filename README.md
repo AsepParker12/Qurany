@@ -498,3 +498,40 @@ jadi tombol kecil dan ketuk membesar, ikon sejajar judul
 tidak menutupi kartu, Terakhir baca dua baris, dan murotal
 latar belakang tetap bunyi pindah Pengaturan dan Salat lalu
 kontrolnya nyambung lagi balik ke Al-Qur'an.
+
+Koreksi lanjutan sesudah 0.22.0, belum dirilis:
+
+- Pindah menu ke Al-Qur'an tidak nyendat dan tidak dobel.
+  Akar masalahnya dari video Yaff: tiap pindah ke Al-Qur'an
+  komponennya dibuat ulang, tujuh query SQLite jalan lagi,
+  layar Membuka data lokal tampil kosong, lalu daftar 114
+  surah muncul sekaligus sementara transisi kepala dan
+  indikator navigasi membeku di tengah jalan. Sekarang menu
+  Al-Qur'an tetap terpasang sesudah pertama dibuka dan
+  disiapkan diam-diam sesudah Beranda tampil, pindah menu
+  tinggal menampilkan yang sudah jadi. Aturan murotal sama:
+  tanpa mode latar belakang pindah menu menjeda audio web,
+  mode latar belakang native tetap bunyi.
+- Judul Jadwal Shalat dan ikon kalender, lokasi saya, pin
+  normal saja di atas kartu hitam. Tidak lengket, tidak
+  melayang, tanpa kapsul kaca, tidak menimpa kartu.
+- Kalender jadwal bulanan dibuka seperti masuk menu baru
+  sendiri dengan tombol kembali ke Jadwal Shalat, bukan
+  nempel di bawah jadwal harian. Tidak ada tombol atau kotak
+  kalender baru di Beranda. Tombol kembali Android menutup
+  kalender dulu, pindah menu lewat navigasi bawah juga
+  menutupnya.
+- Judul Al-Qur'an dinaikkan. Terakhir baca tepat di bawah
+  judul dua baris tulisan biasa tanpa pill atau kartu:
+  Terakhir baca, lalu Surah At-Taubah ayat 2. Khatam di
+  kanan diturunkan secukupnya supaya kepala Alqurany yang
+  melayang tidak menutupinya.
+- Tombol kecil kepala Alqurany pas menyusut tidak bisa
+  dipencet. Membesar lagi sendiri pas scroll ke atas,
+  menyusut pas scroll ke bawah, dari gestur scroll pengguna.
+
+Lint, typecheck, 88 tes 14 file, build web lolos. Belum
+terbukti di HP Yaff: pindah menu mulus tidak dobel, judul
+Jadwal Shalat normal, kalender menu sendiri, Terakhir baca
+dua baris dan khatam tidak ketutup kepala, kepala menyusut
+dan membesar dari scroll saja.

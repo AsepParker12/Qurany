@@ -70,6 +70,10 @@ export interface ReaderTarget {
 }
 
 interface QuranProps {
+  // Menu Al-Qur'an tetap terpasang saat menu lain dibuka supaya
+  // pindah menu tidak memuat ulang data dan tidak nyendat.
+  // active menandai menu ini yang sedang kelihatan.
+  active: boolean;
   reciterId: string;
   tajweedEnabled: boolean;
   arabicFontSize: number;
@@ -101,6 +105,7 @@ type View =
 const PAGE_SIZE = 40;
 
 function Quran({
+  active,
   reciterId,
   tajweedEnabled,
   arabicFontSize,
@@ -297,9 +302,9 @@ function Quran({
   const readerIsOpen = view.kind === "reader";
 
   useEffect(() => {
-    onReaderOpenChange(readerIsOpen);
+    onReaderOpenChange(readerIsOpen && active);
     return () => onReaderOpenChange(false);
-  }, [readerIsOpen, onReaderOpenChange]);
+  }, [readerIsOpen, active, onReaderOpenChange]);
 
   if (loading) {
     return (
@@ -328,6 +333,7 @@ function Quran({
     const chapter = chapters.find((item) => item.chapter_number === view.chapter);
     return (
       <Reader
+        active={active}
         key={`${view.mode}-${view.chapter}-${view.verse}-${view.page ?? ""}`}
         chapterNumber={view.chapter}
         chapter={chapter ?? null}
@@ -376,31 +382,31 @@ function Quran({
       <div className="quran-head">
         <div className="quran-title-wrap">
           <h1 className="page-title">Al-Qur'an</h1>
+          {hasData && lastRead ? (
+            <button
+              type="button"
+              className="quran-continue"
+              onClick={() =>
+                setView({
+                  kind: "reader",
+                  chapter: lastRead.chapter_id,
+                  verse: lastRead.verse_number,
+                  mode: "surah",
+                })
+              }
+            >
+              <span className="quran-continue-line">Terakhir baca</span>
+              <span className="quran-continue-sub">
+                Surah{" "}
+                {chapters.find((c) => c.chapter_number === lastRead.chapter_id)
+                  ?.name_simple ?? lastRead.chapter_id}{" "}
+                ayat {lastRead.verse_number}
+              </span>
+            </button>
+          ) : null}
         </div>
         <KhatamCompact chapters={chapters} lastRead={lastRead} />
       </div>
-      {hasData && lastRead ? (
-        <button
-          type="button"
-          className="card continue-card quran-continue"
-          onClick={() =>
-            setView({
-              kind: "reader",
-              chapter: lastRead.chapter_id,
-              verse: lastRead.verse_number,
-              mode: "surah",
-            })
-          }
-        >
-          <span className="quran-continue-line">Terakhir baca</span>
-          <span className="quran-continue-sub">
-            Surah{" "}
-            {chapters.find((c) => c.chapter_number === lastRead.chapter_id)
-              ?.name_simple ?? lastRead.chapter_id}{" "}
-            ayat {lastRead.verse_number}
-          </span>
-        </button>
-      ) : null}
 
       {!hasData ? (
         <div className="card">
@@ -854,6 +860,7 @@ function ReaderScrollBar({ deps }: { deps: unknown }) {
 }
 
 function Reader({
+  active,
   chapterNumber,
   chapter,
   chapters,
@@ -891,6 +898,7 @@ function Reader({
   onMarkReadDone: () => void;
   bismillahUnnumbered: boolean;
   onVisibleVerse: (chapter: number, verse: number, page?: number) => void;
+  active: boolean;
 }) {
   const isPageMode = mode === "halaman";
   const [verses, setVerses] = useState<Verse[]>([]);
@@ -1006,6 +1014,8 @@ function Reader({
   const playingChapterRef = useRef<number | null>(null);
   const backgroundRef = useRef(false);
   backgroundRef.current = backgroundMode;
+  const activeRef = useRef(active);
+  activeRef.current = active;
   const closingTimerRef = useRef<number | null>(null);
   const versesRef = useRef<Verse[]>([]);
   versesRef.current = verses;
@@ -1419,6 +1429,18 @@ function Reader({
     };
   }, []);
 
+  // Menu Al-Qur'an sekarang tetap terpasang saat menu lain dibuka
+  // (keep-alive anti nyendat). Aturannya sama seperti dulu:
+  // tanpa mode latar belakang, pindah menu menjeda audio web.
+  // Mode latar belakang native tetap bunyi.
+  useEffect(() => {
+    if (!active && !backgroundRef.current) {
+      audioRef.current?.pause();
+      preloadRef.current?.audio.pause();
+      setIsPlaying(false);
+    }
+  }, [active]);
+
   const stopAudioRef = useRef(stopAudio);
   stopAudioRef.current = stopAudio;
   useEffect(() => {
@@ -1485,9 +1507,11 @@ function Reader({
         }
         // Ayat yang bunyi digeser ke atas jadi ayat paling atas,
         // bukan tengah, arti panjang pun kelihatan dari atas.
-        document
-          .getElementById(`verse-${state.chapter}-${state.verse}`)
-          ?.scrollIntoView({ block: "start", behavior: "smooth" });
+        if (activeRef.current) {
+          document
+            .getElementById(`verse-${state.chapter}-${state.verse}`)
+            ?.scrollIntoView({ block: "start", behavior: "smooth" });
+        }
       })
       .then((fn) => {
         remove = fn;

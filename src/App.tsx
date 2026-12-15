@@ -72,7 +72,7 @@ import {
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.22.0";
+const APP_VERSION = "0.23.0";
 
 function LogoMark() {
   return (
@@ -414,7 +414,10 @@ export default function App() {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [now, setNow] = useState(() => new Date());
-  const [scrolled, setScrolled] = useState(false);
+  // Kepala Alqurany menyusut jadi tombol kecil pas scroll ke
+  // bawah dan membesar lagi sendiri pas scroll ke atas. Tombol
+  // kecilnya tidak bisa dipencet.
+  const [headerShrunk, setHeaderShrunk] = useState(false);
   const [readerOpen, setReaderOpen] = useState(false);
   const [ibadahOpen, setIbadahOpen] = useState(false);
   const ibadahOpenRef = useRef(false);
@@ -438,14 +441,22 @@ export default function App() {
   const [legendRule, setLegendRule] = useState<string | null>(null);
   const [countryDraft, setCountryDraft] = useState("");
   const [adhanStatus, setAdhanStatus] = useState<AdhanStatus | null>(null);
-  // Kepala Alqurany menyusut jadi satu tombol kecil pas scroll,
-  // ketuk membesar lagi sampai scroll turun berikutnya.
-  const [headerPinned, setHeaderPinned] = useState(false);
   const [alertDialog, setAlertDialog] = useState<{
     key: string;
     label: string;
   } | null>(null);
   const [monthOpen, setMonthOpen] = useState(false);
+  const monthOpenRef = useRef(false);
+  monthOpenRef.current = monthOpen;
+  // Menu Al-Qur'an tetap terpasang sesudah pertama dibuka, dan
+  // disiapkan diam-diam sesudah Beranda tampil. Akar nyendat dan
+  // tampilan dobel di video Yaff: tiap pindah ke Al-Qur'an
+  // komponennya dibuat ulang, tujuh query SQLite jalan lagi,
+  // layar "Membuka data lokal..." tampil kosong, lalu daftar 114
+  // surah muncul sekaligus sementara transisi kepala dan
+  // indikator navigasi membeku di tengah jalan. Sekarang pindah
+  // menu tinggal menampilkan yang sudah jadi.
+  const [quranMounted, setQuranMounted] = useState(false);
   const [monthOffset, setMonthOffset] = useState(0);
   const [monthDays, setMonthDays] = useState<PrayerDay[]>([]);
   const [monthLoading, setMonthLoading] = useState(false);
@@ -522,6 +533,13 @@ export default function App() {
     media.addEventListener("change", apply);
     return () => media.removeEventListener("change", apply);
   }, [settings]);
+
+  // Siapkan menu Al-Qur'an di latar sesudah cat pertama Beranda,
+  // supaya ketukan pertama ke Al-Qur'an juga langsung tampil.
+  useEffect(() => {
+    const timer = window.setTimeout(() => setQuranMounted(true), 900);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   // Hitung mundur salat granularitasnya menit. Timer tiap detik dulu
   // me-render ulang seluruh aplikasi termasuk halaman baca, itu sumber
@@ -702,7 +720,9 @@ export default function App() {
   useEffect(() => {
     let remove: (() => Promise<void>) | undefined;
     CapacitorApp.addListener("backButton", () => {
-      if (ibadahOpenRef.current) {
+      if (monthOpenRef.current) {
+        setMonthOpen(false);
+      } else if (ibadahOpenRef.current) {
         setIbadahOpen(false);
       } else if (qiblaOpenRef.current) {
         setQiblaOpen(false);
@@ -723,7 +743,7 @@ export default function App() {
     updateUi({ tab });
   }, [tab, updateUi]);
 
-  const scrolledRef = useRef(false);
+  const headerShrunkRef = useRef(false);
   const navCollapsedRef = useRef(false);
   // Navigasi hanya ciut dari gestur geser pengguna beneran, bukan
   // dari event scroll apa pun. Event scroll juga datang dari muat
@@ -746,14 +766,15 @@ export default function App() {
   // padahal halaman itu belum digeser sama sekali.
   useLayoutEffect(() => {
     lastScrollTopRef.current = 0;
-    scrolledRef.current = false;
+    headerShrunkRef.current = false;
     navCollapsedRef.current = false;
     gestureRef.current = { touching: false, lastY: 0, down: 0, up: 0 };
-    setScrolled(false);
-    setHeaderPinned(false);
+    setHeaderShrunk(false);
     setNavCollapsed(false);
     contentRef.current?.scrollTo({ top: 0 });
+    if (tab === "quran") setQuranMounted(true);
     if (tab !== "quran") setReaderOpen(false);
+    if (tab !== "salat") setMonthOpen(false);
     if (tab !== "home") {
       setIbadahOpen(false);
       setQiblaOpen(false);
@@ -766,6 +787,12 @@ export default function App() {
     setNavCollapsed(value);
   };
 
+  const setHeaderShrunkBoth = (value: boolean) => {
+    if (headerShrunkRef.current === value) return;
+    headerShrunkRef.current = value;
+    setHeaderShrunk(value);
+  };
+
   // Akumulasi jarak geser pengguna. Ciut hanya sesudah geser turun
   // beneran cukup jauh dan halaman sudah turun, buka lagi sesudah
   // geser naik. Sentuhan kecil atau layout berubah tidak cukup.
@@ -776,14 +803,17 @@ export default function App() {
     if (scrollDelta > 0) {
       gesture.down += scrollDelta;
       gesture.up = 0;
+      if (gesture.down > 32 && top > 60) setHeaderShrunkBoth(true);
       if (gesture.down > 56 && top > 120) {
         setNavCollapsedBoth(true);
-        setHeaderPinned(false);
       }
     } else if (scrollDelta < 0) {
       gesture.up += -scrollDelta;
       gesture.down = 0;
-      if (gesture.up > 24) setNavCollapsedBoth(false);
+      if (gesture.up > 24) {
+        setNavCollapsedBoth(false);
+        setHeaderShrunkBoth(false);
+      }
     }
   };
 
@@ -826,14 +856,9 @@ export default function App() {
 
   const handleContentScroll = (event: UIEvent<HTMLElement>) => {
     const top = event.currentTarget.scrollTop;
-    const nextScrolled = top > 24;
-    if (nextScrolled !== scrolledRef.current) {
-      scrolledRef.current = nextScrolled;
-      setScrolled(nextScrolled);
-    }
     if (top < 80) {
       setNavCollapsedBoth(false);
-      setHeaderPinned(false);
+      setHeaderShrunkBoth(false);
     }
     lastScrollTopRef.current = top;
   };
@@ -995,6 +1020,7 @@ export default function App() {
   // Sekarang subhalaman selalu ditutup, menu sama pun kembali ke
   // isi menu itu.
   const goTab = (next: Tab) => {
+    setMonthOpen(false);
     setIbadahOpen(false);
     setQiblaOpen(false);
     setContinueOpen(false);
@@ -1158,17 +1184,8 @@ export default function App() {
       <header
         className={`header${tab !== "home" || qiblaOpen || ibadahOpen ? " header-compact" : ""}${
           readerOpen ? " header-hidden" : ""
-        }${scrolled && !headerPinned ? " header-shrunk" : ""}`}
+        }${headerShrunk ? " header-shrunk" : ""}`}
         aria-hidden={readerOpen}
-        role={scrolled && !headerPinned && !readerOpen ? "button" : undefined}
-        aria-label={
-          scrolled && !headerPinned && !readerOpen
-            ? "Buka kepala Alqurany"
-            : undefined
-        }
-        onClick={() => {
-          if (scrolled && !headerPinned) setHeaderPinned(true);
-        }}
       >
         <span className="header-bg glass" aria-hidden="true" />
         <span className="header-inner">
@@ -1179,7 +1196,7 @@ export default function App() {
 
       <main
         ref={contentRef}
-        className={`content${readerOpen ? " content-reader" : ""}${
+        className={`content${readerOpen && tab === "quran" ? " content-reader" : ""}${
           tab === "home" || (tab === "salat" && !monthOpen)
             ? " content-fit"
             : ""
@@ -1202,6 +1219,29 @@ export default function App() {
         }}
         onWheel={(event) => noteUserScroll(event.deltaY)}
       >
+        {quranMounted || tab === "quran" ? (
+          <div
+            className={`tab-pane${tab === "quran" ? "" : " tab-pane-hidden"}`}
+            aria-hidden={tab !== "quran"}
+          >
+            <Quran
+              active={tab === "quran"}
+              reciterId={settings.reciterId}
+              tajweedEnabled={settings.tajweedEnabled}
+              arabicFontSize={settings.arabicFontSize}
+              translationFontSize={settings.translationFontSize}
+              showTranslation={settings.showTranslation}
+              onReaderOpenChange={setReaderOpen}
+              openTarget={openTarget}
+              onOpenTargetDone={handleOpenTargetDone}
+              onLastReadChange={handleQuranLastReadChange}
+              onMarkReadDone={handleMarkReadDone}
+              initialListMode={uiState.listMode}
+              initialReader={uiState.reader}
+              onPositionChange={updateUi}
+            />
+          </div>
+        ) : null}
         {tab === "home" && ibadahOpen ? (
           <section className="page page-fit tasbih-page" aria-label="Tasbih">
             <div className="subpage-head tasbih-page-head">
@@ -1459,37 +1499,118 @@ export default function App() {
               </div>
             ) : null}
           </section>
-        ) : tab === "quran" ? (
-          <Quran
-            reciterId={settings.reciterId}
-            tajweedEnabled={settings.tajweedEnabled}
-            arabicFontSize={settings.arabicFontSize}
-            translationFontSize={settings.translationFontSize}
-            showTranslation={settings.showTranslation}
-            onReaderOpenChange={setReaderOpen}
-            openTarget={openTarget}
-            onOpenTargetDone={handleOpenTargetDone}
-            onLastReadChange={handleQuranLastReadChange}
-            onMarkReadDone={handleMarkReadDone}
-            initialListMode={uiState.listMode}
-            initialReader={uiState.reader}
-            onPositionChange={updateUi}
-          />
+        ) : tab === "quran" ? null : tab === "salat" && monthOpen ? (
+          <section className="page month-page" aria-label="Jadwal bulanan">
+            <div className="subpage-head">
+              <button
+                type="button"
+                className="subpage-back"
+                onClick={() => setMonthOpen(false)}
+                aria-label="Kembali ke Jadwal Shalat"
+              >
+                ‹
+              </button>
+              <h1 className="page-title salat-title">Jadwal Bulanan</h1>
+            </div>
+            {hasPrayerLocation ? (
+              <div className="card month-card">
+                <div className="month-titlebar">
+                  <h2 className="month-title">
+                    {new Intl.DateTimeFormat("id-ID", {
+                      month: "long",
+                      year: "numeric",
+                    }).format(
+                      new Date(now.getFullYear(), now.getMonth() + monthOffset, 1),
+                    )}
+                  </h2>
+                </div>
+                <div className="month-head">
+                  <button
+                    type="button"
+                    className="month-nav"
+                    onClick={() => setMonthOffset((value) => value - 1)}
+                  >
+                    ‹ Bulan Lalu
+                  </button>
+                  <button
+                    type="button"
+                    className="month-nav"
+                    onClick={() => setMonthOffset((value) => value + 1)}
+                  >
+                    Bulan Depan ›
+                  </button>
+                </div>
+                {monthLoading ? (
+                  <p className="card-text">Memuat jadwal bulanan...</p>
+                ) : monthError ? (
+                  <p className="card-text">{monthError}</p>
+                ) : (
+                  <MonthZoom key={monthOffset}>
+                    <table className="month-table">
+                      <thead>
+                        <tr>
+                          <th>Tgl</th>
+                          <th>Hijriah</th>
+                          <th>Imsak</th>
+                          <th>Subuh</th>
+                          <th>Terbit</th>
+                          <th>Zuhur</th>
+                          <th>Asar</th>
+                          <th>Magrib</th>
+                          <th>Isya</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {monthDays.map((day) => {
+                          const date = new Date(`${day.dateKey}T00:00:00`);
+                          const isToday =
+                            monthOffset === 0 && date.getDate() === now.getDate();
+                          const timeOf = (key: string) =>
+                            day.times.find((time) => time.key === key)?.time ??
+                            "-";
+                          return (
+                            <tr key={day.dateKey} className={isToday ? "month-today" : ""}>
+                              <td>
+                                {new Intl.DateTimeFormat("id-ID", {
+                                  weekday: "short",
+                                }).format(date)}{" "}
+                                {date.getDate()}
+                              </td>
+                              <td>
+                                {day.hijriLabel
+                                  ? day.hijriLabel.replace(/ \d{4} H$/, "")
+                                  : "-"}
+                              </td>
+                              <td>{timeOf("Imsak")}</td>
+                              <td>{timeOf("Fajr")}</td>
+                              <td>{timeOf("Sunrise")}</td>
+                              <td>{timeOf("Dhuhr")}</td>
+                              <td>{timeOf("Asr")}</td>
+                              <td>{timeOf("Maghrib")}</td>
+                              <td>{timeOf("Isha")}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </MonthZoom>
+                )}
+              </div>
+            ) : (
+              <p className="card-text">Pilih wilayah dulu di Jadwal Shalat.</p>
+            )}
+          </section>
         ) : tab === "salat" ? (
-          <section
-            className={`page${monthOpen ? "" : " page-fit salat-page"}`}
-            aria-label="Jadwal shalat"
-          >
+          <section className="page page-fit salat-page" aria-label="Jadwal shalat">
             <div className="salat-head">
               <h1 className="page-title salat-title">Jadwal Shalat</h1>
-              <div className="salat-head-actions glass">
+              <div className="salat-head-actions">
                 <button
                   type="button"
                   className="salat-head-button"
                   aria-label="Jadwal bulanan"
-                  aria-expanded={monthOpen}
                   disabled={!hasPrayerLocation}
-                  onClick={() => setMonthOpen((value) => !value)}
+                  onClick={() => setMonthOpen(true)}
                 >
                   <CalendarIcon />
                 </button>
@@ -1618,100 +1739,6 @@ export default function App() {
               ) : null}
             </div>
 
-
-            {monthOpen && hasPrayerLocation ? (
-              <div className="card month-card">
-                <div className="month-titlebar">
-                  <button
-                    type="button"
-                    className="month-close"
-                    aria-label="Tutup jadwal bulanan"
-                    onClick={() => setMonthOpen(false)}
-                  >
-                    ‹
-                  </button>
-                  <h2 className="month-title">
-                    {new Intl.DateTimeFormat("id-ID", {
-                      month: "long",
-                      year: "numeric",
-                    }).format(
-                      new Date(now.getFullYear(), now.getMonth() + monthOffset, 1),
-                    )}
-                  </h2>
-                </div>
-                <div className="month-head">
-                  <button
-                    type="button"
-                    className="month-nav"
-                    onClick={() => setMonthOffset((value) => value - 1)}
-                  >
-                    ‹ Bulan Lalu
-                  </button>
-                  <button
-                    type="button"
-                    className="month-nav"
-                    onClick={() => setMonthOffset((value) => value + 1)}
-                  >
-                    Bulan Depan ›
-                  </button>
-                </div>
-                {monthLoading ? (
-                  <p className="card-text">Memuat jadwal bulanan...</p>
-                ) : monthError ? (
-                  <p className="card-text">{monthError}</p>
-                ) : (
-                  <MonthZoom key={monthOffset}>
-                    <table className="month-table">
-                      <thead>
-                        <tr>
-                          <th>Tgl</th>
-                          <th>Hijriah</th>
-                          <th>Imsak</th>
-                          <th>Subuh</th>
-                          <th>Terbit</th>
-                          <th>Zuhur</th>
-                          <th>Asar</th>
-                          <th>Magrib</th>
-                          <th>Isya</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {monthDays.map((day) => {
-                          const date = new Date(`${day.dateKey}T00:00:00`);
-                          const isToday =
-                            monthOffset === 0 && date.getDate() === now.getDate();
-                          const timeOf = (key: string) =>
-                            day.times.find((time) => time.key === key)?.time ??
-                            "-";
-                          return (
-                            <tr key={day.dateKey} className={isToday ? "month-today" : ""}>
-                              <td>
-                                {new Intl.DateTimeFormat("id-ID", {
-                                  weekday: "short",
-                                }).format(date)}{" "}
-                                {date.getDate()}
-                              </td>
-                              <td>
-                                {day.hijriLabel
-                                  ? day.hijriLabel.replace(/ \d{4} H$/, "")
-                                  : "-"}
-                              </td>
-                              <td>{timeOf("Imsak")}</td>
-                              <td>{timeOf("Fajr")}</td>
-                              <td>{timeOf("Sunrise")}</td>
-                              <td>{timeOf("Dhuhr")}</td>
-                              <td>{timeOf("Asr")}</td>
-                              <td>{timeOf("Maghrib")}</td>
-                              <td>{timeOf("Isha")}</td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </MonthZoom>
-                )}
-              </div>
-            ) : null}
 
             {alertDialog ? (
               <div

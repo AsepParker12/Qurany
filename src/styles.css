@@ -3657,10 +3657,14 @@ textarea {
    kiri di screenshot: isi flex pemutar lebih lebar dari layar
    sehingga kotaknya meluber ke kiri dan kanan. */
 .mini-player {
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 74px);
-  width: 100%;
-  max-width: 100%;
-  margin-inline: 0;
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 92px);
+  z-index: 5;
+  width: auto;
+  max-width: 640px;
+  margin: 0 auto;
   padding: 10px 12px;
   gap: 7px;
 }
@@ -4328,4 +4332,123 @@ textarea {
 }
 .header-shrunk.header-hidden {
   pointer-events: none;
+}
+
+/* Koreksi Yaff 15 Des 2026 malam sesudah 0.22.0: pindah menu
+   Al-Qur'an tidak nyendat dan tidak dobel, judul Jadwal Shalat
+   normal tidak melayang, kalender menu sendiri, Terakhir baca
+   dua baris di bawah judul tanpa pill. */
+
+/* Menu Al-Qur'an tetap terpasang, disembunyikan saat menu lain
+   dibuka. display contents supaya tata letak halamannya sama
+   seperti sebelumnya. */
+.tab-pane {
+  display: contents;
+}
+.tab-pane-hidden {
+  display: none;
+}
+
+/* Judul Jadwal Shalat dan ikonnya normal saja di atas kartu
+   hitam: tidak lengket, tidak melayang, tanpa kapsul kaca,
+   jadi tidak menimpa kartu pas halaman bergerak. */
+.salat-head {
+  position: static;
+  z-index: auto;
+  min-height: 48px;
+  margin: 2px 4px 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.salat-head .salat-title {
+  font-size: 28px;
+}
+.salat-head-actions {
+  position: static;
+  margin: 0;
+  padding: 0;
+  gap: 6px;
+  background: none;
+  border: none;
+}
+.salat-head-button {
+  width: 44px;
+  height: 44px;
+  background: rgba(154, 138, 112, 0.2);
+}
+
+/* Kalender jadwal bulanan halaman sendiri seperti masuk menu
+   baru: tombol kembali di atas kiri, tabel di bawahnya, tidak
+   nempel di bawah jadwal harian. */
+.month-page {
+  gap: 12px;
+}
+.month-page .month-titlebar {
+  justify-content: center;
+}
+.month-page .month-titlebar .month-title {
+  text-align: center;
+}
+
+/* Judul Al-Qur'an dinaikkan, Terakhir baca tepat di bawahnya
+   dua baris tulisan biasa tanpa pill atau kartu. Khatam di
+   kanan diturunkan secukupnya supaya kepala Alqurany yang
+   melayang di kanan atas tidak menutupinya. */
+.quran-head {
+  margin-top: -24px;
+}
+.quran-title-wrap {
+  gap: 2px;
+}
+.quran-title-wrap .page-title {
+  margin: 0;
+  line-height: 1.1;
+}
+.quran-continue {
+  margin: 2px 0 0;
+  padding: 2px 0;
+  width: auto;
+  max-width: 100%;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  text-align: left;
+}
+.quran-continue:active {
+  transform: none;
+  opacity: 0.65;
+}
+.quran-continue-line {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.quran-continue-sub {
+  display: block;
+  margin-top: 1px;
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.quran-head .khatam-compact {
+  margin-top: 38px;
+}
+
+/* Tombol kecil kepala Alqurany tidak bisa dipencet. Membesar
+   lagi sendiri pas scroll ke atas, menyusut pas scroll ke
+   bawah, diatur gestur scroll di App. */
+.header,
+.header-shrunk {
+  pointer-events: none;
+  cursor: default;
 }
