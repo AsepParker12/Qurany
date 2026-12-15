@@ -75,23 +75,23 @@ jobs:
         run: gradle assembleDebug --stacktrace
 
       - name: Siapkan APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk qurany-0.12.0-debug.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk qurany-0.13.0-debug.apk
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: qurany-0.12.0-debug
-          path: qurany-0.12.0-debug.apk
+          name: qurany-0.13.0-debug
+          path: qurany-0.13.0-debug.apk
 
-      - name: Terbitkan ke Release v0.12.0-debug
+      - name: Terbitkan ke Release v0.13.0-debug
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view v0.12.0-debug >/dev/null 2>&1; then
-            gh release upload v0.12.0-debug qurany-0.12.0-debug.apk --clobber
+          if gh release view v0.13.0-debug >/dev/null 2>&1; then
+            gh release upload v0.13.0-debug qurany-0.13.0-debug.apk --clobber
           else
-            gh release create v0.12.0-debug qurany-0.12.0-debug.apk \
+            gh release create v0.13.0-debug qurany-0.13.0-debug.apk \
               --prerelease \
-              --title "Alqurany 0.12.0 Kiblat dan cari ayat (APK debug)" \
-              --notes "APK debug 0.12.0: kompas kiblat di menu Salat, cari ayat Arab latin arti Indonesia offline, ketuk hasil lompat ke ayat."
+              --title "Alqurany 0.13.0 Tasbih dan khatam (APK debug)" \
+              --notes "APK debug 0.13.0: tasbih target 33 99 100 bebas, khatam progres dari tanda terakhir dibaca, akses cepat Beranda."
           fi
