@@ -15,6 +15,14 @@ import {
   type LastRead,
 } from "../lib/db";
 import {
+  applyTajweedSpans,
+  buildLegend,
+  loadTajweedBundle,
+  IZHAR_NOTE,
+  TAJWEED_RULE_INFO,
+  type TajweedBundle,
+} from "../lib/tajweed";
+import {
   countsComplete,
   parseVerseKey,
   type Chapter,
@@ -28,6 +36,8 @@ export interface ReaderTarget {
 }
 
 interface QuranProps {
+  tajweedEnabled: boolean;
+  onTajweedChange: (enabled: boolean) => void;
   arabicFontSize: number;
   translationFontSize: number;
   onFontSize: (arabic: number, translation: number) => void;
@@ -43,6 +53,8 @@ type View =
 const PAGE_SIZE = 40;
 
 export default function Quran({
+  tajweedEnabled,
+  onTajweedChange,
   arabicFontSize,
   translationFontSize,
   onFontSize,
@@ -140,6 +152,8 @@ export default function Quran({
         chapter={chapter ?? null}
         initialVerse={view.verse}
         translationId={translationId}
+        tajweedEnabled={tajweedEnabled}
+        onTajweedChange={onTajweedChange}
         arabicFontSize={arabicFontSize}
         translationFontSize={translationFontSize}
         onFontSize={onFontSize}
@@ -369,6 +383,8 @@ function Reader({
   chapter,
   initialVerse,
   translationId,
+  tajweedEnabled,
+  onTajweedChange,
   arabicFontSize,
   translationFontSize,
   onFontSize,
@@ -380,6 +396,8 @@ function Reader({
   chapter: Chapter | null;
   initialVerse: number;
   translationId: number | null;
+  tajweedEnabled: boolean;
+  onTajweedChange: (enabled: boolean) => void;
   arabicFontSize: number;
   translationFontSize: number;
   onFontSize: (arabic: number, translation: number) => void;
@@ -394,6 +412,28 @@ function Reader({
   const [bookmarks, setBookmarks] = useState<Set<string>>(new Set());
   const [jump, setJump] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
+  const [tajweed, setTajweed] = useState<TajweedBundle | null>(null);
+  const [legendOpen, setLegendOpen] = useState(false);
+  const [explainRule, setExplainRule] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!tajweedEnabled || tajweed) return;
+    let active = true;
+    void loadTajweedBundle().then((bundle) => {
+      if (active) setTajweed(bundle);
+    });
+    return () => {
+      active = false;
+    };
+  }, [tajweedEnabled, tajweed]);
+
+  const legend = useMemo(() => {
+    if (!tajweedEnabled || !tajweed) return [];
+    return buildLegend(
+      verses.map((verse) => tajweed.verses[verse.verse_key] ?? []),
+      tajweed.rules,
+    );
+  }, [tajweedEnabled, tajweed, verses]);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const scrolledRef = useRef(false);
 
@@ -553,6 +593,72 @@ function Reader({
             Lompat
           </button>
         </div>
+        <div className="tajweed-controls">
+          <button
+            type="button"
+            className="secondary-button"
+            role="switch"
+            aria-checked={tajweedEnabled}
+            onClick={() => onTajweedChange(!tajweedEnabled)}
+          >
+            Tajwid berwarna: {tajweedEnabled ? "nyala" : "mati"}
+          </button>
+          {tajweedEnabled && legend.length > 0 ? (
+            <button
+              type="button"
+              className="secondary-button"
+              aria-expanded={legendOpen}
+              onClick={() => setLegendOpen(!legendOpen)}
+            >
+              {legendOpen ? "Tutup legenda" : "Legenda warna"}
+            </button>
+          ) : null}
+        </div>
+        {tajweedEnabled && legendOpen && legend.length > 0 ? (
+          <div className="tajweed-legend">
+            <p className="card-text">
+              Warna di surah ini. Ketuk untuk penjelasan, atau ketuk langsung
+              bagian berwarna di ayat.
+            </p>
+            <ul className="legend-list">
+              {legend.map((entry) => (
+                <li key={entry.rule}>
+                  <button
+                    type="button"
+                    className="legend-item"
+                    onClick={() => setExplainRule(entry.rule)}
+                  >
+                    <span
+                      className={`legend-swatch tj-${entry.rule}`}
+                      aria-hidden="true"
+                    />
+                    {entry.name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p className="card-text">{IZHAR_NOTE}</p>
+          </div>
+        ) : null}
+        {explainRule ? (
+          <div className="tajweed-explain" role="status">
+            <p className="card-text">
+              <strong>
+                {TAJWEED_RULE_INFO[explainRule]?.name ?? explainRule}
+              </strong>
+              {". "}
+              {TAJWEED_RULE_INFO[explainRule]?.explanation ??
+                "Tanda ini datang dari data tajwid cpfair/quran-tajweed."}
+            </p>
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => setExplainRule(null)}
+            >
+              Tutup penjelasan
+            </button>
+          </div>
+        ) : null}
         {notice ? <p className="card-text">{notice}</p> : null}
       </div>
 
@@ -595,7 +701,25 @@ function Reader({
                 dir="rtl"
                 style={{ fontSize: arabicFontSize }}
               >
-                {verse.text_uthmani}
+                {tajweedEnabled && tajweed
+                  ? applyTajweedSpans(
+                      verse.text_uthmani,
+                      tajweed.verses[verse.verse_key] ?? [],
+                      tajweed.rules,
+                    ).map((segment, index) =>
+                      segment.rule ? (
+                        <span
+                          key={index}
+                          className={`tj tj-${segment.rule}`}
+                          onClick={() => setExplainRule(segment.rule)}
+                        >
+                          {segment.text}
+                        </span>
+                      ) : (
+                        <span key={index}>{segment.text}</span>
+                      ),
+                    )
+                  : verse.text_uthmani}
               </p>
               {verse.translation ? (
                 <p

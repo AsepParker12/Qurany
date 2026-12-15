@@ -1,18 +1,18 @@
-// Tajwid berwarna tahap 3.
+// Tajwid berwarna di atas teks bundel Kemenag.
 //
-// Satu-satunya sumber tanda tajwid adalah field text_uthmani_tajweed per
-// kata dari quran_core:1, hasil Content Sync Quran Foundation. Formatnya
-// teks Utsmani dengan tag <tajweed class=nama_hukum>...</tajweed> dan
-// <span class=end>...</span> untuk penanda akhir ayat, sesuai dokumentasi
-// resmi Quran Foundation. File ini hanya membaca tag yang sudah ada di
-// data. Ia tidak menentukan hukum tajwid sendiri, tidak menambah kategori,
-// dan tidak mengubah satu karakter pun dari teks sumber: menggabungkan
-// semua segmen hasil parse menghasilkan teks yang sama persis dengan teks
-// sumber tanpa tag-nya. Itu dibuktikan di tajweed.test.ts.
+// Sumber tanda: anotasi cpfair/quran-tajweed (CC BY 4.0) yang dipetakan
+// dan diverifikasi huruf per huruf ke teks Kemenag oleh
+// scripts/build-tajweed.mjs. Hasilnya public/data/tajweed-bundle.json,
+// berisi per ayat daftar span [start, end, indeks hukum] dengan indeks
+// karakter ke teks Arab bundel. File ini hanya membaca span yang sudah
+// terverifikasi itu. Ia tidak menentukan hukum tajwid sendiri, tidak
+// menambah kategori, dan tidak mengubah teks: menggabungkan semua segmen
+// hasil applyTajweedSpans menghasilkan teks ayat yang sama persis. Itu
+// dibuktikan di tajweed.test.ts.
 
 export interface TajweedSegment {
   text: string;
-  /** Nama class dari data, misalnya "ghunnah". Null untuk teks biasa. */
+  /** Nama hukum dari data cpfair, misalnya "ghunnah". Null untuk teks biasa. */
   rule: string | null;
 }
 
@@ -23,80 +23,84 @@ export interface TajweedRuleInfo {
   explanation: string;
 }
 
-// Nama dan penjelasan untuk class yang dikenal dari data Quran Foundation.
-// Class yang tidak ada di daftar ini tetap diwarnai dan tetap masuk legenda
-// dengan nama class apa adanya, karena legenda mengikuti data, bukan daftar
-// ini. Daftar ini hanya memberi nama Indonesia dan penjelasan.
+// Nama dan penjelasan untuk hukum yang ada di data cpfair. Hukum yang
+// tidak ada di daftar ini tetap diwarnai dan tetap masuk legenda dengan
+// nama apa adanya, karena legenda mengikuti data, bukan daftar ini.
 export const TAJWEED_RULE_INFO: Record<string, TajweedRuleInfo> = {
-  ham_wasl: {
+  hamzat_wasl: {
     name: "Hamzah washal",
     explanation:
       "Hamzah ini dibaca kalau kamu mulai membaca dari kata ini, dan dilewati kalau bacaan disambung dari kata sebelumnya.",
   },
-  laam_shamsiyah: {
+  lam_shamsiyyah: {
     name: "Lam syamsiah",
     explanation:
       "Lam pada kata sandang ini tidak dibaca. Bunyinya masuk ke huruf sesudahnya, yang ditandai tasydid.",
   },
-  slnt: {
+  silent: {
     name: "Huruf tidak dibaca",
     explanation:
       "Huruf ini tertulis di mushaf, tetapi tidak dibunyikan saat dibaca.",
   },
-  madda_normal: {
+  madd_2: {
     name: "Mad asli",
     explanation: "Panjangkan bunyinya dua harakat, tidak lebih.",
   },
-  madda_permissible: {
+  madd_munfasil: {
     name: "Mad jaiz munfasil",
     explanation:
       "Huruf mad di akhir kata bertemu hamzah di awal kata berikutnya. Panjangnya boleh dua, empat, atau lima harakat, pilih satu dan konsisten.",
   },
-  madda_obligatory: {
+  madd_muttasil: {
     name: "Mad wajib muttasil",
     explanation:
       "Huruf mad bertemu hamzah dalam satu kata. Panjangkan empat atau lima harakat.",
   },
-  madda_necessary: {
+  madd_6: {
     name: "Mad lazim",
     explanation: "Panjangkan enam harakat. Ini mad yang paling panjang.",
   },
-  qalaqah: {
+  madd_246: {
+    name: "Mad aridh lissukun",
+    explanation:
+      "Huruf mad sebelum huruf terakhir yang disukunkan karena berhenti. Kalau berhenti di sini, panjangkan dua, empat, atau enam harakat. Kalau disambung, baca dua harakat seperti biasa.",
+  },
+  qalqalah: {
     name: "Qalqalah",
     explanation:
       "Huruf ini dipantulkan bunyinya, jangan ditahan dan jangan diberi harakat tambahan.",
   },
-  ikhafa: {
+  ikhfa: {
     name: "Ikhfa",
     explanation:
       "Nun sukun atau tanwin dibaca samar sambil berdengung sebelum huruf berikutnya, lidah tidak menempel penuh.",
   },
-  ikhafa_shafawi: {
+  ikhfa_shafawi: {
     name: "Ikhfa syafawi",
     explanation:
       "Mim sukun bertemu ba. Bibir dirapatkan ringan sambil berdengung, bunyi mim-nya samar.",
   },
-  idgham_ghunnah: {
+  idghaam_ghunnah: {
     name: "Idgham bighunnah",
     explanation:
       "Nun sukun atau tanwin masuk ke huruf berikutnya sambil berdengung dua harakat.",
   },
-  idgham_wo_ghunnah: {
+  idghaam_no_ghunnah: {
     name: "Idgham bilaghunnah",
     explanation:
       "Nun sukun atau tanwin masuk penuh ke huruf berikutnya, tanpa dengung.",
   },
-  idgham_shafawi: {
+  idghaam_shafawi: {
     name: "Idgham mimi",
     explanation:
       "Mim sukun bertemu mim. Keduanya dilebur jadi satu bunyi mim sambil berdengung.",
   },
-  idgham_mutajanisayn: {
+  idghaam_mutajanisayn: {
     name: "Idgham mutajanisain",
     explanation:
       "Dua huruf yang makhrajnya sama bertemu. Huruf pertama masuk ke huruf kedua.",
   },
-  idgham_mutaqaribayn: {
+  idghaam_mutaqaribayn: {
     name: "Idgham mutaqaribain",
     explanation:
       "Dua huruf yang makhrajnya berdekatan bertemu. Huruf pertama masuk ke huruf kedua.",
@@ -113,61 +117,80 @@ export const TAJWEED_RULE_INFO: Record<string, TajweedRuleInfo> = {
   },
 };
 
-/** Penanda akhir ayat dari data, bukan hukum tajwid. */
-export const END_MARKER_CLASS = "end";
+export type TajweedSpan = [start: number, end: number, ruleIndex: number];
 
-const TAG_PATTERN = /<\/?([a-zA-Z][a-zA-Z0-9]*)(?:\s+class=([A-Za-z0-9_-]+))?\s*>/g;
+export interface TajweedBundle {
+  rules: string[];
+  verses: Record<string, TajweedSpan[]>;
+}
 
-function decodeEntities(text: string): string {
-  return text
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&amp;/g, "&");
+let bundlePromise: Promise<TajweedBundle | null> | null = null;
+
+/** Muat data tajwid bundel sekali. Gagal muat berarti tanpa warna, bukan error. */
+export function loadTajweedBundle(): Promise<TajweedBundle | null> {
+  bundlePromise ??= fetch("/data/tajweed-bundle.json")
+    .then(async (response) => {
+      if (!response.ok) return null;
+      const data = (await response.json()) as TajweedBundle;
+      if (!Array.isArray(data.rules) || typeof data.verses !== "object") {
+        return null;
+      }
+      return data;
+    })
+    .catch(() => null);
+  return bundlePromise;
 }
 
 /**
- * Parse satu kata teks tajwid dari data menjadi segmen teks dan hukumnya.
- * Karakter di luar tag dipertahankan apa adanya, urutannya tidak berubah.
- * Tag yang tidak dikenal atau tidak tertutup tidak membuang teks: isinya
- * tetap keluar sebagai segmen.
+ * Bagi teks ayat jadi segmen berwarna dan polos mengikuti span data.
+ * Span yang tumpang tindih dimenangkan span yang mulai paling akhir,
+ * lalu yang paling pendek, supaya hukum yang lebih khusus yang tampil.
+ * Teks hasil gabungan segmen sama persis dengan teks masukan.
  */
-export function parseTajweed(raw: string): TajweedSegment[] {
-  const segments: TajweedSegment[] = [];
-  const stack: (string | null)[] = [];
-  let lastIndex = 0;
+export function applyTajweedSpans(
+  text: string,
+  spans: TajweedSpan[],
+  rules: string[],
+): TajweedSegment[] {
+  const valid = spans.filter(
+    ([start, end, ruleIndex]) =>
+      start >= 0 && end > start && end <= text.length && rules[ruleIndex],
+  );
+  if (valid.length === 0) return [{ text, rule: null }];
 
-  const pushText = (text: string) => {
-    if (!text) return;
-    const rule = stack.length > 0 ? stack[stack.length - 1] : null;
-    const decoded = decodeEntities(text);
+  const boundaries = new Set<number>([0, text.length]);
+  for (const [start, end] of valid) {
+    boundaries.add(start);
+    boundaries.add(end);
+  }
+  const points = [...boundaries].sort((a, b) => a - b);
+  const segments: TajweedSegment[] = [];
+  for (let i = 0; i < points.length - 1; i++) {
+    const start = points[i];
+    const end = points[i + 1];
+    if (end <= start) continue;
+    let winner: TajweedSpan | null = null;
+    for (const span of valid) {
+      if (span[0] <= start && span[1] >= end) {
+        if (
+          !winner ||
+          span[0] > winner[0] ||
+          (span[0] === winner[0] && span[1] < winner[1])
+        ) {
+          winner = span;
+        }
+      }
+    }
+    const rule = winner ? rules[winner[2]] : null;
+    const piece = text.slice(start, end);
     const previous = segments[segments.length - 1];
     if (previous && previous.rule === rule) {
-      previous.text += decoded;
+      previous.text += piece;
     } else {
-      segments.push({ text: decoded, rule });
+      segments.push({ text: piece, rule });
     }
-  };
-
-  for (const match of raw.matchAll(TAG_PATTERN)) {
-    const [tag, , className] = match;
-    const index = match.index ?? 0;
-    pushText(raw.slice(lastIndex, index));
-    if (tag.startsWith("</")) {
-      stack.pop();
-    } else {
-      stack.push(className ?? null);
-    }
-    lastIndex = index + tag.length;
   }
-  pushText(raw.slice(lastIndex));
   return segments;
-}
-
-/** Teks polos hasil parse, untuk membuktikan tidak ada karakter yang hilang. */
-export function tajweedPlainText(segments: TajweedSegment[]): string {
-  return segments.map((segment) => segment.text).join("");
 }
 
 export interface TajweedLegendEntry {
@@ -177,26 +200,21 @@ export interface TajweedLegendEntry {
 }
 
 /**
- * Legenda dibangun dari class yang benar-benar muncul di data yang sedang
- * ditampilkan, urut sesuai kemunculan pertamanya. Hukum yang tidak
+ * Legenda dibangun dari hukum yang benar-benar muncul di span surah yang
+ * sedang dibuka, urut sesuai kemunculan pertamanya. Hukum yang tidak
  * ditandai data tidak masuk legenda sebagai warna. Izhar halqi dan izhar
  * syafawi termasuk yang tidak ditandai, jadi keduanya hanya dijelaskan
  * sebagai catatan, bukan diwarnai.
  */
 export function buildLegend(
-  words: { text_tajweed: string | null }[],
+  chapterSpans: TajweedSpan[][],
+  rules: string[],
 ): TajweedLegendEntry[] {
   const seen: string[] = [];
-  for (const word of words) {
-    if (!word.text_tajweed) continue;
-    for (const segment of parseTajweed(word.text_tajweed)) {
-      if (
-        segment.rule &&
-        segment.rule !== END_MARKER_CLASS &&
-        !seen.includes(segment.rule)
-      ) {
-        seen.push(segment.rule);
-      }
+  for (const spans of chapterSpans) {
+    for (const [, , ruleIndex] of spans) {
+      const rule = rules[ruleIndex];
+      if (rule && !seen.includes(rule)) seen.push(rule);
     }
   }
   return seen.map((rule) => {
@@ -206,10 +224,10 @@ export function buildLegend(
       name: info?.name ?? rule,
       explanation:
         info?.explanation ??
-        "Tanda ini datang dari data tajwid Quran Foundation. Penjelasan Indonesianya belum ada di Qurany, jadi namanya ditampilkan apa adanya dari data.",
+        "Tanda ini datang dari data tajwid cpfair/quran-tajweed. Penjelasan Indonesianya belum ada di Qurany, jadi namanya ditampilkan apa adanya dari data.",
     };
   });
 }
 
 export const IZHAR_NOTE =
-  "Izhar halqi dan izhar syafawi tidak ditandai warna di data Quran Foundation, jadi di Qurany keduanya juga tidak diwarnai. Nun sukun, tanwin, atau mim sukun yang tidak berwarna dan tidak masuk hukum lain dibaca jelas seperti biasa.";
+  "Izhar halqi dan izhar syafawi tidak ditandai warna di data tajwid, jadi di Qurany keduanya juga tidak diwarnai. Nun sukun, tanwin, atau mim sukun yang tidak berwarna dan tidak masuk hukum lain dibaca jelas seperti biasa.";

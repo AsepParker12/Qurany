@@ -1,10 +1,23 @@
+@font-face {
+  font-family: "LPMQ Isep Misbah";
+  src: url("/fonts/lpmq-isep-misbah.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
+  --arabic-font: "LPMQ Isep Misbah", "Amiri Quran", serif;
   --accent: #7a6a54;
   --deep: #4a3b2a;
   --gold: #c9a227;
   --radius: 28px;
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+:root[data-arabic-font="amiri"] {
+  --arabic-font: "Amiri Quran", "LPMQ Isep Misbah", serif;
 }
 
 :root[data-theme="light"] {
@@ -604,8 +617,9 @@ button {
 }
 
 .list-arabic {
+  font-family: var(--arabic-font);
   font-size: 22px;
-  line-height: 1.4;
+  line-height: 1.6;
 }
 
 .list-empty {
@@ -654,7 +668,9 @@ button {
 }
 
 .reader-arabic-name {
+  font-family: var(--arabic-font);
   font-size: 24px;
+  line-height: 1.6;
   color: var(--ink);
 }
 
@@ -725,9 +741,9 @@ button {
 
 .verse-arabic {
   margin: 0 0 16px;
-  line-height: 2.1;
+  line-height: 2.2;
   text-align: right;
-  font-family: "UthmanicHafs", "Traditional Arabic", "Amiri Quran", serif;
+  font-family: var(--arabic-font);
 }
 
 .verse-translation {
@@ -1153,39 +1169,41 @@ button.next-prayer-card:active {
   cursor: pointer;
 }
 
-.tj-end { color: var(--accent); }
-.tj-ham_wasl { color: #7d6c55; }
-.tj-laam_shamsiyah { color: #8d7a5f; }
-.tj-slnt { color: #a08c6d; }
-.tj-madda_normal { color: #b3402e; }
-.tj-madda_permissible { color: #c75b12; }
-.tj-madda_obligatory { color: #9c2b1e; }
-.tj-madda_necessary { color: #8e2a6b; }
-.tj-qalaqah { color: #1d6f8e; }
-.tj-ikhafa { color: #2e7d5b; }
-.tj-ikhafa_shafawi { color: #1f8a63; }
-.tj-idgham_ghunnah { color: #5b7a1e; }
-.tj-idgham_wo_ghunnah { color: #7a6514; }
-.tj-idgham_shafawi { color: #4e8a3a; }
-.tj-idgham_mutajanisayn { color: #6a4a9e; }
-.tj-idgham_mutaqaribayn { color: #845ec2; }
+.tj-unused-end { color: var(--accent); }
+.tj-hamzat_wasl { color: #7d6c55; }
+.tj-lam_shamsiyyah { color: #8d7a5f; }
+.tj-silent { color: #a08c6d; }
+.tj-madd_2 { color: #b3402e; }
+.tj-madd_munfasil { color: #c75b12; }
+.tj-madd_muttasil { color: #9c2b1e; }
+.tj-madd_6 { color: #8e2a6b; }
+.tj-madd_246 { color: #d97706; }
+.tj-qalqalah { color: #1d6f8e; }
+.tj-ikhfa { color: #2e7d5b; }
+.tj-ikhfa_shafawi { color: #1f8a63; }
+.tj-idghaam_ghunnah { color: #5b7a1e; }
+.tj-idghaam_no_ghunnah { color: #7a6514; }
+.tj-idghaam_shafawi { color: #4e8a3a; }
+.tj-idghaam_mutajanisayn { color: #6a4a9e; }
+.tj-idghaam_mutaqaribayn { color: #845ec2; }
 .tj-iqlab { color: #a86200; }
 .tj-ghunnah { color: #0f7a6d; }
 
-:root[data-theme="dark"] .tj-ham_wasl { color: #c4b096; }
-:root[data-theme="dark"] .tj-laam_shamsiyah { color: #d3be9f; }
-:root[data-theme="dark"] .tj-slnt { color: #b3a184; }
-:root[data-theme="dark"] .tj-madda_normal { color: #ff9a82; }
-:root[data-theme="dark"] .tj-madda_permissible { color: #ffb27a; }
-:root[data-theme="dark"] .tj-madda_obligatory { color: #ff8570; }
-:root[data-theme="dark"] .tj-madda_necessary { color: #f49ac8; }
-:root[data-theme="dark"] .tj-qalaqah { color: #7fd0f0; }
-:root[data-theme="dark"] .tj-ikhafa { color: #7fd8ae; }
-:root[data-theme="dark"] .tj-ikhafa_shafawi { color: #8fe8bc; }
-:root[data-theme="dark"] .tj-idgham_ghunnah { color: #c2e07f; }
-:root[data-theme="dark"] .tj-idgham_wo_ghunnah { color: #e6cf7a; }
-:root[data-theme="dark"] .tj-idgham_shafawi { color: #aede8f; }
-:root[data-theme="dark"] .tj-idgham_mutajanisayn { color: #cbb0f5; }
-:root[data-theme="dark"] .tj-idgham_mutaqaribayn { color: #dcc2ff; }
+:root[data-theme="dark"] .tj-hamzat_wasl { color: #c4b096; }
+:root[data-theme="dark"] .tj-lam_shamsiyyah { color: #d3be9f; }
+:root[data-theme="dark"] .tj-silent { color: #b3a184; }
+:root[data-theme="dark"] .tj-madd_2 { color: #ff9a82; }
+:root[data-theme="dark"] .tj-madd_munfasil { color: #ffb27a; }
+:root[data-theme="dark"] .tj-madd_muttasil { color: #ff8570; }
+:root[data-theme="dark"] .tj-madd_6 { color: #f49ac8; }
+:root[data-theme="dark"] .tj-madd_246 { color: #fbbf24; }
+:root[data-theme="dark"] .tj-qalqalah { color: #7fd0f0; }
+:root[data-theme="dark"] .tj-ikhfa { color: #7fd8ae; }
+:root[data-theme="dark"] .tj-ikhfa_shafawi { color: #8fe8bc; }
+:root[data-theme="dark"] .tj-idghaam_ghunnah { color: #c2e07f; }
+:root[data-theme="dark"] .tj-idghaam_no_ghunnah { color: #e6cf7a; }
+:root[data-theme="dark"] .tj-idghaam_shafawi { color: #aede8f; }
+:root[data-theme="dark"] .tj-idghaam_mutajanisayn { color: #cbb0f5; }
+:root[data-theme="dark"] .tj-idghaam_mutaqaribayn { color: #dcc2ff; }
 :root[data-theme="dark"] .tj-iqlab { color: #ffc266; }
 :root[data-theme="dark"] .tj-ghunnah { color: #6fe3d0; }

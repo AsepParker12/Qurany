@@ -22,3 +22,4 @@ public/assets/sql-wasm.wasm
 worker/node_modules/
 worker/.wrangler/
 worker/.dev.vars
+public/fonts/lpmq-isep-misbah.ttf

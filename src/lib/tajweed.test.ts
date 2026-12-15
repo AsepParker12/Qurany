@@ -1,93 +1,126 @@
 import { describe, expect, it } from "vitest";
+import quranBundleJson from "../../public/data/quran-bundle.json";
+import tajweedBundleJson from "../../public/data/tajweed-bundle.json";
 import {
+  applyTajweedSpans,
   buildLegend,
-  parseTajweed,
-  tajweedPlainText,
+  type TajweedBundle,
 } from "./tajweed";
 
-// Semua contoh di file ini data sintetis untuk menguji parser. Hurufnya
-// potongan acak berharakat, bukan ayat, dan tidak boleh dipakai sebagai
-// teks Al-Qur'an. Teks asli hanya datang dari Content Sync Quran
-// Foundation ke SQLite perangkat.
+// Data tajwid hasil scripts/build-tajweed.mjs: anotasi cpfair/quran-tajweed
+// (CC BY 4.0) dipetakan dan diverifikasi ke teks Kemenag bundel. Tes ini
+// membuktikan span-nya sah terhadap teks bundel yang benar-benar dikirim
+// dan render segmen tidak mengubah teks ayat.
 
-describe("parseTajweed", () => {
-  it("mempertahankan teks persis, termasuk harakat dan tatweel", () => {
-    const raw =
-      "بَ<tajweed class=ghunnah>نَّ</tajweed>ـٰا <tajweed class=qalaqah>قْ</tajweed>";
-    const segments = parseTajweed(raw);
-    expect(tajweedPlainText(segments)).toBe("بَنَّـٰا قْ");
+const tajweed = tajweedBundleJson as unknown as TajweedBundle & {
+  meta: { totalSpans: number; verifiedSpans: number; droppedSpans: number };
+};
+const quran = quranBundleJson as unknown as {
+  chapters: { n: number; verses: [string, string, string][] }[];
+};
+const verseText = new Map<string, string>();
+for (const chapter of quran.chapters) {
+  chapter.verses.forEach((verse, index) => {
+    verseText.set(`${chapter.n}:${index + 1}`, verse[0]);
+  });
+}
+
+describe("bundel tajwid cpfair terverifikasi", () => {
+  it("cakupan verifikasi di atas 99 persen dan semua hukum utama ada", () => {
+    expect(tajweed.meta.totalSpans).toBe(60057);
+    expect(tajweed.meta.verifiedSpans).toBeGreaterThan(59400);
+    expect(tajweed.meta.verifiedSpans + tajweed.meta.droppedSpans).toBe(
+      tajweed.meta.totalSpans,
+    );
+    for (const rule of [
+      "ghunnah",
+      "ikhfa",
+      "idghaam_ghunnah",
+      "iqlab",
+      "qalqalah",
+      "madd_2",
+      "madd_muttasil",
+      "madd_munfasil",
+      "madd_6",
+      "hamzat_wasl",
+      "lam_shamsiyyah",
+    ]) {
+      expect(tajweed.rules).toContain(rule);
+    }
+  });
+
+  it("semua span berada di dalam teks ayat bundel", () => {
+    let count = 0;
+    for (const [key, spans] of Object.entries(tajweed.verses)) {
+      const text = verseText.get(key);
+      expect(text, `ayat ${key} ada di bundel`).toBeDefined();
+      for (const [start, end, ruleIndex] of spans) {
+        count++;
+        expect(start).toBeGreaterThanOrEqual(0);
+        expect(end).toBeGreaterThan(start);
+        expect(end).toBeLessThanOrEqual(text!.length);
+        expect(tajweed.rules[ruleIndex]).toBeDefined();
+      }
+    }
+    expect(count).toBe(tajweed.meta.verifiedSpans);
+  });
+
+  it("render segmen mengembalikan teks ayat persis", () => {
+    for (const key of ["1:1", "1:2", "1:7", "2:255", "36:1", "114:6"]) {
+      const text = verseText.get(key)!;
+      const segments = applyTajweedSpans(
+        text,
+        tajweed.verses[key] ?? [],
+        tajweed.rules,
+      );
+      expect(segments.map((segment) => segment.text).join("")).toBe(text);
+    }
+  });
+
+  it("span tumpang tindih dimenangkan yang mulai paling akhir", () => {
+    const segments = applyTajweedSpans(
+      "abcdef",
+      [
+        [0, 4, 0],
+        [2, 6, 1],
+      ],
+      ["ghunnah", "ikhfa"],
+    );
     expect(segments).toEqual([
-      { text: "بَ", rule: null },
-      { text: "نَّ", rule: "ghunnah" },
-      { text: "ـٰا ", rule: null },
-      { text: "قْ", rule: "qalaqah" },
+      { text: "ab", rule: "ghunnah" },
+      { text: "cdef", rule: "ikhfa" },
     ]);
   });
 
-  it("tag berdempetan tidak menyisipkan atau membuang karakter", () => {
-    const raw =
-      "<tajweed class=ham_wasl>ٱ</tajweed><tajweed class=laam_shamsiyah>ل</tajweed>رَّ";
-    const segments = parseTajweed(raw);
-    expect(tajweedPlainText(segments)).toBe("ٱلرَّ");
-    expect(segments.map((segment) => segment.rule)).toEqual([
-      "ham_wasl",
-      "laam_shamsiyah",
-      null,
+  it("span tidak sah dibuang, teks tetap utuh", () => {
+    const segments = applyTajweedSpans(
+      "abc",
+      [
+        [-1, 2, 0],
+        [2, 9, 0],
+        [0, 2, 99],
+      ],
+      ["ghunnah"],
+    );
+    expect(segments).toEqual([{ text: "abc", rule: null }]);
+  });
+
+  it("legenda mengikuti hukum yang benar-benar muncul", () => {
+    const legend = buildLegend(
+      [
+        [
+          [0, 1, 0],
+          [2, 3, 1],
+          [4, 5, 0],
+        ],
+      ],
+      ["ghunnah", "hukum_baru"],
+    );
+    expect(legend.map((entry) => entry.rule)).toEqual([
+      "ghunnah",
+      "hukum_baru",
     ]);
-  });
-
-  it("penanda akhir ayat terbaca sebagai class end", () => {
-    const segments = parseTajweed("<span class=end>١</span>");
-    expect(segments).toEqual([{ text: "١", rule: "end" }]);
-  });
-
-  it("teks tanpa tag keluar utuh sebagai satu segmen biasa", () => {
-    expect(parseTajweed("بِسْمِ")).toEqual([{ text: "بِسْمِ", rule: null }]);
-  });
-
-  it("class yang belum dikenal tetap dipertahankan, tidak dibuang", () => {
-    const segments = parseTajweed("<tajweed class=hukum_baru>ب</tajweed>ا");
-    expect(segments).toEqual([
-      { text: "ب", rule: "hukum_baru" },
-      { text: "ا", rule: null },
-    ]);
-  });
-
-  it("tag tidak tertutup tidak membuang sisa teks", () => {
-    const segments = parseTajweed("بَ<tajweed class=ikhafa>نْسَ");
-    expect(tajweedPlainText(segments)).toBe("\u0628\u064e\u0646\u0652\u0633\u064e");
-    expect(segments[1]).toEqual({ text: "نْسَ", rule: "ikhafa" });
-  });
-
-  it("entitas HTML diurai tanpa mengubah huruf Arabnya", () => {
-    const segments = parseTajweed("ب &amp; ا");
-    expect(tajweedPlainText(segments)).toBe("ب & ا");
-  });
-});
-
-describe("buildLegend", () => {
-  it("hanya memuat hukum yang muncul di data, urut kemunculan pertama", () => {
-    const legend = buildLegend([
-      { text_tajweed: "<tajweed class=ghunnah>نَّ</tajweed>" },
-      { text_tajweed: "بَ<tajweed class=qalaqah>قْ</tajweed>" },
-      { text_tajweed: "<tajweed class=ghunnah>مَّ</tajweed>" },
-      { text_tajweed: "<span class=end>٢</span>" },
-      { text_tajweed: null },
-    ]);
-    expect(legend.map((entry) => entry.rule)).toEqual(["ghunnah", "qalaqah"]);
     expect(legend[0].name).toBe("Ghunnah");
-  });
-
-  it("class asing masuk legenda dengan nama apa adanya", () => {
-    const legend = buildLegend([
-      { text_tajweed: "<tajweed class=hukum_baru>ب</tajweed>" },
-    ]);
-    expect(legend).toHaveLength(1);
-    expect(legend[0].name).toBe("hukum_baru");
-  });
-
-  it("data kosong menghasilkan legenda kosong, bukan karangan", () => {
-    expect(buildLegend([])).toEqual([]);
-    expect(buildLegend([{ text_tajweed: "بِسْمِ" }])).toEqual([]);
+    expect(legend[1].name).toBe("hukum_baru");
   });
 });

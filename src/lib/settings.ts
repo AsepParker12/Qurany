@@ -2,11 +2,14 @@ import { Preferences } from "@capacitor/preferences";
 
 export type ThemeMode = "light" | "dark" | "system";
 export type ResolvedTheme = "light" | "dark";
+export type ArabicFont = "lpmq" | "amiri";
 
 export interface Settings {
   theme: ThemeMode;
   reduceTransparency: boolean;
   reduceMotion: boolean;
+  arabicFont: ArabicFont;
+  tajweedEnabled: boolean;
   arabicFontSize: number;
   translationFontSize: number;
   prayerCity: string;
@@ -17,6 +20,8 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: "system",
   reduceTransparency: false,
   reduceMotion: false,
+  arabicFont: "lpmq",
+  tajweedEnabled: true,
   arabicFontSize: 32,
   translationFontSize: 16,
   prayerCity: "Binjai",
@@ -66,6 +71,8 @@ function parseSettings(raw: string | null): Settings {
           : DEFAULT_SETTINGS.theme,
       reduceTransparency: parsed.reduceTransparency === true,
       reduceMotion: parsed.reduceMotion === true,
+      arabicFont: parsed.arabicFont === "amiri" ? "amiri" : "lpmq",
+      tajweedEnabled: parsed.tajweedEnabled !== false,
       arabicFontSize:
         typeof parsed.arabicFontSize === "number"
           ? Math.min(48, Math.max(24, parsed.arabicFontSize))

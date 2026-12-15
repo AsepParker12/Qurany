@@ -23,7 +23,7 @@ import {
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.5.0";
+const APP_VERSION = "0.5.1";
 
 function LogoMark() {
   return (
@@ -178,6 +178,7 @@ export default function App() {
         settings.reduceTransparency,
       );
       document.documentElement.classList.toggle("reduce-motion", settings.reduceMotion);
+      document.documentElement.dataset.arabicFont = settings.arabicFont;
     };
     apply();
     media.addEventListener("change", apply);
@@ -398,6 +399,8 @@ export default function App() {
           </section>
         ) : tab === "quran" ? (
           <Quran
+            tajweedEnabled={settings.tajweedEnabled}
+            onTajweedChange={(tajweedEnabled) => update({ tajweedEnabled })}
             arabicFontSize={settings.arabicFontSize}
             translationFontSize={settings.translationFontSize}
             onFontSize={(arabicFontSize, translationFontSize) =>
@@ -497,7 +500,13 @@ export default function App() {
                 Agama Republik Indonesia, diambil lewat EQuran.id
                 (equran.id/apidev) dan dibundel di aplikasi, jadi bisa dibaca
                 tanpa internet. Batas 30 juz dari metadata Tanzil Project,
-                lisensi CC BY, tanzil.net.
+                lisensi CC BY, tanzil.net. Font Arab bawaan LPMQ Isep Misbah
+                dari Lajnah Pentashihan Mushaf Al-Qur'an, Kementerian Agama
+                Republik Indonesia. Font pilihan Amiri Quran, lisensi SIL
+                Open Font License. Tanda tajwid berwarna dari anotasi
+                cpfair/quran-tajweed (github.com/cpfair/quran-tajweed),
+                lisensi CC BY 4.0, dipetakan dan diverifikasi huruf per
+                huruf ke teks Kemenag di aplikasi ini.
               </p>
             </div>
 
@@ -525,6 +534,51 @@ export default function App() {
                 ))}
               </div>
               <p className="card-text">Sistem mengikuti tema terang atau gelap HP kamu.</p>
+            </div>
+
+            <div className="card">
+              <h2 className="card-title">Bacaan</h2>
+              <p className="card-text">Font Arab untuk ayat dan nama surah.</p>
+              <div className="segmented segmented-2 glass" role="tablist" aria-label="Font Arab">
+                <span
+                  className="segmented-indicator"
+                  style={{
+                    transform: `translateX(${settings.arabicFont === "amiri" ? 100 : 0}%)`,
+                  }}
+                  aria-hidden="true"
+                />
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={settings.arabicFont === "lpmq"}
+                  className={`segmented-item${
+                    settings.arabicFont === "lpmq" ? " segmented-active" : ""
+                  }`}
+                  onClick={() => update({ arabicFont: "lpmq" })}
+                >
+                  LPMQ Isep Misbah
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={settings.arabicFont === "amiri"}
+                  className={`segmented-item${
+                    settings.arabicFont === "amiri" ? " segmented-active" : ""
+                  }`}
+                  onClick={() => update({ arabicFont: "amiri" })}
+                >
+                  Amiri Quran
+                </button>
+              </div>
+              <p className="card-text">
+                LPMQ Isep Misbah font resmi Mushaf Standar Indonesia.
+              </p>
+              <Toggle
+                label="Tajwid berwarna"
+                description="Warna hukum tajwid di halaman baca, ketuk bagian berwarna untuk penjelasan."
+                checked={settings.tajweedEnabled}
+                onChange={(tajweedEnabled) => update({ tajweedEnabled })}
+              />
             </div>
 
             <div className="card">
