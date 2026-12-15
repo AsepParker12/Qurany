@@ -10,11 +10,11 @@ dan Capacitor, dengan desain Liquid Glass yang tenang: kaca hanya di lapisan
 navigasi dan kontrol, area baca selalu solid dan kontras tinggi.
 
 Namanya Alqurany sejak 15 Des 2026, logo kubah kuning di atas rehal merah
-dengan bulan bintang di latar putih. Latar di dalam aplikasi pola heksagon
-oranye, biru, abu, dan hitam di putih versi ringan SVG lokal, tema
-mengikutinya: putih, oranye, biru, abu. Kartu dan area baca tetap solid
-supaya tulisan kebaca, pola hanya di latar. Tema gelap biru abu gelap
-dengan aksen oranye. Warna tajwid tidak ikut berubah.
+dengan bulan bintang di latar putih. Tema putih krem dengan aksen biru navy dan sentuhan oranye lembut,
+tanpa hijau dan emas. Pola heksagon di latar dibuat sangat tipis versi
+ringan SVG lokal supaya tenang dan tidak ramai. Kartu dan area baca
+tetap solid supaya tulisan kebaca, pola hanya di latar. Tema gelap navy
+gelap dengan aksen oranye lembut. Warna tajwid tidak ikut berubah.
 
 ## Status: 0.5.0, data bundel Kemenag
 
@@ -164,9 +164,10 @@ baru selalu mulai dari Beranda. Posisi tidak disimpan ke localStorage
 atau Preferences, sisa simpanan versi lama dibersihkan saat mulai.
 Terakhir baca dan bookmark tetap tersimpan di SQLite. Bar tahan ayat tampil di tengah
 layar dan tertutup dengan menekan di luarnya. Penjelasan tajwid melayang
-di bawah tanpa menggeser ayat. Warna UI mengikuti latar
-heksagon, permukaan solid tanpa gradasi menyala, tema terang dan gelap.
-Pembuka aplikasi berlatar putih dengan logo Alqurany sejak
+di bawah tanpa menggeser ayat. Warna UI putih krem, biru navy, dan
+oranye lembut, heksagon latar sangat tipis, permukaan solid tanpa
+gradasi menyala, tema terang dan gelap navy.
+Pembuka aplikasi berlatar krem dengan logo Alqurany sejak
 splash Android dan cat pertama WebView, tidak ada layar hitam kosong,
 dan Beranda tampil sebelum database dibuka. Keyboard muncul, navigasi bawah tetap
 di bawah tertutup keyboard. Kartu Wilayah tanpa tulisan status lokasi.
