@@ -15,13 +15,17 @@ import {
   type LastRead,
 } from "../lib/db";
 import {
-  applyTajweedSpans,
+  applyColorSpans,
   buildLegend,
+  findIzharSpans,
+  findWaqfSpans,
   loadTajweedBundle,
   IZHAR_NOTE,
   TAJWEED_RULE_INFO,
+  type ColorSpan,
   type TajweedBundle,
 } from "../lib/tajweed";
+import { loadVerseAudio, reciterName, verseAudioUrl } from "../lib/audio";
 import {
   countsComplete,
   parseVerseKey,
@@ -36,6 +40,7 @@ export interface ReaderTarget {
 }
 
 interface QuranProps {
+  reciterId: string;
   tajweedEnabled: boolean;
   onTajweedChange: (enabled: boolean) => void;
   arabicFontSize: number;
@@ -53,6 +58,7 @@ type View =
 const PAGE_SIZE = 40;
 
 export default function Quran({
+  reciterId,
   tajweedEnabled,
   onTajweedChange,
   arabicFontSize,
@@ -152,6 +158,7 @@ export default function Quran({
         chapter={chapter ?? null}
         initialVerse={view.verse}
         translationId={translationId}
+        reciterId={reciterId}
         tajweedEnabled={tajweedEnabled}
         onTajweedChange={onTajweedChange}
         arabicFontSize={arabicFontSize}
@@ -383,6 +390,7 @@ function Reader({
   chapter,
   initialVerse,
   translationId,
+  reciterId,
   tajweedEnabled,
   onTajweedChange,
   arabicFontSize,
@@ -396,6 +404,7 @@ function Reader({
   chapter: Chapter | null;
   initialVerse: number;
   translationId: number | null;
+  reciterId: string;
   tajweedEnabled: boolean;
   onTajweedChange: (enabled: boolean) => void;
   arabicFontSize: number;
@@ -415,6 +424,13 @@ function Reader({
   const [tajweed, setTajweed] = useState<TajweedBundle | null>(null);
   const [legendOpen, setLegendOpen] = useState(false);
   const [explainRule, setExplainRule] = useState<string | null>(null);
+  const [verseAudio, setVerseAudio] = useState<string[][] | null>(null);
+  const [playingVerse, setPlayingVerse] = useState<number | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const playingVerseRef = useRef<number | null>(null);
+  const versesRef = useRef<Verse[]>([]);
+  versesRef.current = verses;
 
   useEffect(() => {
     if (!tajweedEnabled || tajweed) return;
@@ -427,13 +443,33 @@ function Reader({
     };
   }, [tajweedEnabled, tajweed]);
 
+  const extraSpansOf = useCallback(
+    (verse: Verse): ColorSpan[] => {
+      const existing = (tajweed?.verses[verse.verse_key] ?? []).map(
+        ([start, end]) => ({ start, end }),
+      );
+      return [
+        ...findWaqfSpans(verse.text_uthmani),
+        ...findIzharSpans(verse.text_uthmani, existing),
+      ];
+    },
+    [tajweed],
+  );
+
   const legend = useMemo(() => {
     if (!tajweedEnabled || !tajweed) return [];
+    const extraRules: string[] = [];
+    for (const verse of verses) {
+      for (const span of extraSpansOf(verse)) {
+        if (!extraRules.includes(span.rule)) extraRules.push(span.rule);
+      }
+    }
     return buildLegend(
       verses.map((verse) => tajweed.verses[verse.verse_key] ?? []),
       tajweed.rules,
+      extraRules,
     );
-  }, [tajweedEnabled, tajweed, verses]);
+  }, [tajweedEnabled, tajweed, verses, extraSpansOf]);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const scrolledRef = useRef(false);
 
@@ -486,6 +522,93 @@ function Reader({
     () => verses.slice(0, visibleCount),
     [verses, visibleCount],
   );
+
+  useEffect(() => {
+    let active = true;
+    void loadVerseAudio(chapterNumber).then((urls) => {
+      if (active) setVerseAudio(urls);
+    });
+    return () => {
+      active = false;
+    };
+  }, [chapterNumber]);
+
+  const stopAudio = useCallback(() => {
+    audioRef.current?.pause();
+    playingVerseRef.current = null;
+    setPlayingVerse(null);
+    setIsPlaying(false);
+  }, []);
+
+  useEffect(() => stopAudio, [chapterNumber, stopAudio]);
+
+  const playVerse = useCallback(
+    (verseNumber: number) => {
+      if (!verseAudio) {
+        setNotice("Data audio belum siap. Coba lagi sebentar.");
+        return;
+      }
+      const url = verseAudioUrl(verseAudio, verseNumber, reciterId);
+      if (!url) {
+        setNotice(`Audio ayat ${verseNumber} tidak ada di data EQuran.id.`);
+        return;
+      }
+      const audio = audioRef.current ?? new Audio();
+      audioRef.current = audio;
+      audio.src = url;
+      playingVerseRef.current = verseNumber;
+      setPlayingVerse(verseNumber);
+      setVisibleCount((count) => Math.max(count, verseNumber + 10));
+      window.setTimeout(() => {
+        document
+          .getElementById(`verse-${chapterNumber}-${verseNumber}`)
+          ?.scrollIntoView({ block: "center", behavior: "smooth" });
+      }, 60);
+      audio.onended = () => {
+        const current = playingVerseRef.current;
+        if (current !== null && current < versesRef.current.length) {
+          playVerse(current + 1);
+        } else {
+          stopAudio();
+          setNotice("Murotal surah selesai.");
+        }
+      };
+      audio.onerror = () => {
+        stopAudio();
+        setNotice(
+          "Audio gagal diputar. Murotal streaming dari EQuran.id, jadi perlu internet.",
+        );
+      };
+      void audio
+        .play()
+        .then(() => setIsPlaying(true))
+        .catch(() => {
+          stopAudio();
+          setNotice(
+            "Audio gagal diputar. Murotal streaming dari EQuran.id, jadi perlu internet.",
+          );
+        });
+    },
+    [verseAudio, reciterId, chapterNumber, stopAudio],
+  );
+
+  const toggleAudio = () => {
+    const audio = audioRef.current;
+    if (!audio || playingVerse === null) return;
+    if (isPlaying) {
+      audio.pause();
+      setIsPlaying(false);
+    } else {
+      void audio
+        .play()
+        .then(() => setIsPlaying(true))
+        .catch(() =>
+          setNotice(
+            "Audio gagal diputar. Murotal streaming dari EQuran.id, jadi perlu internet.",
+          ),
+        );
+    }
+  };
 
   const markRead = async (verse: Verse) => {
     await setLastRead(verse.chapter_id, verse.verse_number);
@@ -597,6 +720,18 @@ function Reader({
           <button
             type="button"
             className="secondary-button"
+            onClick={() => playVerse(1)}
+          >
+            Putar murotal surah
+          </button>
+          <span className="card-text">
+            {reciterName(reciterId)}, streaming EQuran.id
+          </span>
+        </div>
+        <div className="tajweed-controls">
+          <button
+            type="button"
+            className="secondary-button"
             role="switch"
             aria-checked={tajweedEnabled}
             onClick={() => onTajweedChange(!tajweedEnabled)}
@@ -685,7 +820,7 @@ function Reader({
             <article
               key={verse.verse_key}
               id={`verse-${verse.chapter_id}-${verse.verse_number}`}
-              className="verse-card"
+              className={`verse-card${playingVerse === verse.verse_number ? " verse-playing" : ""}`}
             >
               <div className="verse-head">
                 <span className="verse-key">{verse.verse_key}</span>
@@ -702,11 +837,16 @@ function Reader({
                 style={{ fontSize: arabicFontSize }}
               >
                 {tajweedEnabled && tajweed
-                  ? applyTajweedSpans(
-                      verse.text_uthmani,
-                      tajweed.verses[verse.verse_key] ?? [],
-                      tajweed.rules,
-                    ).map((segment, index) =>
+                  ? applyColorSpans(verse.text_uthmani, [
+                      ...(tajweed.verses[verse.verse_key] ?? []).map(
+                        ([start, end, ruleIndex]) => ({
+                          start,
+                          end,
+                          rule: tajweed.rules[ruleIndex],
+                        }),
+                      ),
+                      ...extraSpansOf(verse),
+                    ]).map((segment, index) =>
                       segment.rule ? (
                         <span
                           key={index}
@@ -734,6 +874,19 @@ function Reader({
                 </p>
               )}
               <div className="verse-actions">
+                <button
+                  type="button"
+                  className="verse-action"
+                  onClick={() =>
+                    playingVerse === verse.verse_number
+                      ? toggleAudio()
+                      : playVerse(verse.verse_number)
+                  }
+                >
+                  {playingVerse === verse.verse_number && isPlaying
+                    ? "Jeda murotal"
+                    : "Putar ayat"}
+                </button>
                 <button
                   type="button"
                   className="verse-action"
@@ -795,6 +948,50 @@ function Reader({
           ) : null}
         </div>
       )}
+
+      {playingVerse !== null ? (
+        <div className="mini-player glass" role="region" aria-label="Pemutar murotal">
+          <div className="mini-player-info">
+            <strong>
+              {chapter ? chapter.name_simple : `Surah ${chapterNumber}`} ayat{" "}
+              {playingVerse}
+            </strong>
+            <span>{reciterName(reciterId)}</span>
+          </div>
+          <button
+            type="button"
+            className="mini-player-button"
+            disabled={playingVerse <= 1}
+            onClick={() => playVerse(playingVerse - 1)}
+            aria-label="Ayat sebelumnya"
+          >
+            Sebelumnya
+          </button>
+          <button
+            type="button"
+            className="mini-player-button mini-player-main"
+            onClick={toggleAudio}
+          >
+            {isPlaying ? "Jeda" : "Putar"}
+          </button>
+          <button
+            type="button"
+            className="mini-player-button"
+            disabled={playingVerse >= verses.length}
+            onClick={() => playVerse(playingVerse + 1)}
+            aria-label="Ayat berikutnya"
+          >
+            Berikutnya
+          </button>
+          <button
+            type="button"
+            className="mini-player-button"
+            onClick={stopAudio}
+          >
+            Berhenti
+          </button>
+        </div>
+      ) : null}
 
       <div className="reader-nav">
         <button

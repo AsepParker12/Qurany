@@ -2,8 +2,11 @@ import { describe, expect, it } from "vitest";
 import quranBundleJson from "../../public/data/quran-bundle.json";
 import tajweedBundleJson from "../../public/data/tajweed-bundle.json";
 import {
+  applyColorSpans,
   applyTajweedSpans,
   buildLegend,
+  findIzharSpans,
+  findWaqfSpans,
   type TajweedBundle,
 } from "./tajweed";
 
@@ -122,5 +125,97 @@ describe("bundel tajwid cpfair terverifikasi", () => {
     ]);
     expect(legend[0].name).toBe("Ghunnah");
     expect(legend[1].name).toBe("hukum_baru");
+  });
+});
+
+describe("warna waqaf pedoman LPMQ", () => {
+  it("memetakan enam tanda waqaf ke kelompok pedoman", () => {
+    const cases: [string, string][] = [
+      ["\u06d8", "waqf_lazim"],
+      ["\u06d7", "waqf_aula"],
+      ["\u06db", "waqf_muanaqah"],
+      ["\u06da", "waqf_jaiz"],
+      ["\u06d6", "waqf_washlu_aula"],
+      ["\u06d9", "waqf_la_waqfa"],
+    ];
+    for (const [mark, rule] of cases) {
+      expect(findWaqfSpans(`x${mark}y`)).toEqual([
+        { start: 1, end: 2, rule },
+      ]);
+    }
+    // Saktah, sajdah, rubu hizb bukan kelompok waqaf pedoman.
+    expect(findWaqfSpans("\u06dc\u06e9\u06de")).toEqual([]);
+  });
+
+  it("jumlah tanda waqaf di bundel per kelompok", () => {
+    const counts = new Map<string, number>();
+    for (const text of verseText.values()) {
+      for (const span of findWaqfSpans(text)) {
+        counts.set(span.rule, (counts.get(span.rule) ?? 0) + 1);
+      }
+    }
+    expect(counts.get("waqf_lazim")).toBe(86);
+    expect(counts.get("waqf_aula")).toBe(3645);
+    expect(counts.get("waqf_muanaqah")).toBe(36);
+    expect(counts.get("waqf_jaiz")).toBe(1538);
+    expect(counts.get("waqf_washlu_aula")).toBe(502);
+    expect(counts.get("waqf_la_waqfa")).toBe(1423);
+  });
+});
+
+describe("warna izhar ekstra", () => {
+  it("izhar halqi: nun sukun dan tanwin bertemu huruf tenggorokan", () => {
+    // Al-Fatihah 1:7, nun sukun bertemu ain.
+    expect(findIzharSpans(verseText.get("1:7")!)).toContainEqual(
+      expect.objectContaining({ rule: "izhar_halqi" }),
+    );
+    // Al-Baqarah 2:7, tanwin bertemu ain.
+    const spans = findIzharSpans(verseText.get("2:7")!);
+    expect(spans.some((span) => span.rule === "izhar_halqi")).toBe(true);
+  });
+
+  it("izhar syafawi: mim sukun bertemu selain ba dan mim", () => {
+    // Al-Fatihah 1:2, mim sukun bertemu dal.
+    const spans = findIzharSpans(verseText.get("1:2")!);
+    expect(spans).toEqual([
+      expect.objectContaining({ rule: "izhar_syafawi" }),
+    ]);
+  });
+
+  it("bukan izhar: ikhfa, ikhfa syafawi, dan idgham mimi tidak ditandai", () => {
+    // Nun sukun bertemu qaf itu ikhfa, mim sukun bertemu ba itu
+    // ikhfa syafawi, mim sukun bertemu mim itu idgham mimi.
+    expect(findIzharSpans("\u0645\u0650\u0646\u0652 \u0642\u064e\u0628\u0652\u0644\u0650")).toEqual([]);
+    expect(
+      findIzharSpans("\u0639\u064e\u0644\u064e\u064a\u0652\u0647\u0650\u0645\u0652 \u0628\u0650"),
+    ).toEqual([]);
+    expect(
+      findIzharSpans("\u0644\u064e\u0647\u064f\u0645\u0652 \u0645\u064e\u0627"),
+    ).toEqual([]);
+  });
+
+  it("span izhar tidak tumpang tindih span cpfair dan jumlahnya tercatat", () => {
+    let halqi = 0;
+    let syafawi = 0;
+    for (const [key, text] of verseText) {
+      const existing = (tajweed.verses[key] ?? []).map(([start, end]) => ({
+        start,
+        end,
+      }));
+      for (const span of findIzharSpans(text, existing)) {
+        if (span.rule === "izhar_halqi") halqi++;
+        else syafawi++;
+        for (const other of existing) {
+          expect(span.start >= other.end || other.start >= span.end).toBe(true);
+        }
+        // Render segmen gabungan tidak mengubah teks ayat.
+        const joined = applyColorSpans(text, [span])
+          .map((segment) => segment.text)
+          .join("");
+        expect(joined).toBe(text);
+      }
+    }
+    expect(halqi).toBe(2471);
+    expect(syafawi).toBe(6160);
   });
 });

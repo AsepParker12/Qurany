@@ -70,6 +70,24 @@ async function fetchChapters() {
       // [teksArab, teksLatin, teksIndonesia], apa adanya dari sumber.
       return [ayat.teksArab, ayat.teksLatin ?? "", ayat.teksIndonesia];
     });
+    // URL audio per ayat, 6 qari EQuran.id (kunci "01" sampai "06"),
+    // urutan array sama dengan urutan qari itu. Streaming online,
+    // file audionya tidak dibundel.
+    const verseAudio = surah.ayat.map((ayat, index) => {
+      const urls = ["01", "02", "03", "04", "05", "06"].map(
+        (id) => ayat.audio?.[id],
+      );
+      if (urls.some((url) => !url?.startsWith("https://"))) {
+        fail(`audio ayat ${n}:${index + 1} tidak lengkap 6 qari`);
+      }
+      return urls;
+    });
+    const fullUrls = ["01", "02", "03", "04", "05", "06"].map(
+      (id) => surah.audioFull?.[id],
+    );
+    if (fullUrls.some((url) => !url?.startsWith("https://"))) {
+      fail(`audioFull surah ${n} tidak lengkap 6 qari`);
+    }
     totalVerses += verses.length;
     chapters.push({
       n,
@@ -79,6 +97,7 @@ async function fetchChapters() {
       ayat: surah.jumlahAyat,
       tempat: surah.tempatTurun,
       audio: surah.audioFull ?? {},
+      verseAudio,
       verses,
     });
     process.stdout.write(`\rsurah ${n}/114`);
@@ -134,7 +153,7 @@ const juz = await fetchJuzBounds(chapters);
 const bundle = {
   meta: {
     source:
-      "Teks Arab, transliterasi, dan terjemahan Indonesia Kementerian Agama Republik Indonesia lewat EQuran.id API v2 (equran.id/apidev). Batas juz dari metadata Tanzil Project (tanzil.net), lisensi CC BY.",
+      "Teks Arab, transliterasi, dan terjemahan Indonesia Kementerian Agama Republik Indonesia lewat EQuran.id API v2 (equran.id/apidev). URL audio murotal per surah dan per ayat dari EQuran.id, streaming online. Batas juz dari metadata Tanzil Project (tanzil.net), lisensi CC BY.",
     fetchedAt: new Date().toISOString(),
     chapters: 114,
     verses: 6236,

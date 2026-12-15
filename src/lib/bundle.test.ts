@@ -14,6 +14,7 @@ interface BundleChapter {
   ayat: number;
   tempat: string;
   audio: Record<string, string>;
+  verseAudio: string[][];
   verses: [string, string, string][];
 }
 
@@ -67,11 +68,21 @@ describe("bundel data Al-Qur'an", () => {
     expect(covered.size).toBe(6236);
   });
 
-  it("URL audio per surah ikut dibundel untuk tahap audio", () => {
+  it("URL audio per surah dan per ayat 6 qari ikut dibundel", () => {
+    let verseUrls = 0;
     for (const chapter of bundle.chapters) {
       const urls = Object.values(chapter.audio);
-      expect(urls.length).toBeGreaterThan(0);
-      for (const url of urls) expect(url).toMatch(/^https:\/\//);
+      expect(urls).toHaveLength(6);
+      for (const url of urls) expect(url).toMatch(/^https:\/\/cdn\.equran\.id\//);
+      expect(chapter.verseAudio).toHaveLength(chapter.ayat);
+      for (const ayatUrls of chapter.verseAudio) {
+        expect(ayatUrls).toHaveLength(6);
+        for (const url of ayatUrls) {
+          expect(url).toMatch(/^https:\/\/cdn\.equran\.id\/audio-partial\//);
+          verseUrls++;
+        }
+      }
     }
+    expect(verseUrls).toBe(6236 * 6);
   });
 });

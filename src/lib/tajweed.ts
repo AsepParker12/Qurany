@@ -115,6 +115,46 @@ export const TAJWEED_RULE_INFO: Record<string, TajweedRuleInfo> = {
     explanation:
       "Nun atau mim bertasydid didengungkan dua harakat dari rongga hidung.",
   },
+  waqf_lazim: {
+    name: "Waqaf lazim",
+    explanation:
+      "Tanda mim kecil ini artinya berhenti di sini wajib. Kalau disambung, maknanya bisa berubah.",
+  },
+  waqf_aula: {
+    name: "Al-waqfu aula",
+    explanation:
+      "Tanda qaf lam alif kecil ini artinya berhenti di sini lebih utama daripada disambung.",
+  },
+  waqf_muanaqah: {
+    name: "Waqaf muanaqah",
+    explanation:
+      "Tanda tiga titik ini berpasangan. Berhenti di salah satu dari dua tanda pasangannya, jangan berhenti di keduanya.",
+  },
+  waqf_jaiz: {
+    name: "Waqaf jaiz",
+    explanation:
+      "Tanda jim kecil ini artinya boleh berhenti dan boleh disambung, sama baiknya.",
+  },
+  waqf_washlu_aula: {
+    name: "Al-washlu aula",
+    explanation:
+      "Tanda shad lam alif kecil ini artinya menyambung bacaan lebih utama daripada berhenti.",
+  },
+  waqf_la_waqfa: {
+    name: "La waqfa fih",
+    explanation:
+      "Tanda lam alif kecil ini artinya jangan berhenti di sini. Kalau terpaksa berhenti, ulangi dari kata sebelumnya.",
+  },
+  izhar_halqi: {
+    name: "Izhar halqi",
+    explanation:
+      "Nun sukun atau tanwin bertemu huruf tenggorokan, jadi bunyi nun-nya dibaca jelas tanpa dengung. Warna ini ekstra di luar Pedoman Tajwid Sistem Warna LPMQ.",
+  },
+  izhar_syafawi: {
+    name: "Izhar syafawi",
+    explanation:
+      "Mim sukun bertemu huruf selain ba dan mim, jadi bunyi mim-nya dibaca jelas. Warna ini ekstra di luar Pedoman Tajwid Sistem Warna LPMQ.",
+  },
 };
 
 export type TajweedSpan = [start: number, end: number, ruleIndex: number];
@@ -209,6 +249,7 @@ export interface TajweedLegendEntry {
 export function buildLegend(
   chapterSpans: TajweedSpan[][],
   rules: string[],
+  extraRules: string[] = [],
 ): TajweedLegendEntry[] {
   const seen: string[] = [];
   for (const spans of chapterSpans) {
@@ -216,6 +257,9 @@ export function buildLegend(
       const rule = rules[ruleIndex];
       if (rule && !seen.includes(rule)) seen.push(rule);
     }
+  }
+  for (const rule of extraRules) {
+    if (!seen.includes(rule)) seen.push(rule);
   }
   return seen.map((rule) => {
     const info = TAJWEED_RULE_INFO[rule];
@@ -229,5 +273,148 @@ export function buildLegend(
   });
 }
 
+export interface ColorSpan {
+  start: number;
+  end: number;
+  rule: string;
+}
+
+/** Sama seperti applyTajweedSpans, tetapi span membawa nama hukumnya. */
+export function applyColorSpans(
+  text: string,
+  spans: ColorSpan[],
+): TajweedSegment[] {
+  const rules: string[] = [];
+  const indexed: TajweedSpan[] = spans.map((span) => {
+    let index = rules.indexOf(span.rule);
+    if (index < 0) {
+      rules.push(span.rule);
+      index = rules.length - 1;
+    }
+    return [span.start, span.end, index];
+  });
+  return applyTajweedSpans(text, indexed, rules);
+}
+
+// Tanda waqaf yang sudah tertulis di teks Kemenag bundel, diwarnai per
+// tanda mengikuti Pedoman Tajwid Sistem Warna LPMQ: merah waqaf lazim
+// dan al-waqfu aula, biru muanaqah dan jaiz, hijau al-washlu aula dan
+// la waqfa fih. Pemetaan kode Unicode-nya:
+//   U+06D8 mim kecil      = waqaf lazim
+//   U+06D7 qaf lam alif   = al-waqfu aula
+//   U+06DB tiga titik     = waqaf muanaqah
+//   U+06DA jim kecil      = waqaf jaiz
+//   U+06D6 shad lam alif  = al-washlu aula
+//   U+06D9 lam alif kecil = la waqfa fih
+// Tanda lain di teks (saktah, sajdah, rubu hizb, dan sebagainya) tidak
+// masuk kelompok pedoman ini, jadi tidak diwarnai.
+export const WAQF_MARKS: Record<string, string> = {
+  "\u06d8": "waqf_lazim",
+  "\u06d7": "waqf_aula",
+  "\u06db": "waqf_muanaqah",
+  "\u06da": "waqf_jaiz",
+  "\u06d6": "waqf_washlu_aula",
+  "\u06d9": "waqf_la_waqfa",
+};
+
+export function findWaqfSpans(text: string): ColorSpan[] {
+  const spans: ColorSpan[] = [];
+  for (let i = 0; i < text.length; i++) {
+    const rule = WAQF_MARKS[text[i]];
+    if (rule) spans.push({ start: i, end: i + 1, rule });
+  }
+  return spans;
+}
+
+const TANWIN = new Set(["\u064b", "\u064c", "\u064d"]);
+const SUKUN = "\u0652";
+const THROAT = new Set([..."\u0621\u0623\u0625\u0622\u0624\u0626\u0647\u0639\u062d\u063a\u062e"]);
+const VOWELS = new Set(["\u064e", "\u0650", "\u064f"]);
+
+interface LetterUnit {
+  letter: string;
+  start: number;
+  end: number;
+  marks: string[];
+}
+
+// Pecah teks jadi huruf beserta tanda bacanya. Spasi dan tanda waqaf
+// dilewati sebagai pemisah, bukan huruf. Tanda gabung lain menempel ke
+// huruf sebelumnya.
+function letterUnits(text: string): LetterUnit[] {
+  const units: LetterUnit[] = [];
+  let i = 0;
+  while (i < text.length) {
+    const char = text[i];
+    if (/\p{L}/u.test(char)) {
+      let end = i + 1;
+      const marks: string[] = [];
+      while (end < text.length && /\p{Mn}/u.test(text[end])) {
+        if (!WAQF_MARKS[text[end]] && !(text[end] >= "\u06d6" && text[end] <= "\u06dc")) {
+          marks.push(text[end]);
+        }
+        end++;
+      }
+      units.push({ letter: char, start: i, end, marks });
+      i = end;
+    } else {
+      i++;
+    }
+  }
+  return units;
+}
+
+/**
+ * Izhar halqi dan izhar syafawi ditandai dari teks bundel sendiri.
+ * Izhar halqi: nun sukun atau tanwin, huruf berikutnya huruf
+ * tenggorokan (hamzah dan bentuknya, ha, ain, ha besar, ghain, kha;
+ * alif berharakat di awal kata dihitung hamzah). Izhar syafawi: mim
+ * sukun, huruf berikutnya bukan ba dan bukan mim. Hamzah washal
+ * dilewati, yang menentukan huruf sesudahnya karena washal tidak
+ * dibunyikan saat disambung. Ayat terakhir tidak dinilai ke ayat
+ * berikutnya. Span yang tumpang tindih dengan span tajwid cpfair yang
+ * sudah terverifikasi dibuang, tidak ditimpa. Warna izhar ini ekstra
+ * di luar Pedoman Tajwid Sistem Warna LPMQ, yang memang tidak
+ * mewarnai izhar.
+ */
+export function findIzharSpans(
+  text: string,
+  existing: { start: number; end: number }[] = [],
+): ColorSpan[] {
+  const units = letterUnits(text);
+  const spans: ColorSpan[] = [];
+  for (let index = 0; index < units.length - 1; index++) {
+    const unit = units[index];
+    let next = units[index + 1];
+    if (next.letter === "\u0671" && units[index + 2]) {
+      next = units[index + 2];
+    }
+    const tanwin = unit.marks.some((mark) => TANWIN.has(mark));
+    const nunSukun = unit.letter === "\u0646" && unit.marks.includes(SUKUN);
+    const mimSukun = unit.letter === "\u0645" && unit.marks.includes(SUKUN);
+    let rule: string | null = null;
+    if (
+      (tanwin || nunSukun) &&
+      (THROAT.has(next.letter) ||
+        (next.letter === "\u0627" &&
+          next.marks.some((mark) => VOWELS.has(mark))))
+    ) {
+      rule = "izhar_halqi";
+    } else if (
+      mimSukun &&
+      next.letter !== "\u0628" &&
+      next.letter !== "\u0645"
+    ) {
+      rule = "izhar_syafawi";
+    }
+    if (!rule) continue;
+    const overlaps = existing.some(
+      (span) => span.start < unit.end && unit.start < span.end,
+    );
+    if (!overlaps) spans.push({ start: unit.start, end: unit.end, rule });
+  }
+  return spans;
+}
+
 export const IZHAR_NOTE =
-  "Izhar halqi dan izhar syafawi tidak ditandai warna di data tajwid, jadi di Qurany keduanya juga tidak diwarnai. Nun sukun, tanwin, atau mim sukun yang tidak berwarna dan tidak masuk hukum lain dibaca jelas seperti biasa.";
+  "Warna tanda waqaf mengikuti Pedoman Tajwid Sistem Warna LPMQ. Izhar halqi dan izhar syafawi diwarnai sebagai ekstra di luar pedoman itu, ditandai dari teks ayatnya sendiri.";

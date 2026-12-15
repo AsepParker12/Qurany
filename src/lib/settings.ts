@@ -10,6 +10,7 @@ export interface Settings {
   reduceMotion: boolean;
   arabicFont: ArabicFont;
   tajweedEnabled: boolean;
+  reciterId: string;
   arabicFontSize: number;
   translationFontSize: number;
   prayerCity: string;
@@ -22,6 +23,7 @@ export const DEFAULT_SETTINGS: Settings = {
   reduceMotion: false,
   arabicFont: "lpmq",
   tajweedEnabled: true,
+  reciterId: "01",
   arabicFontSize: 32,
   translationFontSize: 16,
   prayerCity: "Binjai",
@@ -73,6 +75,11 @@ function parseSettings(raw: string | null): Settings {
       reduceMotion: parsed.reduceMotion === true,
       arabicFont: parsed.arabicFont === "amiri" ? "amiri" : "lpmq",
       tajweedEnabled: parsed.tajweedEnabled !== false,
+      reciterId:
+        typeof parsed.reciterId === "string" &&
+        ["01", "02", "03", "04", "05", "06"].includes(parsed.reciterId)
+          ? parsed.reciterId
+          : DEFAULT_SETTINGS.reciterId,
       arabicFontSize:
         typeof parsed.arabicFontSize === "number"
           ? Math.min(48, Math.max(24, parsed.arabicFontSize))

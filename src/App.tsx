@@ -1,6 +1,7 @@
 import { App as CapacitorApp } from "@capacitor/app";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Quran, { type ReaderTarget } from "./features/Quran";
+import { RECITERS } from "./lib/audio";
 import { getChapters, getLastRead, type LastRead } from "./lib/db";
 import type { Chapter } from "./lib/quran";
 import {
@@ -23,7 +24,7 @@ import {
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.5.1";
+const APP_VERSION = "0.6.0";
 
 function LogoMark() {
   return (
@@ -399,6 +400,7 @@ export default function App() {
           </section>
         ) : tab === "quran" ? (
           <Quran
+            reciterId={settings.reciterId}
             tajweedEnabled={settings.tajweedEnabled}
             onTajweedChange={(tajweedEnabled) => update({ tajweedEnabled })}
             arabicFontSize={settings.arabicFontSize}
@@ -506,7 +508,11 @@ export default function App() {
                 Open Font License. Tanda tajwid berwarna dari anotasi
                 cpfair/quran-tajweed (github.com/cpfair/quran-tajweed),
                 lisensi CC BY 4.0, dipetakan dan diverifikasi huruf per
-                huruf ke teks Kemenag di aplikasi ini.
+                huruf ke teks Kemenag di aplikasi ini. Warna tanda waqaf
+                mengikuti Pedoman Tajwid Sistem Warna LPMQ. Audio murotal
+                streaming dari EQuran.id, qari Abdullah Al-Juhany, Abdul
+                Muhsin Al-Qasim, Abdurrahman as-Sudais, Ibrahim Al-Dossari,
+                Misyari Rasyid Al-Afasi, dan Yasser Al-Dosari.
               </p>
             </div>
 
@@ -573,6 +579,23 @@ export default function App() {
               <p className="card-text">
                 LPMQ Isep Misbah font resmi Mushaf Standar Indonesia.
               </p>
+              <p className="card-text">
+                Qari murotal, streaming online dari EQuran.id.
+              </p>
+              <div className="reciter-list" role="radiogroup" aria-label="Qari murotal">
+                {RECITERS.map((reciter) => (
+                  <button
+                    key={reciter.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={settings.reciterId === reciter.id}
+                    className={`reciter-item${settings.reciterId === reciter.id ? " reciter-active" : ""}`}
+                    onClick={() => update({ reciterId: reciter.id })}
+                  >
+                    {reciter.name}
+                  </button>
+                ))}
+              </div>
               <Toggle
                 label="Tajwid berwarna"
                 description="Warna hukum tajwid di halaman baca, ketuk bagian berwarna untuk penjelasan."

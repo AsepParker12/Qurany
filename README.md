@@ -31,9 +31,15 @@ Yang sudah berfungsi:
   `scripts/fetch-bundle.mjs`), di-seed ke SQLite saat pertama dibuka, lalu
   langsung bisa dibaca offline tanpa unduh dan tanpa internet. Info halaman
   mushaf per ayat tidak ada di data bundel, jadi tidak ditampilkan.
-- Tajwid berwarna disembunyikan sejak 0.5.0: data kata tajwid dari sync lama
-  tidak ada lagi, dan saklar serta legendanya baru tampil lagi sesudah ada
-  data tajwid terverifikasi untuk teks bundel ini.
+- Tajwid berwarna di atas teks bundel Kemenag: anotasi cpfair/quran-tajweed
+  (CC BY 4.0) terverifikasi huruf per huruf, warna tanda waqaf mengikuti
+  Pedoman Tajwid Sistem Warna LPMQ, izhar halqi dan syafawi diwarnai
+  sebagai ekstra di luar pedoman itu. Legenda mengikuti hukum yang muncul
+  di surah yang dibuka, ketuk bagian berwarna untuk penjelasan.
+- Murotal per ayat dan per surah, streaming online dari EQuran.id, enam
+  qari bisa dipilih di Pengaturan. Ayat yang diputar disorot dan
+  di-scroll otomatis, lanjut ayat berikutnya sampai akhir surah. URL
+  audio per ayat dan per surah ikut dibundel, file audionya tidak.
 - Beranda ringkas: logo simple, tanggal kecil di kiri, salat berikutnya dan
   hitung mundurnya, jadwal lengkap di menu Salat dari Aladhan metode
   Kementerian Agama RI.
@@ -44,8 +50,7 @@ Yang sudah berfungsi:
 
 
 Yang belum ada, dan memang belum ditampilkan supaya tidak ada tombol kosong:
-mode mushaf per halaman, tajwid berwarna, audio murottal (URL audio per
-surah sudah ikut dibundel untuk tahap itu), kiblat, alarm azan, dan fitur
+mode mushaf per halaman, unduh audio offline, kiblat, alarm azan, dan fitur
 ibadah. Semuanya menyusul per tahap.
 
 ## Sumber data
