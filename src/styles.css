@@ -2472,3 +2472,26 @@ textarea {
 :root[data-theme="dark"] .nav-collapsed-button {
   color: #c7ff2e;
 }
+
+/* Alarm azan: saklar bunyi di baris jadwal dan tombol tes. */
+.prayer-row-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.adhan-switch {
+  border: 0;
+  background: transparent;
+  padding: 4px;
+  cursor: pointer;
+}
+.adhan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+.adhan-actions .primary-button,
+.adhan-actions .secondary-button {
+  flex: 1 1 auto;
+}

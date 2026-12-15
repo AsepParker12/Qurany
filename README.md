@@ -91,7 +91,7 @@ Yang sudah berfungsi:
 
 
 Yang belum ada, dan memang belum ditampilkan supaya tidak ada tombol kosong:
-mode mushaf per halaman, unduh audio offline, kiblat, alarm azan, dan fitur
+mode mushaf per halaman, unduh audio offline, kiblat, dan fitur
 ibadah. Semuanya menyusul per tahap.
 
 ## Sumber data
@@ -180,3 +180,20 @@ splash Android dan cat pertama WebView, tidak ada layar hitam kosong,
 dan Beranda tampil sebelum database dibuka. Keyboard muncul, navigasi bawah tetap
 di bawah tertutup keyboard. Kartu Wilayah tanpa tulisan status lokasi.
 
+
+## Alarm azan 15 Des 2026
+
+Notifikasi waktu salat selalu muncul bila wilayah dipilih dan izin
+notifikasi diberikan. Bunyi azan terpisah: saklar di tiap waktu salat
+di menu Salat, bawaan mati, pengguna menyalakan sendiri. Nyala berarti
+azan berkumandang penuh, mati berarti notifikasi saja tanpa bunyi.
+Suara dari file Yaff sendiri, Subuh memakai file Subuh yang ada
+as-salatu khairun minan naum, Zuhur sampai Isya file biasa, disimpan
+base64 di scripts/generate-adhan.mjs dan ditulis jadi raw Android
+saat build. Alarm tepat waktu dipasang 7 hari ke depan dari wilayah
+tersimpan, metode Kemenag, diperbarui tiap aplikasi dibuka atau
+wilayah dan saklar berubah, dan dipasang ulang sesudah HP restart
+atau zona waktu berubah. Aplikasi perlu dibuka berkala supaya jadwal
+berikutnya ikut terpasang. Ada tombol tes azan Subuh dan biasa,
+panduan izin notifikasi dan alarm tepat waktu, serta autostart dan
+hemat baterai MIUI. Belum dites di HP Yaff.

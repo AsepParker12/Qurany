@@ -21,6 +21,9 @@ export interface Settings {
   prayerLocationLabel: string;
   showTranslation: boolean;
   showBottomNav: boolean;
+  // Bunyi azan per waktu salat, bawaan mati. Notifikasi waktu salat
+  // tetap muncul walaupun bunyinya mati, saklar ini hanya bunyi.
+  adhanSound: Record<string, boolean>;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -40,6 +43,7 @@ export const DEFAULT_SETTINGS: Settings = {
   prayerLocationLabel: "",
   showTranslation: true,
   showBottomNav: true,
+  adhanSound: {},
 };
 
 const KEY = "qurany.settings.v1";
@@ -127,6 +131,16 @@ function parseSettings(raw: string | null): Settings {
           : "",
       showTranslation: parsed.showTranslation !== false,
       showBottomNav: parsed.showBottomNav !== false,
+      adhanSound:
+        parsed.adhanSound && typeof parsed.adhanSound === "object"
+          ? Object.fromEntries(
+              Object.entries(parsed.adhanSound).filter(
+                ([key, value]) =>
+                  ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"].includes(key) &&
+                  value === true,
+              ),
+            )
+          : {},
     };
   } catch {
     return DEFAULT_SETTINGS;

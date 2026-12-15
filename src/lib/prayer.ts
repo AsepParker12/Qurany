@@ -90,9 +90,13 @@ export function parsePrayerDay(
 
 const CACHE_KEY = "qurany.prayer.v1";
 
+function cacheKeyFor(city: string, country: string, date: Date): string {
+  return `${CACHE_KEY}.${dateKeyOf(date)}.${city.toLowerCase()}.${country.toLowerCase()}`;
+}
+
 function readCache(city: string, country: string, date: Date): PrayerDay | null {
   try {
-    const raw = window.localStorage.getItem(CACHE_KEY);
+    const raw = window.localStorage.getItem(cacheKeyFor(city, country, date));
     if (!raw) return null;
     const parsed = JSON.parse(raw) as PrayerDay;
     if (
@@ -143,7 +147,10 @@ export async function fetchPrayerDay(
   const payload = (await response.json()) as AladhanResponse;
   const day = parsePrayerDay(payload, cleanCity, cleanCountry, date);
   try {
-    window.localStorage.setItem(CACHE_KEY, JSON.stringify(day));
+    window.localStorage.setItem(
+      cacheKeyFor(cleanCity, cleanCountry, date),
+      JSON.stringify(day),
+    );
   } catch {
     // Cache gagal bukan masalah, jadwal tetap ditampilkan.
   }
@@ -215,7 +222,10 @@ export async function fetchPrayerDayByCoords(
   const payload = (await response.json()) as AladhanResponse;
   const day = parsePrayerDay(payload, city, "Indonesia", date);
   try {
-    window.localStorage.setItem(CACHE_KEY, JSON.stringify(day));
+    window.localStorage.setItem(
+      cacheKeyFor(city, "Indonesia", date),
+      JSON.stringify(day),
+    );
   } catch {
     // Cache gagal bukan masalah, jadwal tetap ditampilkan.
   }
@@ -244,4 +254,39 @@ export async function reverseGeocodeCity(
   } catch {
     return null;
   }
+}
+
+// Jadwal beberapa hari ke depan untuk alarm azan, supaya alarm tidak
+// putus kalau aplikasi lama tidak dibuka. Hari yang gagal dimuat
+// dilewati, bukan mengarang jam.
+export async function fetchPrayerRange(
+  location:
+    | { kind: "city"; city: string; country: string }
+    | { kind: "coords"; latitude: number; longitude: number; label: string },
+  days: number,
+  from: Date = new Date(),
+): Promise<PrayerDay[]> {
+  const dates = Array.from({ length: days }, (_, offset) => {
+    const date = new Date(from);
+    date.setDate(date.getDate() + offset);
+    return date;
+  });
+  const results = await Promise.allSettled(
+    dates.map((date) =>
+      location.kind === "city"
+        ? fetchPrayerDay(location.city, location.country, date)
+        : fetchPrayerDayByCoords(
+            location.latitude,
+            location.longitude,
+            location.label,
+            date,
+          ),
+    ),
+  );
+  return results
+    .filter(
+      (result): result is PromiseFulfilledResult<PrayerDay> =>
+        result.status === "fulfilled",
+    )
+    .map((result) => result.value);
 }

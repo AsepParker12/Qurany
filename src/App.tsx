@@ -16,6 +16,7 @@ import {
   countdownLabel,
   fetchPrayerDay,
   fetchPrayerDayByCoords,
+  fetchPrayerRange,
   nextPrayer,
   reverseGeocodeCity,
   type PrayerDay,
@@ -31,6 +32,12 @@ import {
   type ThemeMode,
 } from "./lib/settings";
 import {
+  ADHAN_DAYS_AHEAD,
+  adhanNative,
+  buildAdhanAlarms,
+  type AdhanStatus,
+} from "./lib/adhan";
+import {
   clearLegacyUiState,
   createInitialUiState,
   updateUiState,
@@ -40,7 +47,7 @@ import {
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.10.3";
+const APP_VERSION = "0.11.0";
 
 function LogoMark() {
   return (
@@ -166,6 +173,8 @@ export default function App() {
   const [legendOpen, setLegendOpen] = useState(false);
   const [legendRule, setLegendRule] = useState<string | null>(null);
   const [countryDraft, setCountryDraft] = useState("");
+  const [adhanStatus, setAdhanStatus] = useState<AdhanStatus | null>(null);
+  const [adhanMessage, setAdhanMessage] = useState<string | null>(null);
   const tabRef = useRef<Tab>("home");
   tabRef.current = tab;
 
@@ -322,6 +331,68 @@ export default function App() {
     settings.prayerLongitude,
     settings.prayerLocationLabel,
   ]);
+
+  // Alarm azan: notifikasi waktu salat selalu dijadwalkan bila
+  // wilayah dipilih, bunyi mengikuti saklar per waktu. Jadwal
+  // dipasang 7 hari ke depan dan diperbarui tiap aplikasi dibuka
+  // atau wilayah dan saklar berubah.
+  const adhanSoundKey = JSON.stringify(settings.adhanSound);
+  useEffect(() => {
+    if (!settingsLoaded || !adhanNative.isAvailable()) return;
+    if (!hasPrayerLocation) {
+      void adhanNative.cancelAll().catch(() => {});
+      return;
+    }
+    let active = true;
+    const location =
+      settings.prayerUseLocation &&
+      settings.prayerLatitude !== null &&
+      settings.prayerLongitude !== null
+        ? {
+            kind: "coords" as const,
+            latitude: settings.prayerLatitude,
+            longitude: settings.prayerLongitude,
+            label: settings.prayerLocationLabel || "Lokasi saya",
+          }
+        : {
+            kind: "city" as const,
+            city: settings.prayerCity,
+            country: settings.prayerCountry,
+          };
+    void (async () => {
+      try {
+        const days = await fetchPrayerRange(location, ADHAN_DAYS_AHEAD);
+        if (!active || days.length === 0) return;
+        const alarms = buildAdhanAlarms(days, settings.adhanSound);
+        await adhanNative.schedule(alarms);
+        if (active) setAdhanStatus(await adhanNative.getStatus());
+      } catch {
+        // Jadwal gagal dimuat: alarm lama yang masih berlaku tetap
+        // terpasang, tidak dibatalkan.
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [
+    settingsLoaded,
+    hasPrayerLocation,
+    adhanSoundKey,
+    settings.prayerCity,
+    settings.prayerCountry,
+    settings.prayerUseLocation,
+    settings.prayerLatitude,
+    settings.prayerLongitude,
+    settings.prayerLocationLabel,
+  ]);
+
+  useEffect(() => {
+    if (tab !== "salat" || !adhanNative.isAvailable()) return;
+    void adhanNative
+      .getStatus()
+      .then(setAdhanStatus)
+      .catch(() => {});
+  }, [tab]);
 
   useEffect(() => {
     let remove: (() => Promise<void>) | undefined;
@@ -686,14 +757,175 @@ export default function App() {
               ) : prayerDay ? (
                 prayerDay.times.map((time) => {
                   const isNext = upcoming?.label === time.label && !upcoming.tomorrow;
+                  const obligatory = time.key !== "Sunrise";
+                  const soundOn = settings.adhanSound[time.key] === true;
                   return (
                     <div key={time.key} className={`prayer-row${isNext ? " prayer-row-next" : ""}`}>
                       <span>{time.label}</span>
-                      <span className="prayer-time">{time.time.replace(":", ".")}</span>
+                      <span className="prayer-row-end">
+                        <span className="prayer-time">{time.time.replace(":", ".")}</span>
+                        {obligatory ? (
+                          <button
+                            type="button"
+                            className="adhan-switch"
+                            role="switch"
+                            aria-checked={soundOn}
+                            aria-label={`Bunyi azan ${time.label}`}
+                            onClick={() => {
+                              const next = { ...settings.adhanSound };
+                              if (soundOn) delete next[time.key];
+                              else next[time.key] = true;
+                              update({ adhanSound: next });
+                              if (!soundOn && adhanNative.isAvailable()) {
+                                void adhanNative.requestNotifications().then(() =>
+                                  adhanNative.getStatus().then(setAdhanStatus),
+                                );
+                              }
+                            }}
+                          >
+                            <span className={`switch${soundOn ? " switch-on" : ""}`} aria-hidden="true">
+                              <span className="switch-thumb" />
+                            </span>
+                          </button>
+                        ) : null}
+                      </span>
                     </div>
                   );
                 })
               ) : null}
+            </div>
+
+
+            <div className="card">
+              <h2 className="card-title">Alarm azan</h2>
+              <p className="card-text">
+                Notifikasi waktu salat selalu muncul. Saklar di tiap waktu
+                salat hanya mengatur bunyi azannya: nyala berarti azan
+                berkumandang penuh, mati berarti notifikasi saja tanpa
+                bunyi.
+              </p>
+              {!hasPrayerLocation ? (
+                <p className="card-text">
+                  Pilih lokasi saya atau isi wilayah manual dulu di bawah,
+                  baru alarm bisa dipasang.
+                </p>
+              ) : !adhanNative.isAvailable() ? (
+                <p className="card-text">
+                  Alarm azan hanya tersedia di aplikasi Android Alqurany.
+                </p>
+              ) : (
+                <>
+                  <p className="card-text">
+                    Jadwal dipasang {ADHAN_DAYS_AHEAD} hari ke depan. Buka
+                    aplikasi berkala supaya jadwal berikutnya ikut
+                    terpasang. HP restart atau ganti zona waktu, alarm
+                    dipasang ulang sendiri.
+                  </p>
+                  {adhanStatus && !adhanStatus.notificationsGranted ? (
+                    <>
+                      <p className="card-text">
+                        Izin notifikasi belum diberikan, notifikasi waktu
+                        salat tidak akan muncul.
+                      </p>
+                      <button
+                        type="button"
+                        className="secondary-button"
+                        onClick={() =>
+                          void adhanNative.requestNotifications().then(() =>
+                            adhanNative.getStatus().then(setAdhanStatus),
+                          )
+                        }
+                      >
+                        Izinkan notifikasi
+                      </button>
+                    </>
+                  ) : null}
+                  {adhanStatus && !adhanStatus.exactAlarmGranted ? (
+                    <>
+                      <p className="card-text">
+                        Izin alarm tepat waktu belum diberikan, azan bisa
+                        terlambat atau tidak bunyi.
+                      </p>
+                      <button
+                        type="button"
+                        className="secondary-button"
+                        onClick={() => void adhanNative.openExactAlarmSettings()}
+                      >
+                        Izinkan alarm tepat waktu
+                      </button>
+                    </>
+                  ) : null}
+                  <p className="card-text">
+                    Di HP Xiaomi atau Redmi (MIUI), nyalakan juga autostart
+                    Alqurany dan matikan hemat baterai untuk aplikasi ini,
+                    supaya azan tidak dibunuh sistem.
+                  </p>
+                  <div className="adhan-actions">
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      onClick={() => void adhanNative.openAutostartSettings()}
+                    >
+                      Pengaturan autostart
+                    </button>
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      onClick={() => void adhanNative.openAppSettings()}
+                    >
+                      Pengaturan aplikasi
+                    </button>
+                  </div>
+                  <div className="adhan-actions">
+                    <button
+                      type="button"
+                      className="primary-button"
+                      onClick={() => {
+                        setAdhanMessage(null);
+                        void adhanNative
+                          .requestNotifications()
+                          .then(() => adhanNative.test(true))
+                          .catch((err: unknown) =>
+                            setAdhanMessage(
+                              err instanceof Error ? err.message : "Tes azan gagal.",
+                            ),
+                          );
+                      }}
+                    >
+                      Tes azan Subuh
+                    </button>
+                    <button
+                      type="button"
+                      className="primary-button"
+                      onClick={() => {
+                        setAdhanMessage(null);
+                        void adhanNative
+                          .requestNotifications()
+                          .then(() => adhanNative.test(false))
+                          .catch((err: unknown) =>
+                            setAdhanMessage(
+                              err instanceof Error ? err.message : "Tes azan gagal.",
+                            ),
+                          );
+                      }}
+                    >
+                      Tes azan biasa
+                    </button>
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      onClick={() => void adhanNative.stop()}
+                    >
+                      Berhenti
+                    </button>
+                  </div>
+                  {adhanMessage ? (
+                    <p className="card-text" role="status">
+                      {adhanMessage}
+                    </p>
+                  ) : null}
+                </>
+              )}
             </div>
 
             <div className="card">

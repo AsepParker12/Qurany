@@ -37,6 +37,24 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
+        <!-- Alarm azan: service pemutar azan dan penerima alarm,
+             restart, serta ganti zona waktu. -->
+        <service
+            android:name=".AdhanService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <receiver
+            android:name=".AdhanReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -66,4 +84,14 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- CPU tetap bangun selama murotal jalan dengan layar mati. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- Alarm azan tepat waktu. USE_EXACT_ALARM untuk aplikasi alarm
+         di Android 13+, SCHEDULE_EXACT_ALARM izin yang bisa
+         dinyalakan pengguna di Android 12+. Keduanya dinyatakan,
+         status izinnya dicek di aplikasi dan pengguna diarahkan
+         bila belum diberikan. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- Jadwalkan ulang alarm azan sesudah HP restart. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 </manifest>

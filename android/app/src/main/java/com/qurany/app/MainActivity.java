@@ -13,6 +13,7 @@ public class MainActivity extends BridgeActivity {
         // daftar plugin di dalam onCreate-nya.
         registerPlugin(MurotalPlugin.class);
         registerPlugin(SharePlugin.class);
+        registerPlugin(AdhanPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }
