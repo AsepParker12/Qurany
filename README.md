@@ -197,3 +197,23 @@ atau zona waktu berubah. Aplikasi perlu dibuka berkala supaya jadwal
 berikutnya ikut terpasang. Ada tombol tes azan Subuh dan biasa,
 panduan izin notifikasi dan alarm tepat waktu, serta autostart dan
 hemat baterai MIUI. Belum dites di HP Yaff.
+
+## Kiblat dan pencarian ayat 15 Des 2026
+
+Kartu Kiblat di menu Salat: kompas arah Ka'bah dari koordinat lokasi
+saya, atau koordinat wilayah manual dari meta Aladhan. Sudut derajat
+dari utara, arah mata angin, dan jarak ke Ka'bah ditampilkan, hitungan
+lokal tanpa internet. Jarum kompas dari sensor HP dihaluskan, penanda
+Ka'bah di cincin, tanda sudah menghadap kiblat, petunjuk belok kiri
+atau kanan, dan kalibrasi angka 8 bila sensor kurang akurat. HP tanpa
+sensor kompas atau izin ditolak tetap dapat sudutnya dengan pesan
+jujur. Wilayah belum dipilih diajak pilih lokasi dulu, tidak ada kota
+bawaan.
+
+Pencarian ayat dari tombol Cari ayat di menu Al-Qur'an: kata Arab
+tanpa harakat, latin tanpa aksen, atau arti Indonesia, offline dari
+data bundel yang sama dengan bacaan. Hasil nama surah, nomor ayat,
+potongan Arab dan arti dengan kata cocok ditandai, ketuk hasil lompat
+ke ayatnya. Hasil dibatasi 30 per muatan dan ditambah bertahap, kata
+kosong, terlalu pendek, atau tidak ketemu pesannya jelas. Belum dites
+di HP Yaff.

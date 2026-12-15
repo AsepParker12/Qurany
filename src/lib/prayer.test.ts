@@ -13,6 +13,7 @@ const payload = {
       Isha: "19:33",
     },
     date: { hijri: { day: "6", month: { en: "Rajab" }, year: "1448" } },
+    meta: { latitude: 3.6, longitude: 98.48 },
   },
 };
 
@@ -28,6 +29,8 @@ describe("parsePrayerDay", () => {
       "Isya",
     ]);
     expect(day.hijriLabel).toBe("6 Rajab 1448 H");
+    expect(day.latitude).toBe(3.6);
+    expect(day.longitude).toBe(98.48);
   });
 
   it("menolak payload tanpa jadwal", () => {

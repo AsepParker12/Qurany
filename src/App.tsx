@@ -8,6 +8,7 @@ import {
   type UIEvent,
 } from "react";
 import Quran, { type ReaderTarget } from "./features/Quran";
+import Qibla from "./features/Qibla";
 import { RECITERS } from "./lib/audio";
 import { IZHAR_NOTE, TAJWEED_RULE_INFO } from "./lib/tajweed";
 import { getChapters, getLastRead, type LastRead } from "./lib/db";
@@ -47,7 +48,7 @@ import {
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.11.0";
+const APP_VERSION = "0.12.0";
 
 function LogoMark() {
   return (
@@ -795,6 +796,38 @@ export default function App() {
               ) : null}
             </div>
 
+
+            <div className="card">
+              <h2 className="card-title">Kiblat</h2>
+              {!hasPrayerLocation ? (
+                <p className="card-text">
+                  Arah kiblat butuh lokasimu. Gunakan lokasi saya, atau isi
+                  wilayah manual di kartu Wilayah di bawah dulu.
+                </p>
+              ) : settings.prayerUseLocation &&
+                settings.prayerLatitude !== null &&
+                settings.prayerLongitude !== null ? (
+                <Qibla
+                  latitude={settings.prayerLatitude}
+                  longitude={settings.prayerLongitude}
+                  label={settings.prayerLocationLabel || "lokasi saya"}
+                />
+              ) : prayerDay &&
+                prayerDay.latitude !== null &&
+                prayerDay.longitude !== null ? (
+                <Qibla
+                  latitude={prayerDay.latitude}
+                  longitude={prayerDay.longitude}
+                  label={prayerDay.city}
+                />
+              ) : (
+                <p className="card-text">
+                  Koordinat {settings.prayerCity} belum terbaca. Coba muat
+                  ulang jadwalnya, atau gunakan lokasi saya di kartu Wilayah
+                  di bawah.
+                </p>
+              )}
+            </div>
 
             <div className="card">
               <h2 className="card-title">Alarm azan</h2>

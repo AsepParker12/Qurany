@@ -2495,3 +2495,160 @@ textarea {
 .adhan-actions .secondary-button {
   flex: 1 1 auto;
 }
+
+/* Kiblat: kompas di menu Salat, penanda Ka'bah di cincin berputar. */
+.qibla {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.qibla-dial {
+  position: relative;
+  width: 232px;
+  height: 232px;
+  border-radius: 50%;
+  border: 2px solid var(--accent-3);
+  background: var(--surface);
+  flex: none;
+}
+.qibla-aligned {
+  border-color: #c7ff2e;
+  box-shadow: 0 0 0 4px rgba(199, 255, 46, 0.45);
+}
+.qibla-pointer {
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 9px solid transparent;
+  border-right: 9px solid transparent;
+  border-top: 14px solid var(--ink);
+  z-index: 2;
+}
+.qibla-ring {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+.qibla-cardinal {
+  position: absolute;
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--muted);
+}
+.qibla-north {
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--ink);
+}
+.qibla-east {
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.qibla-south {
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.qibla-west {
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.qibla-marker {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border-radius: 50%;
+  background: #0a0a0a;
+  color: #c7ff2e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.qibla-marker svg {
+  width: 20px;
+  height: 20px;
+}
+.qibla-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 26px;
+  font-weight: 800;
+}
+.qibla-main,
+.qibla-turn {
+  text-align: center;
+}
+.qibla-turn {
+  font-weight: 800;
+  font-size: 17px;
+}
+
+/* Pencarian ayat: hasil dengan kata cocok ditandai lime. */
+.verse-search {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.verse-search-open {
+  width: 100%;
+  margin-bottom: 16px;
+}
+.search-results {
+  display: flex;
+  flex-direction: column;
+}
+.search-result {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  padding: 14px 16px;
+  width: 100%;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 120px;
+}
+.search-result + .search-result {
+  border-top: 1px solid var(--accent-3);
+}
+.search-result:active {
+  opacity: 0.75;
+}
+.search-result-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 800;
+}
+.search-result-key {
+  color: var(--muted);
+  font-weight: 600;
+}
+.search-result-arabic {
+  font-family: var(--arabic-font);
+  font-size: 24px;
+  line-height: 1.9;
+  text-align: right;
+}
+.search-result-arti {
+  color: var(--muted);
+  line-height: 1.55;
+}
+.search-mark {
+  background: #c7ff2e;
+  color: #0a0a0a;
+  border-radius: 4px;
+  padding: 0 2px;
+}

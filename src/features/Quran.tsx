@@ -32,6 +32,7 @@ import { reciterName, verseAudioUrl } from "../lib/audio";
 import { murotalNative } from "../lib/murotalNative";
 import { shareNative } from "../lib/shareNative";
 import { surahIntro } from "../lib/surahIntro";
+import VerseSearch from "./VerseSearch";
 import {
   parseVerseKey,
   type Chapter,
@@ -100,6 +101,7 @@ function Quran({
   );
   const [bookmarkList, setBookmarkList] = useState<BookmarkEntry[]>([]);
   const [search, setSearch] = useState("");
+  const [verseSearchOpen, setVerseSearchOpen] = useState(false);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [lastRead, setLastReadState] = useState<LastRead | null>(null);
 
@@ -288,6 +290,24 @@ function Quran({
               </span>
             </button>
           ) : null}
+
+          {verseSearchOpen ? (
+            <VerseSearch
+              onClose={() => setVerseSearchOpen(false)}
+              onOpen={(chapter, verse) => {
+                setVerseSearchOpen(false);
+                setView({ kind: "reader", chapter, verse });
+              }}
+            />
+          ) : (
+            <button
+              type="button"
+              className="primary-button verse-search-open"
+              onClick={() => setVerseSearchOpen(true)}
+            >
+              Cari ayat
+            </button>
+          )}
 
           <div className="segmented segmented-3 glass" role="tablist" aria-label="Daftar">
             <span

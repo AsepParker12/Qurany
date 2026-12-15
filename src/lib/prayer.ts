@@ -14,6 +14,9 @@ export interface PrayerDay {
   country: string;
   hijriLabel: string | null;
   times: PrayerTime[];
+  // Koordinat wilayah dari meta Aladhan, untuk arah kiblat.
+  latitude: number | null;
+  longitude: number | null;
 }
 
 const ORDER: { key: string; label: string }[] = [
@@ -46,6 +49,7 @@ interface AladhanResponse {
   code?: number;
   data?: {
     timings?: Record<string, string>;
+    meta?: { latitude?: number; longitude?: number };
     date?: {
       hijri?: {
         day?: string;
@@ -85,7 +89,23 @@ export function parsePrayerDay(
     hijri?.day && hijri.month?.en && hijri.year
       ? `${hijri.day} ${hijri.month.en} ${hijri.year} H`
       : null;
-  return { dateKey: dateKeyOf(date), city, country, hijriLabel, times };
+  const latitude =
+    typeof payload.data?.meta?.latitude === "number"
+      ? payload.data.meta.latitude
+      : null;
+  const longitude =
+    typeof payload.data?.meta?.longitude === "number"
+      ? payload.data.meta.longitude
+      : null;
+  return {
+    dateKey: dateKeyOf(date),
+    city,
+    country,
+    hijriLabel,
+    times,
+    latitude,
+    longitude,
+  };
 }
 
 const CACHE_KEY = "qurany.prayer.v1";
@@ -104,7 +124,9 @@ function readCache(city: string, country: string, date: Date): PrayerDay | null 
       parsed.city.toLowerCase() === city.toLowerCase() &&
       parsed.country.toLowerCase() === country.toLowerCase() &&
       Array.isArray(parsed.times) &&
-      parsed.times.length > 0
+      parsed.times.length > 0 &&
+      typeof parsed.latitude === "number" &&
+      typeof parsed.longitude === "number"
     ) {
       return parsed;
     }
