@@ -27,6 +27,21 @@ describe("pickKemenagTranslation", () => {
     expect(picked?.id).toBe(22);
   });
 
+  it("mengenali nama resmi edisi Kemenag di daftar Quran Foundation", () => {
+    const picked = pickKemenagTranslation([
+      { id: 134, name: "King Fahad Quran Complex", author_name: "King Fahad Quran Complex", language_name: "indonesian" },
+      { id: 141, name: "The Sabiq Company", author_name: "The Sabiq company", language_name: "indonesian" },
+      {
+        id: 33,
+        name: "Indonesian Islamic Affairs Ministry",
+        author_name: "Unknown",
+        language_name: "indonesian",
+        slug: "quran.id",
+      },
+    ]);
+    expect(picked?.id).toBe(33);
+  });
+
   it("mengembalikan null kalau kandidatnya tidak ada", () => {
     expect(
       pickKemenagTranslation([

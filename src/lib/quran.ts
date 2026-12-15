@@ -96,6 +96,11 @@ export function scoreKemenag(entry: ResourceEntry): number {
   if (text.includes("kementerian agama")) score += 50;
   if (text.includes("kemenag")) score += 50;
   if (text.includes("ministry of religious affairs")) score += 50;
+  // Nama resmi edisi Kemenag di daftar Quran Foundation (terverifikasi
+  // dari daftar produksi 15 Des 2026): "Indonesian Islamic Affairs
+  // Ministry", slug quran.id.
+  if (text.includes("islamic affairs ministry")) score += 50;
+  if (text.includes("quran.id")) score += 50;
   if (text.includes("religious affairs")) score += 20;
   return score;
 }

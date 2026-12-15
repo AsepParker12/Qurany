@@ -15,11 +15,17 @@ export interface Settings {
   tajweedEnabled: boolean;
 }
 
+// Proxy bawaan Qurany. Alamat ini bukan secret: client secret Quran
+// Foundation tetap hanya ada di Cloudflare Worker, dan proxy membatasi
+// endpoint serta jumlah permintaan per menit. Pengguna tidak perlu
+// mengisi apa pun, tapi alamatnya bisa diganti di Pengaturan.
+export const DEFAULT_PROXY_URL = "https://qurany-proxy.asyrafyafi12.workers.dev";
+
 export const DEFAULT_SETTINGS: Settings = {
   theme: "system",
   reduceTransparency: false,
   reduceMotion: false,
-  proxyUrl: "",
+  proxyUrl: DEFAULT_PROXY_URL,
   arabicFontSize: 32,
   translationFontSize: 16,
   prayerCity: "Binjai",
@@ -70,7 +76,10 @@ function parseSettings(raw: string | null): Settings {
           : DEFAULT_SETTINGS.theme,
       reduceTransparency: parsed.reduceTransparency === true,
       reduceMotion: parsed.reduceMotion === true,
-      proxyUrl: typeof parsed.proxyUrl === "string" ? parsed.proxyUrl : "",
+      proxyUrl:
+        typeof parsed.proxyUrl === "string" && parsed.proxyUrl.trim()
+          ? parsed.proxyUrl
+          : DEFAULT_PROXY_URL,
       arabicFontSize:
         typeof parsed.arabicFontSize === "number"
           ? Math.min(48, Math.max(24, parsed.arabicFontSize))

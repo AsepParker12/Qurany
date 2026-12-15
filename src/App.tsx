@@ -1,9 +1,9 @@
 import { App as CapacitorApp } from "@capacitor/app";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Quran, { type ReaderTarget } from "./features/Quran";
-import { getChapters, getLastRead, type LastRead } from "./lib/db";
-import { testProxy } from "./lib/sync";
-import type { Chapter } from "./lib/quran";
+import { getChapters, getCounts, getLastRead, getSyncState, type LastRead } from "./lib/db";
+import { runSync, testProxy } from "./lib/sync";
+import { countsComplete, syncDue, type Chapter } from "./lib/quran";
 import {
   countdownLabel,
   fetchPrayerDay,
@@ -11,6 +11,7 @@ import {
   type PrayerDay,
 } from "./lib/prayer";
 import {
+  DEFAULT_PROXY_URL,
   DEFAULT_SETTINGS,
   formatDateID,
   greetingForHour,
@@ -24,7 +25,7 @@ import {
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.4.0 (Tajwid berwarna)";
+const APP_VERSION = "0.4.1 (Tajwid berwarna)";
 
 function LogoMark() {
   return (
@@ -142,6 +143,9 @@ export default function App() {
   const [prayerLoading, setPrayerLoading] = useState(true);
   const [cityDraft, setCityDraft] = useState("");
   const [countryDraft, setCountryDraft] = useState("");
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
+  const [dataStatus, setDataStatus] = useState<string | null>(null);
+  const autoSyncStarted = useRef(false);
   const tabRef = useRef<Tab>("home");
   tabRef.current = tab;
 
@@ -166,12 +170,45 @@ export default function App() {
       setProxyDraft(loaded.proxyUrl);
       setCityDraft(loaded.prayerCity);
       setCountryDraft(loaded.prayerCountry);
+      setSettingsLoaded(true);
     });
     void refreshLastRead();
     return () => {
       active = false;
     };
   }, [refreshLastRead]);
+
+  // Data Al-Qur'an diunduh sendiri saat aplikasi pertama dibuka, lalu
+  // disegarkan tiap 7 hari selagi online. Pengguna tidak perlu menekan
+  // tombol unduh. Tombol manual tetap ada di tab Al-Qur'an untuk
+  // mengulang kalau koneksi sempat putus.
+  useEffect(() => {
+    if (!settingsLoaded || autoSyncStarted.current) return;
+    autoSyncStarted.current = true;
+    void (async () => {
+      try {
+        const [counts, state] = await Promise.all([getCounts(), getSyncState()]);
+        const needsSync = !countsComplete(counts) || syncDue(state?.last_sync_at ?? null, Date.now());
+        if (!needsSync || !navigator.onLine) return;
+        setDataStatus(
+          counts.chapters > 0
+            ? "Menyegarkan data Al-Qur'an..."
+            : "Mengunduh data Al-Qur'an untuk pertama kali...",
+        );
+        const result = await runSync(settings.proxyUrl, {}, (progress) => {
+          setDataStatus(progress.stage);
+        });
+        await refreshLastRead();
+        setDataStatus(
+          result.complete
+            ? null
+            : "Data belum lengkap. Buka tab Al-Qur'an untuk mengulang unduhan.",
+        );
+      } catch {
+        setDataStatus("Data Al-Qur'an belum terunduh. Buka tab Al-Qur'an untuk mencoba lagi.");
+      }
+    })();
+  }, [settingsLoaded, settings.proxyUrl, refreshLastRead]);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
@@ -284,12 +321,9 @@ export default function App() {
   };
 
   const saveProxy = async () => {
-    const url = proxyDraft.trim().replace(/\/+$/, "");
+    const url = proxyDraft.trim().replace(/\/+$/, "") || DEFAULT_PROXY_URL;
+    setProxyDraft(url);
     update({ proxyUrl: url });
-    if (!url) {
-      setProxyMessage("Alamat proxy dikosongkan. Sync tidak bisa jalan sampai alamat diisi lagi.");
-      return;
-    }
     setTestingProxy(true);
     setProxyMessage(null);
     try {
@@ -400,8 +434,8 @@ export default function App() {
               <div className="card continue-empty">
                 <h2 className="card-title">Mulai membaca</h2>
                 <p className="card-text">
-                  Belum ada bacaan terakhir. Buka Al-Qur'an, unduh datanya sekali,
-                  setelah itu bisa dibaca offline.
+                  {dataStatus ??
+                    "Belum ada bacaan terakhir. Data Al-Qur'an tersimpan di HP dan bisa dibaca offline."}
                 </p>
                 <button type="button" className="primary-button" onClick={() => setTab("quran")}>
                   Buka Al-Qur'an
@@ -529,9 +563,10 @@ export default function App() {
             <div className="card">
               <h2 className="card-title">Sumber data</h2>
               <p className="card-text">
-                Alamat proxy Cloudflare Worker kamu, contohnya
-                https://qurany-proxy.subdomain.workers.dev. Client secret Quran
-                Foundation tinggal di Worker itu, jangan pernah ditempel di sini.
+                Qurany sudah memakai proxy bawaannya, kamu tidak perlu mengisi
+                apa pun. Alamat di bawah hanya untuk yang mau memakai proxy
+                sendiri. Client secret Quran Foundation tinggal di Worker,
+                jangan pernah ditempel di sini.
               </p>
               <input
                 className="text-input"

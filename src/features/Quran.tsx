@@ -240,9 +240,8 @@ export default function Quran({
             sesudahnya bisa dibaca offline.
           </p>
           <p className="card-text">
-            Syaratnya dua: proxy Cloudflare Worker sudah terpasang secret-nya, dan
-            alamat proxy itu sudah diisi di Pengaturan. Panduan deploy ada di folder
-            worker pada repo Qurany. Secret jangan dikirim ke chat.
+            Data diunduh otomatis lewat proxy bawaan Qurany selagi online.
+            Kalau unduhan belum jalan, tekan tombol di bawah untuk mencoba lagi.
           </p>
           <button
             type="button"
