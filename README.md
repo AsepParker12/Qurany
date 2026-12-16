@@ -682,8 +682,11 @@ terbaca jelas.
 
 Kotak Al-Qur'an dan Kiblat di Beranda dikecilkan jadi tiga baris
 kotak, Bersedekah di bawah Kiblat, Beranda tetap satu layar.
-Halaman Bersedekah kartu lebar khaki lembut dengan inisial buatan
-sendiri, bukan logo dari internet, tombol kembali melayang panah.
+Halaman Bersedekah kartu lebar khaki lembut, logo resmi tiap
+lembaga di kotak putih kiri, tombol kembali melayang panah.
+Logo diambil dari situs resmi lembaganya, dikecilkan, ditanam
+sebagai data URI di src/lib/sedekah.ts supaya terbundel offline.
+Jajan Admin logonya logo Alqurany sendiri.
 Isi urut Baznas, Kitabisa, Dompet Dhuafa, Rumah Yatim, Lazismu,
 Jajan Admin. Ketuk kartu membuka halaman resmi lembaganya di
 browser luar: baznas.go.id/infak, kitabisa.com,
@@ -691,6 +694,7 @@ digital.dompetdhuafa.org, rumahyatim.org, donasi.lazismu.org.
 Jajan Admin belum ada Saweria, kartunya tampil Segera dan belum
 bisa dibuka. Data di src/lib/sedekah.ts, tampilan di
 src/features/Sedekah.tsx, tes di src/lib/sedekah.test.ts.
-Lint, typecheck, 109 tes 17 file, dan build web lolos. Belum
-terbukti di HP Yaff: Beranda tetap satu layar, kartu terbaca
-jelas, dan link benar terbuka di browser luar.
+Lint, typecheck, 110 tes 17 file, dan build web lolos. Belum
+terbukti di HP Yaff: Beranda tetap satu layar, logo kartu jelas
+tidak gepeng di tema terang dan gelap, dan link benar terbuka
+di browser luar.

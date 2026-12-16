@@ -33,5 +33,14 @@ describe("daftar Bersedekah", () => {
   it("Jajan Admin kosong, belum ada link Saweria", () => {
     const jajan = SEDEKAH_ITEMS.find((item) => item.id === "jajan-admin");
     expect(jajan?.url).toBeNull();
+    expect(jajan?.logo).toBe("/assets/logo.png");
+  });
+
+  it("logo lembaga tertanam offline sebagai data URI", () => {
+    for (const item of SEDEKAH_ITEMS) {
+      if (item.id === "jajan-admin") continue;
+      expect(item.logo.startsWith("data:image/png;base64,")).toBe(true);
+      expect(item.logo.length).toBeGreaterThan(1000);
+    }
   });
 });

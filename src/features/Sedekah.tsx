@@ -56,8 +56,8 @@ export default function Sedekah({ onBack }: { onBack: () => void }) {
               rel="noopener noreferrer"
               aria-label={`Bersedekah lewat ${item.name}`}
             >
-              <span className="sedekah-initials" aria-hidden="true">
-                {item.initials}
+              <span className="sedekah-logo" aria-hidden="true">
+                <img src={item.logo} alt="" />
               </span>
               <span className="sedekah-name">{item.name}</span>
               <span className="sedekah-chevron" aria-hidden="true">
@@ -70,8 +70,8 @@ export default function Sedekah({ onBack }: { onBack: () => void }) {
               className="sedekah-card sedekah-card-soon"
               aria-label={`${item.name}, segera`}
             >
-              <span className="sedekah-initials" aria-hidden="true">
-                {item.initials}
+              <span className="sedekah-logo" aria-hidden="true">
+                <img src={item.logo} alt="" />
               </span>
               <span className="sedekah-name">
                 {item.name}
