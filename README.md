@@ -677,3 +677,20 @@ file, dan build web lolos. Belum terbukti di HP Yaff: tombol
 kembali melayang tidak menutupi bacaan, posisi scroll daftar
 pulih, animasi kepala pindah menu terasa mulus, dan isi baru
 terbaca jelas.
+
+## Bersedekah 16 Des 2026
+
+Kotak Al-Qur'an dan Kiblat di Beranda dikecilkan jadi tiga baris
+kotak, Bersedekah di bawah Kiblat, Beranda tetap satu layar.
+Halaman Bersedekah kartu lebar khaki lembut dengan inisial buatan
+sendiri, bukan logo dari internet, tombol kembali melayang panah.
+Isi urut Baznas, Kitabisa, Dompet Dhuafa, Rumah Yatim, Lazismu,
+Jajan Admin. Ketuk kartu membuka halaman resmi lembaganya di
+browser luar: baznas.go.id/infak, kitabisa.com,
+digital.dompetdhuafa.org, rumahyatim.org, donasi.lazismu.org.
+Jajan Admin belum ada Saweria, kartunya tampil Segera dan belum
+bisa dibuka. Data di src/lib/sedekah.ts, tampilan di
+src/features/Sedekah.tsx, tes di src/lib/sedekah.test.ts.
+Lint, typecheck, 109 tes 17 file, dan build web lolos. Belum
+terbukti di HP Yaff: Beranda tetap satu layar, kartu terbaca
+jelas, dan link benar terbuka di browser luar.

@@ -4996,3 +4996,93 @@ textarea {
     transition: none;
   }
 }
+
+/* Bersedekah 16 Des 2026: kotak Al-Qur'an dan Kiblat Beranda
+   dikecilkan jadi tiga baris, Bersedekah di bawah Kiblat,
+   Beranda tetap satu layar. Kartu lembaga lebar khaki lembut,
+   inisial buatan sendiri, bukan logo dari internet. */
+.home-page .home-tiles {
+  grid-template-rows: repeat(3, 1fr);
+}
+.home-page .home-tile {
+  flex-direction: row;
+  gap: 12px;
+  padding: 10px;
+  font-size: 16px;
+}
+.home-page .home-tile-icon {
+  width: 42px;
+  height: 42px;
+}
+.home-page .home-tile-icon svg {
+  width: 23px;
+  height: 23px;
+}
+.tile-f { background: #c4b294; }
+:root[data-theme="dark"] .tile-f { background: #71634b; color: #f7f7f1; }
+.sedekah-list {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+.sedekah-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  border-radius: 24px;
+  background: #e7dcc4;
+  color: #171208;
+  text-decoration: none;
+  font-size: 19px;
+  font-weight: 800;
+}
+.sedekah-card:active {
+  transform: scale(0.99);
+}
+:root[data-theme="dark"] .sedekah-card {
+  background: #4d4331;
+  color: #f7f7f1;
+}
+.sedekah-initials {
+  width: 58px;
+  height: 58px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: #f7f7f1;
+  color: #6f6046;
+  font-size: 19px;
+  font-weight: 900;
+}
+.sedekah-name {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sedekah-soon {
+  font-size: 13px;
+  font-weight: 700;
+  color: #453d31;
+}
+:root[data-theme="dark"] .sedekah-soon {
+  color: #ddd6c7;
+}
+.sedekah-chevron {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: #6f6046;
+}
+:root[data-theme="dark"] .sedekah-chevron {
+  color: #d8cdb4;
+}
+.sedekah-chevron svg {
+  width: 24px;
+  height: 24px;
+}
+.sedekah-card-soon {
+  opacity: 0.75;
+}

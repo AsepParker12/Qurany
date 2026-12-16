@@ -13,6 +13,7 @@ import Quran, { type ReaderTarget } from "./features/Quran";
 import Qibla from "./features/Qibla";
 import Ibadah from "./features/Ibadah";
 import Panduan from "./features/Panduan";
+import Sedekah from "./features/Sedekah";
 import type { PanduanGuide } from "./lib/panduan";
 import { RECITERS } from "./lib/audio";
 import { IZHAR_NOTE, TAJWEED_RULE_INFO } from "./lib/tajweed";
@@ -117,7 +118,7 @@ class PaneBoundary extends Component<
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.29.0";
+const APP_VERSION = "0.30.0";
 
 function LogoMark() {
   return (
@@ -192,6 +193,17 @@ function QiblaIcon() {
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="2.2" />
       <path d="m15.5 8.5-2 5-5 2 2-5Z" fill="currentColor" />
+    </svg>
+  );
+}
+
+function HeartIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M12 20.5S4 15.6 4 9.9C4 7.2 6 5 8.5 5c1.5 0 2.8.8 3.5 2 .7-1.2 2-2 3.5-2C18 5 20 7.2 20 9.9c0 5.7-8 10.6-8 10.6Z"
+        fill="currentColor"
+      />
     </svg>
   );
 }
@@ -474,6 +486,9 @@ export default function App() {
   const [panduanOpen, setPanduanOpen] = useState(false);
   const panduanOpenRef = useRef(false);
   panduanOpenRef.current = panduanOpen;
+  const [sedekahOpen, setSedekahOpen] = useState(false);
+  const sedekahOpenRef = useRef(false);
+  sedekahOpenRef.current = sedekahOpen;
   const [panduanSelected, setPanduanSelected] =
     useState<PanduanGuide | null>(null);
   const panduanSelectedRef = useRef<PanduanGuide | null>(null);
@@ -779,6 +794,8 @@ export default function App() {
         setPanduanSelected(null);
       } else if (panduanOpenRef.current) {
         setPanduanOpen(false);
+      } else if (sedekahOpenRef.current) {
+        setSedekahOpen(false);
       } else if (ibadahOpenRef.current) {
         setIbadahOpen(false);
       } else if (qiblaOpenRef.current) {
@@ -837,6 +854,7 @@ export default function App() {
       setQiblaOpen(false);
       setPanduanOpen(false);
       setPanduanSelected(null);
+      setSedekahOpen(false);
     }
   }, [tab]);
 
@@ -1089,6 +1107,7 @@ export default function App() {
     setQiblaOpen(false);
     setPanduanOpen(false);
     setPanduanSelected(null);
+    setSedekahOpen(false);
     setContinueOpen(false);
     setContinueClosing(false);
     setBookmarkDialogOpen(false);
@@ -1248,7 +1267,7 @@ export default function App() {
       <div className="backdrop" aria-hidden="true" />
 
       <header
-        className={`header${tab !== "home" || qiblaOpen || ibadahOpen || panduanOpen ? " header-compact" : ""}${
+        className={`header${tab !== "home" || qiblaOpen || ibadahOpen || panduanOpen || sedekahOpen ? " header-compact" : ""}${
           readerOpen ? " header-hidden" : ""
         }${headerShrunk ? " header-shrunk" : ""}`}
         aria-hidden={readerOpen}
@@ -1263,7 +1282,7 @@ export default function App() {
       <main
         ref={contentRef}
         className={`content${readerOpen && tab === "quran" ? " content-reader" : ""}${
-          (tab === "home" && !panduanOpen) ||
+          (tab === "home" && !panduanOpen && !sedekahOpen) ||
           (tab === "salat" && !monthOpen)
             ? " content-fit"
             : ""
@@ -1311,7 +1330,9 @@ export default function App() {
             </PaneBoundary>
           </div>
         ) : null}
-        {tab === "home" && panduanOpen ? (
+        {tab === "home" && sedekahOpen ? (
+          <Sedekah onBack={() => setSedekahOpen(false)} />
+        ) : tab === "home" && panduanOpen ? (
           <Panduan
             selected={panduanSelected}
             onSelect={setPanduanSelected}
@@ -1469,23 +1490,25 @@ export default function App() {
                 <span className="home-tile-icon"><QiblaIcon /></span>
                 <span>Kiblat</span>
               </button>
-              <div className="home-tile-stack">
-                <button
-                  type="button"
-                  className="home-tile home-tile-small tile-d"
-                  onClick={() => {
-                    setIbadahOpen(true);
-                    void refreshLastRead();
-                  }}
-                >
-                  <span className="home-tile-icon"><TasbihIcon /></span>
-                  <span>Tasbih</span>
-                </button>
-                <button type="button" className="home-tile home-tile-small tile-e" onClick={() => setTab("settings")}>
-                  <span className="home-tile-icon"><SettingsIcon /></span>
-                  <span>Pengaturan</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                className="home-tile home-tile-small tile-d"
+                onClick={() => {
+                  setIbadahOpen(true);
+                  void refreshLastRead();
+                }}
+              >
+                <span className="home-tile-icon"><TasbihIcon /></span>
+                <span>Tasbih</span>
+              </button>
+              <button type="button" className="home-tile home-tile-small tile-f" onClick={() => setSedekahOpen(true)}>
+                <span className="home-tile-icon"><HeartIcon /></span>
+                <span>Bersedekah</span>
+              </button>
+              <button type="button" className="home-tile home-tile-small tile-e" onClick={() => setTab("settings")}>
+                <span className="home-tile-icon"><SettingsIcon /></span>
+                <span>Pengaturan</span>
+              </button>
             </div>
 
             {continueOpen ? (
