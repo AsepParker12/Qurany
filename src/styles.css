@@ -4728,3 +4728,152 @@ textarea {
 .quran-head .khatam-compact {
   margin-top: 4px;
 }
+
+/* Panduan Shalat 16 Des 2026: daftar seperti screenshot Yaff,
+   judul, cari, kategori, kotak dua kolom. Warna tetap khaki
+   Alqurany variasi lembut, bukan pastel screenshot. Tulisan
+   gelap jelas untuk orang tua, tema gelap tulisan krem. */
+.panduan-page {
+  gap: 14px;
+}
+.panduan-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 16px;
+  border-radius: 18px;
+  border: 1.5px solid rgba(154, 138, 112, 0.55);
+  background: var(--surface);
+  color: var(--muted);
+}
+.panduan-search svg {
+  width: 23px;
+  height: 23px;
+  flex: none;
+}
+.panduan-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  outline: none;
+}
+.panduan-search input::placeholder {
+  color: var(--muted);
+}
+.panduan-category-title {
+  margin: 8px 4px 12px;
+  font-size: 19px;
+  font-weight: 800;
+  color: #6f6046;
+}
+:root[data-theme="dark"] .panduan-category-title {
+  color: #c9b896;
+}
+.panduan-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.panduan-tile {
+  min-height: 104px;
+  padding: 16px 12px;
+  border-radius: 26px;
+  font-size: 16.5px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: #171208;
+  text-align: center;
+}
+.panduan-tile:active {
+  transform: scale(0.98);
+}
+.panduan-tone-0 { background: #d8cdb4; }
+.panduan-tone-1 { background: #cdbfa4; }
+.panduan-tone-2 { background: #bfb096; }
+.panduan-tone-3 { background: #e3dac6; }
+.panduan-tone-4 { background: #b7a888; }
+:root[data-theme="dark"] .panduan-tile { color: #f7f7f1; }
+:root[data-theme="dark"] .panduan-tone-0 { background: #77684e; }
+:root[data-theme="dark"] .panduan-tone-1 { background: #857452; }
+:root[data-theme="dark"] .panduan-tone-2 { background: #665a44; }
+:root[data-theme="dark"] .panduan-tone-3 { background: #6f6046; }
+:root[data-theme="dark"] .panduan-tone-4 { background: #5f5340; }
+.panduan-empty {
+  padding: 8px 4px;
+}
+.panduan-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.panduan-chip {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(154, 138, 112, 0.22);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.panduan-card {
+  padding: 18px;
+}
+.panduan-steps {
+  margin: 0;
+  padding-left: 22px;
+  display: grid;
+  gap: 10px;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+.panduan-reading + .panduan-reading {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(154, 138, 112, 0.35);
+}
+.panduan-reading-title {
+  margin: 0 0 8px;
+  font-size: 16.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.panduan-arabic {
+  margin: 0 0 10px;
+  font-family: var(--arabic-font);
+  font-size: 26px;
+  line-height: 2;
+  text-align: right;
+  color: var(--ink);
+}
+.panduan-latin {
+  margin: 0 0 8px;
+  font-size: 15.5px;
+  font-style: italic;
+  line-height: 1.65;
+  color: var(--ink);
+}
+.panduan-meaning {
+  margin: 0 0 8px;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+.panduan-note {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.panduan-sources {
+  margin: 14px 0 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}

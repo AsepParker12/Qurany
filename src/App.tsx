@@ -12,6 +12,8 @@ import {
 import Quran, { type ReaderTarget } from "./features/Quran";
 import Qibla from "./features/Qibla";
 import Ibadah from "./features/Ibadah";
+import Panduan from "./features/Panduan";
+import type { PanduanGuide } from "./lib/panduan";
 import { RECITERS } from "./lib/audio";
 import { IZHAR_NOTE, TAJWEED_RULE_INFO } from "./lib/tajweed";
 import {
@@ -115,7 +117,7 @@ class PaneBoundary extends Component<
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.26.0";
+const APP_VERSION = "0.27.0";
 
 function LogoMark() {
   return (
@@ -469,6 +471,13 @@ export default function App() {
   const [qiblaOpen, setQiblaOpen] = useState(false);
   const qiblaOpenRef = useRef(false);
   qiblaOpenRef.current = qiblaOpen;
+  const [panduanOpen, setPanduanOpen] = useState(false);
+  const panduanOpenRef = useRef(false);
+  panduanOpenRef.current = panduanOpen;
+  const [panduanSelected, setPanduanSelected] =
+    useState<PanduanGuide | null>(null);
+  const panduanSelectedRef = useRef<PanduanGuide | null>(null);
+  panduanSelectedRef.current = panduanSelected;
   const [navCollapsed, setNavCollapsed] = useState(false);
   const contentRef = useRef<HTMLElement | null>(null);
   const lastScrollTopRef = useRef(0);
@@ -766,6 +775,10 @@ export default function App() {
     CapacitorApp.addListener("backButton", () => {
       if (monthOpenRef.current) {
         setMonthOpen(false);
+      } else if (panduanSelectedRef.current) {
+        setPanduanSelected(null);
+      } else if (panduanOpenRef.current) {
+        setPanduanOpen(false);
       } else if (ibadahOpenRef.current) {
         setIbadahOpen(false);
       } else if (qiblaOpenRef.current) {
@@ -822,6 +835,8 @@ export default function App() {
     if (tab !== "home") {
       setIbadahOpen(false);
       setQiblaOpen(false);
+      setPanduanOpen(false);
+      setPanduanSelected(null);
     }
   }, [tab]);
 
@@ -1072,6 +1087,8 @@ export default function App() {
     setMonthOpen(false);
     setIbadahOpen(false);
     setQiblaOpen(false);
+    setPanduanOpen(false);
+    setPanduanSelected(null);
     setContinueOpen(false);
     setContinueClosing(false);
     setBookmarkDialogOpen(false);
@@ -1231,7 +1248,7 @@ export default function App() {
       <div className="backdrop" aria-hidden="true" />
 
       <header
-        className={`header${tab !== "home" || qiblaOpen || ibadahOpen ? " header-compact" : ""}${
+        className={`header${tab !== "home" || qiblaOpen || ibadahOpen || panduanOpen ? " header-compact" : ""}${
           readerOpen ? " header-hidden" : ""
         }${headerShrunk ? " header-shrunk" : ""}`}
         aria-hidden={readerOpen}
@@ -1246,7 +1263,8 @@ export default function App() {
       <main
         ref={contentRef}
         className={`content${readerOpen && tab === "quran" ? " content-reader" : ""}${
-          tab === "home" || (tab === "salat" && !monthOpen)
+          (tab === "home" && !panduanOpen) ||
+          (tab === "salat" && !monthOpen)
             ? " content-fit"
             : ""
         }`}
@@ -1293,7 +1311,13 @@ export default function App() {
             </PaneBoundary>
           </div>
         ) : null}
-        {tab === "home" && ibadahOpen ? (
+        {tab === "home" && panduanOpen ? (
+          <Panduan
+            selected={panduanSelected}
+            onSelect={setPanduanSelected}
+            onBack={() => setPanduanOpen(false)}
+          />
+        ) : tab === "home" && ibadahOpen ? (
           <section className="page page-fit tasbih-page" aria-label="Tasbih">
             <div className="subpage-head tasbih-page-head">
               <button
@@ -1402,7 +1426,7 @@ export default function App() {
               </span>
             </button>
 
-            <div className="home-pills home-pills-single">
+            <div className="home-pills">
               <button
                 type="button"
                 className="home-pill"
@@ -1418,6 +1442,16 @@ export default function App() {
                     ayat {lastRead.verse_number}
                   </span>
                 ) : null}
+              </button>
+              <button
+                type="button"
+                className="home-pill"
+                onClick={() => {
+                  setPanduanSelected(null);
+                  setPanduanOpen(true);
+                }}
+              >
+                <BookIcon /> Panduan Shalat
               </button>
             </div>
 

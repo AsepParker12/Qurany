@@ -604,3 +604,60 @@ yang dihapus, bookmark, tanda terakhir baca, dan riwayat tidak
 disentuh. Pengaturan tersimpan rusak kembali ke bawaan per kolom.
 Menu Al-Qur'an dibungkus batas error dengan tombol Coba lagi,
 gagal tampil tidak menjatuhkan Beranda dan data tidak dihapus.
+
+## Panduan Shalat 16 Des 2026
+
+Menu Panduan Shalat dibuka dari tombol di Beranda, di samping
+Terakhir Baca, Beranda tetap muat satu layar. Tampilannya seperti
+screenshot Yaff: judul, tombol kembali, kolom Cari panduan,
+kategori, dan kotak dua kolom, tapi warnanya tetap khaki Alqurany
+variasi lembut, bukan pastel screenshot. Nama kotak memakai ejaan
+screenshot persis, Shalat dan Dzuhur di kotak, Zuhur di kotak
+Jamak. Pencarian menyaring kotak. Kembali dari isi ke daftar,
+kembali dari daftar ke Beranda, tombol kembali Android sama,
+navigasi bawah tetap bisa pindah menu langsung.
+
+Isinya 35 panduan dalam empat kategori. Dasar & Wudhu: Panduan
+Wudhu dan Bacaan Shalat. Shalat Fardhu: Subuh, Dzuhur, Ashar,
+Maghrib, Isya, Jum'at. Shalat Sunnah: Dhuha, Tahajud, Tarawih,
+Witir, Idul Fitri, Idul Adha, Gerhana Matahari (Kusuf), Gerhana
+Bulan (Khusuf), Jenazah Laki-laki, Jenazah Perempuan, Tahiyatul
+Masjid, Qabliyah Subuh, Qabliyah Dzuhur, Ba'diyah Dzuhur, Qabliyah
+Ashar, Ba'diyah Maghrib, Qabliyah Isya, Ba'diyah Isya, Hajat,
+Taubat, Istikharah. Jamak & Qashar: Jamak Taqdim dan Takhir
+Zuhur-Ashar, Jamak Taqdim dan Takhir Maghrib-Isya, Qashar, Jamak
+Qashar.
+
+Tiap halaman isi ada jumlah rakaat dan waktu singkat, niat Arab
+latin arti, tata cara langkah demi langkah per rakaat, bacaan
+penting, penutup, dan sumber ringkas di bawah. Bacaan Shalat
+berisi takbir, doa iftitah, Al-Fatihah dan surah pendek disebut
+namanya saja tanpa mengetik ulang ayat, ruku, iktidal, sujud,
+duduk antara dua sujud, tahiyat awal, tahiyat akhir dan shalawat,
+doa sebelum salam, dan salam, lengkap Arab latin arti. Panduan
+Wudhu berisi niat, langkah urut, dan doa sesudah wudhu. Subuh
+menyertakan doa qunut dengan catatan bagi yang mengamalkan.
+Jum'at menjelaskan khutbah dulu lalu dua rakaat. Jenazah empat
+takbir tanpa ruku sujud, bacaan tiap takbir, niat laki-laki dan
+perempuan dibedakan. Idul Fitri dan Idul Adha takbir tambahan
+tujuh pada rakaat pertama dan lima pada rakaat kedua. Gerhana
+dua rakaat dengan dua ruku tiap rakaat. Jamak dan qashar
+menjelaskan syarat perjalanan, niat jamak di shalat pertama untuk
+taqdim dan niat mengakhirkan sebelum waktu pertama habis untuk
+takhir, urutan dan tidak diselingi lama, qashar hanya shalat
+empat rakaat jadi dua, Maghrib dan Subuh tidak diqashar.
+
+Isi ibadah bacaan umum mazhab Syafi'i di Indonesia, bukan
+karangan, dicek ke sumber tepercaya: Kemenag untuk wudhu dan
+shalat Hajat, MUI untuk shalat Id, tata cara gerhana dari Kemenag
+sebagaimana dirangkum Gramedia, rukun jenazah menurut NU Online,
+syarat jamak qashar mazhab Syafi'i, dan rujukan bacaan shalat
+umum. Sumber dicantumkan ringkas di bawah tiap halaman isi.
+Teks ayat Al-Qur'an yang sudah ada tidak diubah.
+
+Data di src/lib/panduan.ts, tampilan di src/features/Panduan.tsx,
+tes data di src/lib/panduan.test.ts. File baru ketiganya harus
+ditambah ke manifest push. Lint, typecheck, 101 tes 16 file, dan
+build web lolos. Belum terbukti di HP Yaff: Beranda tetap muat
+satu layar dengan tombol Panduan Shalat, daftar dan isi terbaca
+jelas, pencarian, dan tombol kembali.
