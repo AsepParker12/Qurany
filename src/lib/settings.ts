@@ -100,6 +100,12 @@ function parsePrayerAlerts(
   parsed: Partial<Settings> & { adhanSound?: Record<string, boolean> },
 ): Record<string, PrayerAlert> {
   const alerts: Record<string, PrayerAlert> = {};
+  if (
+    parsed.prayerAlerts &&
+    (typeof parsed.prayerAlerts !== "object" || Array.isArray(parsed.prayerAlerts))
+  ) {
+    parsed.prayerAlerts = undefined;
+  }
   for (const key of PRAYER_ALERT_KEYS) {
     const saved = parsed.prayerAlerts?.[key];
     if (saved && typeof saved === "object") {
@@ -115,10 +121,17 @@ function parsePrayerAlerts(
   return alerts;
 }
 
-function parseSettings(raw: string | null): Settings {
+// Data tersimpan lama yang rusak tidak boleh membuat aplikasi
+// gagal dibuka: bentuk apa pun yang tidak dikenal kembali ke
+// bawaan, kolom yang masih benar dipertahankan.
+export function parseSettings(raw: string | null): Settings {
   if (!raw) return DEFAULT_SETTINGS;
   try {
-    const parsed = JSON.parse(raw) as Partial<Settings>;
+    const rawParsed: unknown = JSON.parse(raw);
+    if (!rawParsed || typeof rawParsed !== "object" || Array.isArray(rawParsed)) {
+      return DEFAULT_SETTINGS;
+    }
+    const parsed = rawParsed as Partial<Settings>;
     return {
       theme:
         parsed.theme === "light" || parsed.theme === "dark" || parsed.theme === "system"
@@ -134,11 +147,13 @@ function parseSettings(raw: string | null): Settings {
           ? parsed.reciterId
           : DEFAULT_SETTINGS.reciterId,
       arabicFontSize:
-        typeof parsed.arabicFontSize === "number"
+        typeof parsed.arabicFontSize === "number" &&
+        Number.isFinite(parsed.arabicFontSize)
           ? Math.min(48, Math.max(24, parsed.arabicFontSize))
           : DEFAULT_SETTINGS.arabicFontSize,
       translationFontSize:
-        typeof parsed.translationFontSize === "number"
+        typeof parsed.translationFontSize === "number" &&
+        Number.isFinite(parsed.translationFontSize)
           ? Math.min(22, Math.max(13, parsed.translationFontSize))
           : DEFAULT_SETTINGS.translationFontSize,
       // Wilayah yang sudah disimpan pengguna dipertahankan apa adanya.
@@ -180,7 +195,11 @@ export async function loadSettings(): Promise<Settings> {
     const { value } = await Preferences.get({ key: KEY });
     return parseSettings(value);
   } catch {
-    return parseSettings(window.localStorage.getItem(KEY));
+    try {
+      return parseSettings(window.localStorage.getItem(KEY));
+    } catch {
+      return DEFAULT_SETTINGS;
+    }
   }
 }
 
@@ -189,6 +208,10 @@ export async function saveSettings(settings: Settings): Promise<void> {
   try {
     await Preferences.set({ key: KEY, value: raw });
   } catch {
-    window.localStorage.setItem(KEY, raw);
+    try {
+      window.localStorage.setItem(KEY, raw);
+    } catch {
+      // Penyimpanan penuh atau diblokir, pengaturan sesi ini tetap jalan.
+    }
   }
 }

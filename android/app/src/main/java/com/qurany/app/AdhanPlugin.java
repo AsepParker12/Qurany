@@ -37,22 +37,35 @@ public class AdhanPlugin extends Plugin {
             call.reject("Daftar alarm azan kosong.");
             return;
         }
-        int scheduled = AdhanScheduler.scheduleAll(getContext(), alarms);
-        JSObject result = new JSObject();
-        result.put("scheduled", scheduled);
-        result.put("exactAlarmGranted", AdhanScheduler.canScheduleExact(getContext()));
-        result.put("notificationsGranted", AdhanService.notificationsGranted(getContext()));
-        call.resolve(result);
+        // Kegagalan native apa pun jadi penolakan panggilan, bukan
+        // crash proses. Penjadwalan jalan otomatis tiap aplikasi
+        // dibuka, jadi satu pengecualian di sini dulu membuat
+        // aplikasi keluar sendiri sesaat sesudah Beranda tampil.
+        try {
+            int scheduled = AdhanScheduler.scheduleAll(getContext(), alarms);
+            JSObject result = new JSObject();
+            result.put("scheduled", scheduled);
+            result.put("exactAlarmGranted", AdhanScheduler.canScheduleExact(getContext()));
+            result.put("notificationsGranted", AdhanService.notificationsGranted(getContext()));
+            call.resolve(result);
+        } catch (Exception e) {
+            call.reject("Alarm azan gagal dijadwalkan.", e);
+        }
     }
 
     @PluginMethod
     public void cancelAll(PluginCall call) {
-        AdhanScheduler.cancelAll(getContext());
-        call.resolve();
+        try {
+            AdhanScheduler.cancelAll(getContext());
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("Alarm azan gagal dibatalkan.", e);
+        }
     }
 
     @PluginMethod
     public void getStatus(PluginCall call) {
+      try {
         JSObject result = new JSObject();
         result.put("exactAlarmGranted", AdhanScheduler.canScheduleExact(getContext()));
         result.put("notificationsGranted", AdhanService.notificationsGranted(getContext()));
@@ -61,6 +74,9 @@ public class AdhanPlugin extends Plugin {
         result.put("playing", AdhanService.isPlaying());
         result.put("playingLabel", AdhanService.playingLabel());
         call.resolve(result);
+      } catch (Exception e) {
+        call.reject("Status alarm azan gagal dibaca.", e);
+      }
     }
 
     @PluginMethod

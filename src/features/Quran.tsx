@@ -324,6 +324,28 @@ function Quran({
         <div className="card">
           <h2 className="card-title">Data lokal bermasalah</h2>
           <p className="card-text">{error}</p>
+          <p className="card-text">
+            Bookmark dan tanda terakhir baca tidak dihapus.
+          </p>
+          <button
+            type="button"
+            className="primary-button"
+            onClick={() => {
+              setLoading(true);
+              setError(null);
+              refresh()
+                .catch((err: unknown) => {
+                  setError(
+                    err instanceof Error
+                      ? err.message
+                      : "Database lokal gagal dibuka. Tutup aplikasi lalu buka lagi.",
+                  );
+                })
+                .finally(() => setLoading(false));
+            }}
+          >
+            Coba lagi
+          </button>
         </div>
       </section>
     );

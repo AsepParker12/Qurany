@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SETTINGS, formatDateID, greetingForHour, resolveTheme } from "./settings";
+import {
+  DEFAULT_SETTINGS,
+  formatDateID,
+  greetingForHour,
+  parseSettings,
+  resolveTheme,
+} from "./settings";
 
 describe("resolveTheme", () => {
   it("mengikuti sistem saat mode system", () => {
@@ -47,5 +53,39 @@ describe("DEFAULT_SETTINGS", () => {
     // yang tersimpan dibaca apa adanya oleh loadSettings.
     expect(DEFAULT_SETTINGS.arabicFontSize).toBe(39);
     expect(DEFAULT_SETTINGS.translationFontSize).toBe(14);
+  });
+});
+
+describe("parseSettings data lama rusak", () => {
+  it("bentuk bukan objek kembali ke bawaan, tidak melempar", () => {
+    for (const raw of ["null", "123", '"teks"', "[1,2]", "{rusak", ""]) {
+      expect(parseSettings(raw)).toEqual(DEFAULT_SETTINGS);
+    }
+    expect(parseSettings(null)).toEqual(DEFAULT_SETTINGS);
+  });
+
+  it("kolom rusak diganti bawaan, kolom benar dipertahankan", () => {
+    const parsed = parseSettings(
+      JSON.stringify({
+        theme: "aneh",
+        arabicFontSize: "besar",
+        translationFontSize: null,
+        prayerCity: "Binjai Barat",
+        prayerCountry: "Indonesia",
+        prayerLatitude: 999,
+        prayerAlerts: "rusak",
+        adhanSound: { Fajr: true },
+      }),
+    );
+    expect(parsed.theme).toBe("light");
+    expect(parsed.arabicFontSize).toBe(39);
+    expect(parsed.translationFontSize).toBe(14);
+    expect(parsed.prayerCity).toBe("Binjai Barat");
+    expect(parsed.prayerLatitude).toBeNull();
+    expect(parsed.prayerAlerts.Fajr).toEqual({
+      sound: true,
+      notify: true,
+      vibrate: true,
+    });
   });
 });

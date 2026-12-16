@@ -145,7 +145,20 @@ public final class AdhanScheduler {
             if (item == null) {
                 continue;
             }
-            manager.cancel(pendingIntent(context, parse(item), PendingIntent.FLAG_NO_CREATE));
+            // FLAG_NO_CREATE mengembalikan null bila PendingIntent
+            // sudah tidak ada di sistem, misalnya sesudah aplikasi
+            // diperbarui, HP restart, atau aplikasi dihentikan paksa
+            // MIUI. manager.cancel(null) melempar NullPointerException
+            // yang tidak tertangkap dan membunuh proses tiap aplikasi
+            // dibuka, karena simpanan alarm belum sempat ditimpa.
+            PendingIntent existing = pendingIntent(
+                context,
+                parse(item),
+                PendingIntent.FLAG_NO_CREATE
+            );
+            if (existing != null) {
+                manager.cancel(existing);
+            }
         }
     }
 

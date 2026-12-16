@@ -160,11 +160,38 @@ interface QuranBundle {
   chapters: BundleChapter[];
 }
 
+// Seed perlu jalan bila penanda bundel belum ada, atau penanda ada
+// tapi isi bundel rusak atau kepotong. Seed hanya menghapus tabel
+// isi bundel, bookmark, tanda terakhir baca, dan riwayat pengguna
+// tidak disentuh, jadi pemulihan ini aman.
+export function bundleSeedNeeded(
+  marker: string | null | undefined,
+  counts: { chapters: number; verses: number; juz: number },
+): boolean {
+  if (marker !== BUNDLE_MARKER) return true;
+  return counts.chapters !== 114 || counts.verses !== 6236 || counts.juz !== 30;
+}
+
 async function seedBundleIfNeeded(db: SQLiteDBConnection): Promise<void> {
   const state = await db.query(
     "SELECT resources_filter FROM sync_state WHERE id = 1",
   );
-  if (state.values?.[0]?.resources_filter === BUNDLE_MARKER) return;
+  const counts = await db.query(
+    `SELECT
+       (SELECT COUNT(*) FROM chapters) AS chapters,
+       (SELECT COUNT(*) FROM verses) AS verses,
+       (SELECT COUNT(*) FROM juz_bounds) AS juz`,
+  );
+  const row = counts.values?.[0] ?? {};
+  if (
+    !bundleSeedNeeded(state.values?.[0]?.resources_filter, {
+      chapters: Number(row.chapters ?? 0),
+      verses: Number(row.verses ?? 0),
+      juz: Number(row.juz ?? 0),
+    })
+  ) {
+    return;
+  }
 
   const res = await fetch(`${import.meta.env.BASE_URL}data/quran-bundle.json`);
   if (!res.ok) throw new Error("Data bundel Al-Qur'an gagal dimuat.");
@@ -324,10 +351,35 @@ export async function saveWebStore(): Promise<void> {
   await sqlite.saveToStore(DB_NAME);
 }
 
+// Semua akses database sesudah terbuka diantrekan satu-satu.
+// Beranda, menu Al-Qur'an yang disiapkan di latar, dan penjadwalan
+// azan jalan berbarengan sesudah aplikasi dibuka, panggilan native
+// SQLite yang tumpang tindih di koneksi yang sama tidak perlu
+// diambil risikonya di HP kelas bawah.
+let dbQueue: Promise<unknown> = Promise.resolve();
+
+function enqueueDb<T>(task: () => Promise<T>): Promise<T> {
+  const run = dbQueue.then(task, task);
+  dbQueue = run.catch(() => undefined);
+  return run;
+}
+
 async function query<T>(statement: string, values: unknown[] = []): Promise<T[]> {
-  const db = await getDb();
-  const result = await db.query(statement, values as never[]);
-  return (result.values ?? []) as T[];
+  return enqueueDb(async () => {
+    const db = await getDb();
+    const result = await db.query(statement, values as never[]);
+    return (result.values ?? []) as T[];
+  });
+}
+
+async function runStatement(
+  statement: string,
+  values: unknown[] = [],
+): Promise<void> {
+  await enqueueDb(async () => {
+    const db = await getDb();
+    await db.run(statement, values as never[]);
+  });
 }
 
 export async function getCounts(): Promise<SyncCounts> {
@@ -450,8 +502,7 @@ export async function getBookmarkList(
 }
 
 export async function removeBookmark(verseKey: string): Promise<void> {
-  const db = await getDb();
-  await db.run("DELETE FROM bookmarks WHERE verse_key = ?", [verseKey]);
+  await runStatement("DELETE FROM bookmarks WHERE verse_key = ?", [verseKey]);
   await saveWebStore();
 }
 
@@ -460,17 +511,16 @@ export async function toggleBookmark(
   chapterId: number,
   verseNumber: number,
 ): Promise<boolean> {
-  const db = await getDb();
   const existing = await query<{ verse_key: string }>(
     "SELECT verse_key FROM bookmarks WHERE verse_key = ?",
     [verseKey],
   );
   if (existing.length > 0) {
-    await db.run("DELETE FROM bookmarks WHERE verse_key = ?", [verseKey]);
+    await runStatement("DELETE FROM bookmarks WHERE verse_key = ?", [verseKey]);
     await saveWebStore();
     return false;
   }
-  await db.run(
+  await runStatement(
     "INSERT INTO bookmarks (verse_key, chapter_id, verse_number, created_at) VALUES (?, ?, ?, ?)",
     [verseKey, chapterId, verseNumber, Date.now()],
   );
@@ -494,9 +544,8 @@ export async function setLastRead(
   chapterId: number,
   verseNumber: number,
 ): Promise<void> {
-  const db = await getDb();
   const verseKey = `${chapterId}:${verseNumber}`;
-  await db.run(
+  await runStatement(
     `INSERT INTO last_read (id, chapter_id, verse_number, verse_key, updated_at)
      VALUES (1, ?, ?, ?, ?)
      ON CONFLICT(id) DO UPDATE SET chapter_id = excluded.chapter_id,
@@ -504,7 +553,7 @@ export async function setLastRead(
        updated_at = excluded.updated_at`,
     [chapterId, verseNumber, verseKey, Date.now()],
   );
-  await db.run(
+  await runStatement(
     "INSERT INTO history (chapter_id, verse_number, opened_at) VALUES (?, ?, ?)",
     [chapterId, verseNumber, Date.now()],
   );

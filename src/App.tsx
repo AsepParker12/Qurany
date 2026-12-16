@@ -1,10 +1,12 @@
 import { App as CapacitorApp } from "@capacitor/app";
 import {
+  Component,
   useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
+  type ReactNode,
   type UIEvent,
 } from "react";
 import Quran, { type ReaderTarget } from "./features/Quran";
@@ -69,10 +71,51 @@ import {
   type UiState,
 } from "./lib/uiState";
 
+// Batas error: satu menu yang gagal tampil, misalnya karena data
+// lama rusak, tidak boleh menjatuhkan seluruh aplikasi. Menu lain
+// tetap jalan, tombol Coba lagi memasang ulang menu itu saja.
+// Bookmark dan tanda terakhir baca tidak dihapus.
+class PaneBoundary extends Component<
+  { label: string; children: ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false };
+
+  static getDerivedStateFromError(): { failed: boolean } {
+    return { failed: true };
+  }
+
+  componentDidCatch(): void {
+    // Diam saja di layar, pemulihan lewat tombol Coba lagi.
+  }
+
+  render(): ReactNode {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <section className="page" aria-label={this.props.label}>
+        <h1 className="page-title">{this.props.label}</h1>
+        <div className="card">
+          <h2 className="card-title">Menu ini gagal dibuka</h2>
+          <p className="card-text">
+            Data tersimpanmu tidak dihapus. Coba lagi, atau buka menu lain dulu.
+          </p>
+          <button
+            type="button"
+            className="primary-button"
+            onClick={() => this.setState({ failed: false })}
+          >
+            Coba lagi
+          </button>
+        </div>
+      </section>
+    );
+  }
+}
+
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.25.0";
+const APP_VERSION = "0.26.0";
 
 function LogoMark() {
   return (
@@ -1230,6 +1273,7 @@ export default function App() {
             className={`tab-pane${tab === "quran" ? "" : " tab-pane-hidden"}`}
             aria-hidden={tab !== "quran"}
           >
+            <PaneBoundary label="Al-Qur'an">
             <Quran
               active={tab === "quran"}
               reciterId={settings.reciterId}
@@ -1246,6 +1290,7 @@ export default function App() {
               initialReader={uiState.reader}
               onPositionChange={updateUi}
             />
+            </PaneBoundary>
           </div>
         ) : null}
         {tab === "home" && ibadahOpen ? (

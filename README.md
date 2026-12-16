@@ -580,3 +580,27 @@ Lint, typecheck, 88 tes 14 file, build web lolos. Belum
 terbukti di HP Yaff: isi tidak kepotong di atas, kepala
 tetap kecil scroll naik turun dan besar lagi cuma di paling
 atas, Beranda dan Salat tetap muat satu layar.
+
+## Perbaikan crash buka aplikasi 16 Des 2026
+
+Sesudah 0.25.0 aplikasi keluar sendiri sesaat sesudah Beranda
+tampil, berulang tiap dibuka. Akar paling mungkin penjadwalan
+alarm azan otomatis saat aplikasi dibuka: AdhanScheduler
+cancelStored memanggil AlarmManager.cancel dengan hasil
+PendingIntent FLAG_NO_CREATE, yang null bila PendingIntent sudah
+tidak ada di sistem sesudah pembaruan, restart, atau aplikasi
+dihentikan paksa MIUI. cancel(null) melempar
+NullPointerException tidak tertangkap, proses mati, dan simpanan
+alarm belum sempat ditimpa sehingga crash berulang di tempat yang
+sama. Sekarang PendingIntent null dilewati, dan AdhanPlugin
+schedule, cancelAll, getStatus mengubah kegagalan native jadi
+penolakan panggilan, bukan crash.
+
+Pengaman lain: akses SQLite diantrekan satu-satu supaya Beranda,
+menu Al-Qur'an yang disiapkan di latar, dan penjadwalan azan tidak
+tumpang tindih di koneksi yang sama. Seed bundel jalan lagi bila
+penanda ada tapi isi kepotong atau rusak, hanya tabel isi bundel
+yang dihapus, bookmark, tanda terakhir baca, dan riwayat tidak
+disentuh. Pengaturan tersimpan rusak kembali ke bawaan per kolom.
+Menu Al-Qur'an dibungkus batas error dengan tombol Coba lagi,
+gagal tampil tidak menjatuhkan Beranda dan data tidak dihapus.
