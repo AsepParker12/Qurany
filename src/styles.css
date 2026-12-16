@@ -5652,3 +5652,221 @@ textarea {
   background: #34346e;
   color: #f4f2ff;
 }
+
+/* Perbaikan screenshot 16 Des 2026 21.15: titik tiga mendatar,
+   panel kecil ramping di bawah tombol, ikon menu beda-beda,
+   label Beranda tidak patah sempit. */
+.dots-horizontal {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.dots-horizontal span {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+}
+.home-menu-button {
+  width: 68px;
+  height: 52px;
+}
+.home-menu-backdrop {
+  background: rgba(20, 20, 55, 0.14);
+}
+.home-menu-panel {
+  top: calc(env(safe-area-inset-top, 0px) + 72px);
+  right: 14px;
+  width: min(220px, calc(100vw - 28px));
+  padding: 6px;
+  border-radius: 18px;
+  transform-origin: top right;
+  animation: home-menu-in 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes home-menu-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.home-menu-item {
+  min-height: 46px;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 13px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.home-menu-icon {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+}
+.home-menu-icon svg {
+  width: 19px;
+  height: 19px;
+  color: #ffffff;
+}
+.home-menu-icon-share { background: #4653a8; }
+.home-menu-icon-info { background: #c96a2e; }
+:root[data-theme="dark"] .home-menu-icon svg { color: #ffffff; }
+
+/* Kartu salat: label dan wilayah satu baris. */
+.next-prayer-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 52px);
+  font-size: 11px;
+  letter-spacing: 0.025em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.next-prayer-label svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+}
+
+/* Pil Terakhir Baca dan Panduan: satu baris, tidak patah. */
+.home-pill {
+  gap: 8px;
+  padding: 9px 11px;
+}
+.home-pill-icon svg {
+  width: 23px;
+  height: 23px;
+}
+.home-pill-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.home-pill-label,
+.home-pill-last .home-pill-label,
+.home-pill-guide .home-pill-label {
+  flex: none;
+  font-size: 14.5px;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.home-pill-sub {
+  flex: none;
+  padding-left: 0;
+  border-left: none;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.home-pill .chevron {
+  width: 15px;
+  height: 15px;
+}
+
+/* Kotak akses cepat: ikon lebih besar jelas, label satu baris. */
+.home-page .home-tile {
+  gap: 8px;
+  padding: 9px 10px;
+  font-size: 14px;
+}
+.home-page .home-tile-icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+.home-page .home-tile-icon svg {
+  width: 27px;
+  height: 27px;
+}
+.home-tile-label {
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+}
+.home-page .home-tile .chevron {
+  width: 15px;
+  height: 15px;
+}
+.tile-d .home-tile-icon {
+  background: #a04a72;
+  color: #ffffff;
+}
+:root[data-theme="dark"] .tile-d .home-tile-icon {
+  background: #d98bb2;
+  color: #3d1830;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-menu-panel { animation: none; }
+}
+
+/* Titik tiga selalu berlawanan kapsul Alqurany: Beranda kapsul
+   kiri titik tiga kanan, menu lain kapsul kanan titik tiga kiri.
+   Gesernya beranimasi mengikuti kapsul pas pindah menu. */
+.home-menu-button {
+  left: 16px;
+  right: auto;
+  --dots-x: 0px;
+  transform: translateX(var(--dots-x));
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.2s ease;
+}
+.home-menu-button.dots-right {
+  --dots-x: calc(100vw - 100px);
+}
+.home-menu-button.dots-left {
+  --dots-x: 0px;
+}
+.home-menu-button:active {
+  transform: translateX(var(--dots-x)) scale(0.94);
+}
+.home-menu-panel-left {
+  left: 14px;
+  right: auto;
+  transform-origin: top left;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-menu-button { transition: none; }
+}
+
+/* Navigasi khusus halaman baca: bawaan satu tombol bulat buku
+   di kiri bawah. Lengkap hanya sesudah dipencet, scroll bacaan
+   menyusutkan lagi. Menu lain tidak berubah. */
+.nav-collapsed-reader {
+  z-index: 6;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(84, 72, 160, 0.2);
+  color: #2d3a8f;
+  box-shadow: 0 14px 34px rgba(29, 29, 66, 0.22);
+}
+:root[data-theme="dark"] .nav-collapsed-reader {
+  background: rgba(35, 35, 74, 0.94);
+  border-color: rgba(196, 188, 255, 0.32);
+  color: #d8d4f2;
+}
+.bottom-nav-reader {
+  transform-origin: left bottom;
+}
+/* Pemutar murotal geser kanan sedikit pas tombol kecil tampil,
+   jadi tombol buku tetap bisa dipencet dan tidak tertutup.
+   Penjelasan tajwid tetap di atasnya, bottom 104px, tidak
+   tertutup tombol 58px di bottom 18px. */
+.mini-player {
+  transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.app-reader-nav-small .mini-player {
+  left: 86px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mini-player { transition: none; }
+}

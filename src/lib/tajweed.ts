@@ -419,7 +419,7 @@ export function findIzharSpans(
 }
 
 export const IZHAR_NOTE =
-  "Warna tanda berhenti mengikuti pedoman tajwid warna LPMQ. Izhar halqi ikut diwarnai sebagai tambahan supaya gampang dikenali. Mim mati tidak diwarnai karena itu bacaan biasa, kecuali bertemu mim atau ba yang memang ada hukumnya.";
+  "Warna tanda berhenti mengikuti pedoman tajwid warna LPMQ. Izhar halqi ikut diwarnai sebagai tambahan supaya gampang dikenali.";
 
 /**
  * Alif kecil tegak (U+0670) adalah tanda mad asli dua harakat dari

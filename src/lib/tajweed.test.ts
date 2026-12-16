@@ -9,6 +9,8 @@ import {
   findIzharSpans,
   findSuperscriptAlefSpans,
   findWaqfSpans,
+  IZHAR_NOTE,
+  TAJWEED_RULE_INFO,
   type TajweedBundle,
 } from "./tajweed";
 
@@ -301,5 +303,16 @@ describe("tanda maddah, mad kecil, dan tanda ruku", () => {
         .join("");
       expect(joined).toBe(text);
     }
+  });
+});
+
+describe("legenda tajwid tanpa mim mati", () => {
+  it("tidak ada entri mim mati atau izhar syafawi, idgham mimi dan ikhfa syafawi tetap", () => {
+    const names = Object.values(TAJWEED_RULE_INFO).map((info) => info.name);
+    expect(names).not.toContain("Mim mati");
+    expect(names).not.toContain("Izhar syafawi");
+    expect(names).toContain("Idgham mimi");
+    expect(names).toContain("Ikhfa syafawi");
+    expect(IZHAR_NOTE).not.toContain("Mim mati");
   });
 });

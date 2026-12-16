@@ -55,8 +55,7 @@ Yang sudah berfungsi:
   (CC BY 4.0) terverifikasi huruf per huruf, warna tanda waqaf mengikuti
   Pedoman Tajwid Sistem Warna LPMQ, izhar halqi diwarnai sebagai
   ekstra di luar pedoman itu, alif kecil tegak diwarnai mad asli.
-  Mim mati tidak diwarnai karena bacaan normal, kecuali ketemu mim
-  atau ba. Legenda mengikuti hukum yang muncul
+  Legenda mengikuti hukum yang muncul
   di surah yang dibuka, ketuk bagian berwarna untuk penjelasan. Tajwid
   bisa dimatikan dan legenda warnanya dibuka dari Pengaturan bagian Bacaan.
 - Murotal per ayat dan per surah, streaming online dari EQuran.id, enam
@@ -86,7 +85,11 @@ Yang sudah berfungsi:
   Beranda dan beranimasi mengecil bergeser ke kanan di menu lain, diganti kapsul nama surah di
   halaman baca. Navigasi bawah kapsul melayang berblur kuat, menutup jadi
   satu tombol saat scroll ke bawah dan membuka lagi saat scroll ke atas
-  atau tombolnya diketuk. Pindah menu navigasi selalu penuh dan diam,
+  atau tombolnya diketuk. Khusus halaman baca Qur'an navigasi bawaan
+  kecil satu tombol bulat buku di kiri bawah, lengkap Beranda Al-Qur'an
+  Salat Pengaturan hanya sesudah tombol itu dipencet, dan scroll bacaan
+  arah mana pun menyusutkannya lagi. Menu lain tetap seperti biasa.
+  Pindah menu navigasi selalu penuh dan diam,
   indikator menu tidak melampaui kapsul, mengecil hanya sesudah scroll
   ke bawah beneran di halaman itu. Logo di ikon launcher dikecilkan
   dengan ruang aman sekelilingnya supaya bulan bintang tidak ketutup
@@ -740,3 +743,39 @@ pindah menu tetap. Lint, typecheck, 110 tes 17 file, dan build
 web lolos. Belum terbukti di HP Yaff: Beranda benar muat satu
 layar di Redmi 10C, siluet dan gelombang tidak menutupi
 tulisan, kapsul titik tiga pas, dan tema gelap enak dibaca.
+
+## Perbaikan Beranda dan legenda 16 Des 2026 malam
+
+Dari screenshot HP Yaff: titik tiga di kapsul kanan atas Beranda
+dibuat mendatar ke samping. Panel Bagikan aplikasi dan Tentang
+Aplikasi dikecilkan ramping sekitar 220px di bawah titik tiga,
+logo dan nama besar di panel dihapus, animasi muncul halus dari
+sudutnya. Titik tiga selalu di sisi berlawanan kapsul Alqurany:
+Beranda kapsul kiri titik tiga kanan, menu lain kapsul kanan
+titik tiga kiri, gesernya beranimasi mengikuti kapsul pas pindah
+menu, panel mengikuti sisi titik tiga. Halaman baca tidak ada
+titik tiga, kapsul surah sendiri tetap.
+
+Ikon menu dibuat beda-beda dan lebih hidup: Bagikan dan Tentang
+di lingkaran warna beda, kotak akses cepat Al-Qur'an buku terbuka
+bergaris, Jadwal Salat jam berjarum dan tanda jam, Kiblat kompas
+jarum dua warna, Tasbih untaian manik melingkar berjumbai,
+Bersedekah hati berhighlight, Pengaturan gir berporos. Lingkaran
+ikon tetap beda warna tiap kotak, ikon putih jelas lebih besar.
+
+Tulisan yang patah dirapikan: label salat berikutnya dan wilayah
+satu baris, Terakhir Baca dengan surah dan ayatnya satu baris di
+bawahnya, Panduan Shalat dan Jadwal Salat satu baris. Beranda
+tetap satu layar.
+
+Legenda tajwid tidak ada entri mim mati atau izhar syafawi, dan
+kalimat penjelasan di bawah legenda tidak lagi menyebut mim
+mati. Yang tetap idgham mimi dan ikhfa syafawi untuk mim sukun
+yang memang ada hukumnya. Tes legenda ditambah di
+src/lib/tajweed.test.ts.
+
+Lint, typecheck, 111 tes 17 file, dan build web lolos. Belum
+terbukti di HP Yaff: panel kecil tidak menutupi kepala dan kartu
+salat, titik tiga mendatar dan pindah sisi beranimasi halus,
+ikon terbaca beda, label satu baris muat, Beranda tetap satu
+layar di Redmi 10C.

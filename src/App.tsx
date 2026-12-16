@@ -119,7 +119,7 @@ class PaneBoundary extends Component<
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.33.0";
+const APP_VERSION = "0.34.0";
 
 function LogoMark() {
   return (
@@ -140,8 +140,10 @@ function Wordmark() {
 function ClockIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="2.2" />
-      <path d="M12 7.5V12l3.2 2" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+      <circle cx="12" cy="12" r="8.7" fill="none" stroke="currentColor" strokeWidth="2.1" />
+      <path d="M12 5.2v1.7M12 17.1v1.7M5.2 12h1.7M17.1 12h1.7" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      <path d="M12 7.6V12l3.4 2.1" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="12" cy="12" r="1.35" fill="currentColor" />
     </svg>
   );
 }
@@ -168,10 +170,9 @@ function HomeIcon() {
 function BookIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        d="M12 5.2C10.6 3.9 8.6 3.2 6 3.2c-.7 0-1.4.1-2 .2v15.4c.6-.1 1.3-.2 2-.2 2.6 0 4.6.7 6 2 1.4-1.3 3.4-2 6-2 .7 0 1.4.1 2 .2V3.4c-.6-.1-1.3-.2-2-.2-2.6 0-4.6.7-6 2Zm0 13.1c-1.2-1-3-1.6-5-1.6-.3 0-.7 0-1 .1V5.4c.3 0 .7-.1 1-.1 2 0 3.8.6 5 1.6v11.4Zm6-1.6c-2 0-3.8.6-5 1.6V6.9c1.2-1 3-1.6 5-1.6.3 0 .7 0 1 .1v11.4c-.3-.1-.7-.1-1-.1Z"
-        fill="currentColor"
-      />
+      <path d="M12 5.4C10.5 4 8.4 3.2 5.7 3.2c-.8 0-1.5.1-2.2.3v15.6c.7-.2 1.4-.3 2.2-.3 2.7 0 4.8.8 6.3 2.2 1.5-1.4 3.6-2.2 6.3-2.2.8 0 1.5.1 2.2.3V3.5c-.7-.2-1.4-.3-2.2-.3-2.7 0-4.8.8-6.3 2.2Z" fill="currentColor" />
+      <path d="M12 5.4v15.6" stroke="#ffffff" strokeOpacity="0.55" strokeWidth="1.4" />
+      <path d="M6.2 7.2c1.7 0 3 .4 4.1 1.2M6.2 10.4c1.7 0 3 .4 4.1 1.2M13.7 8.4c1.1-.8 2.4-1.2 4.1-1.2M13.7 11.6c1.1-.8 2.4-1.2 4.1-1.2" fill="none" stroke="#ffffff" strokeOpacity="0.75" strokeWidth="1.3" strokeLinecap="round" />
     </svg>
   );
 }
@@ -179,12 +180,14 @@ function BookIcon() {
 function TasbihIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="5" r="2.4" fill="currentColor" />
-      <circle cx="18.1" cy="8.5" r="2.4" fill="currentColor" />
-      <circle cx="18.1" cy="15.5" r="2.4" fill="currentColor" />
-      <circle cx="12" cy="19" r="2.4" fill="currentColor" />
-      <circle cx="5.9" cy="15.5" r="2.4" fill="currentColor" />
-      <circle cx="5.9" cy="8.5" r="2.4" fill="currentColor" />
+      <circle cx="12" cy="4.7" r="2.05" fill="currentColor" />
+      <circle cx="17.6" cy="7.2" r="2.05" fill="currentColor" opacity="0.88" />
+      <circle cx="19" cy="12.4" r="2.05" fill="currentColor" opacity="0.76" />
+      <circle cx="16" cy="16.8" r="2.05" fill="currentColor" opacity="0.88" />
+      <circle cx="8" cy="16.8" r="2.05" fill="currentColor" opacity="0.88" />
+      <circle cx="5" cy="12.4" r="2.05" fill="currentColor" opacity="0.76" />
+      <circle cx="6.4" cy="7.2" r="2.05" fill="currentColor" opacity="0.88" />
+      <path d="M12 18.2v2.1M10.2 21.6c.8-.8 2.8-.8 3.6 0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
     </svg>
   );
 }
@@ -192,8 +195,11 @@ function TasbihIcon() {
 function QiblaIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="2.2" />
-      <path d="m15.5 8.5-2 5-5 2 2-5Z" fill="currentColor" />
+      <circle cx="12" cy="12" r="8.7" fill="none" stroke="currentColor" strokeWidth="2.1" />
+      <path d="M12 4.8v2M12 17.2v2M4.8 12h2M17.2 12h2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="m16.2 7.8-2.4 5.8-5.8 2.4 2.4-5.8Z" fill="currentColor" />
+      <path d="m16.2 7.8-5.8 2.4 2.4-5.8Z" fill="#ffffff" fillOpacity="0.72" />
+      <circle cx="12" cy="12" r="1.25" fill="#ffffff" />
     </svg>
   );
 }
@@ -201,10 +207,8 @@ function QiblaIcon() {
 function HeartIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        d="M12 20.5S4 15.6 4 9.9C4 7.2 6 5 8.5 5c1.5 0 2.8.8 3.5 2 .7-1.2 2-2 3.5-2C18 5 20 7.2 20 9.9c0 5.7-8 10.6-8 10.6Z"
-        fill="currentColor"
-      />
+      <path d="M12 20.6S3.8 15.7 3.8 9.8C3.8 7 5.9 4.9 8.5 4.9c1.5 0 2.8.8 3.5 2 .7-1.2 2-2 3.5-2 2.6 0 4.7 2.1 4.7 4.9 0 5.9-8.2 10.8-8.2 10.8Z" fill="currentColor" />
+      <path d="M7.2 8.2c-.7.7-1 1.6-.8 2.7" fill="none" stroke="#ffffff" strokeOpacity="0.8" strokeWidth="1.7" strokeLinecap="round" />
     </svg>
   );
 }
@@ -275,11 +279,9 @@ function SpeakerIcon({ on }: { on: boolean }) {
 function SettingsIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        d="M12 8.5A3.5 3.5 0 1 0 12 15.5 3.5 3.5 0 0 0 12 8.5Zm9 5.2 2-1.5-2-3.4-2.3 1a7.6 7.6 0 0 0-1.7-1L16.6 6h-4l-.4 2.8a7.6 7.6 0 0 0-1.7 1l-2.3-1-2 3.4 2 1.5a7.8 7.8 0 0 0 0 2L6.2 17.2l2 3.4 2.3-1a7.6 7.6 0 0 0 1.7 1l.4 2.8h4l.4-2.8a7.6 7.6 0 0 0 1.7-1l2.3 1 2-3.4-2-1.5a7.8 7.8 0 0 0 0-2Z"
-        fill="currentColor"
-        transform="scale(0.92) translate(1 -1)"
-      />
+      <path d="M10.3 3.2h3.4l.5 2.7c.7.3 1.3.7 1.9 1.2l2.6-1 1.7 3-2.2 1.7c.1.7.1 1.7 0 2.4l2.2 1.7-1.7 3-2.6-1c-.6.5-1.2.9-1.9 1.2l-.5 2.7h-3.4l-.5-2.7c-.7-.3-1.3-.7-1.9-1.2l-2.6 1-1.7-3 2.2-1.7a7.8 7.8 0 0 1 0-2.4L3.6 9.1l1.7-3 2.6 1c.6-.5 1.2-.9 1.9-1.2Z" fill="currentColor" />
+      <circle cx="12" cy="12" r="3.1" fill="#ffffff" fillOpacity="0.92" />
+      <circle cx="12" cy="12" r="1.45" fill="currentColor" />
     </svg>
   );
 }
@@ -319,11 +321,11 @@ function PinIcon() {
 
 function DotsIcon() {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="5" cy="12" r="2.1" fill="currentColor" />
-      <circle cx="12" cy="12" r="2.1" fill="currentColor" />
-      <circle cx="19" cy="12" r="2.1" fill="currentColor" />
-    </svg>
+    <span className="dots-horizontal" aria-hidden="true">
+      <span />
+      <span />
+      <span />
+    </span>
   );
 }
 
@@ -567,6 +569,10 @@ export default function App() {
   const panduanSelectedRef = useRef<PanduanGuide | null>(null);
   panduanSelectedRef.current = panduanSelected;
   const [navCollapsed, setNavCollapsed] = useState(false);
+  // Khusus halaman baca: navigasi bawaan kecil satu tombol buku.
+  // Lengkap hanya sesudah tombol itu dipencet, scroll bacaan
+  // menyusutkannya lagi. Menu lain tetap perilaku lama.
+  const [readerNavExpanded, setReaderNavExpanded] = useState(false);
   const contentRef = useRef<HTMLElement | null>(null);
   const lastScrollTopRef = useRef(0);
   const [lastRead, setLastRead] = useState<LastRead | null>(null);
@@ -896,6 +902,14 @@ export default function App() {
 
   const headerShrunkRef = useRef(false);
   const navCollapsedRef = useRef(false);
+  const readerOpenRef = useRef(false);
+  readerOpenRef.current = readerOpen && tab === "quran";
+  const readerNavExpandedRef = useRef(false);
+  const setReaderNavExpandedBoth = (value: boolean) => {
+    if (readerNavExpandedRef.current === value) return;
+    readerNavExpandedRef.current = value;
+    setReaderNavExpanded(value);
+  };
   // Navigasi hanya ciut dari gestur geser pengguna beneran, bukan
   // dari event scroll apa pun. Event scroll juga datang dari muat
   // data async, perubahan tinggi konten, auto-scroll murotal, dan
@@ -922,6 +936,7 @@ export default function App() {
     gestureRef.current = { touching: false, lastY: 0, down: 0, up: 0 };
     setHeaderShrunk(false);
     setNavCollapsed(false);
+    setReaderNavExpandedBoth(false);
     contentRef.current?.scrollTo({ top: 0 });
     if (tab === "quran") setQuranMounted(true);
     if (tab !== "quran") setReaderOpen(false);
@@ -943,6 +958,13 @@ export default function App() {
     setNavCollapsed(value);
   };
 
+  // Masuk atau keluar halaman baca selalu mulai dari navigasi
+  // kecil, keadaan lengkap tidak terbawa ke bacaan berikutnya.
+  useEffect(() => {
+    setReaderNavExpandedBoth(false);
+    // setReaderNavExpandedBoth stabil lewat ref.
+  }, [readerOpen]);
+
   const setHeaderShrunkBoth = (value: boolean) => {
     if (headerShrunkRef.current === value) return;
     headerShrunkRef.current = value;
@@ -957,6 +979,22 @@ export default function App() {
   const noteUserScroll = (scrollDelta: number) => {
     if (keyboardOpenRef.current) return;
     const gesture = gestureRef.current;
+    if (readerOpenRef.current) {
+      // Di halaman baca scroll arah mana pun menyusutkan lagi.
+      // Ambang kecil supaya sentuhan tidak sengaja tidak cukup,
+      // tapi geseran baca biasa langsung mengecilkan.
+      if (scrollDelta > 0) {
+        gesture.down += scrollDelta;
+        gesture.up = 0;
+        if (gesture.down > 24) setHeaderShrunkBoth(true);
+        if (gesture.down > 12) setReaderNavExpandedBoth(false);
+      } else if (scrollDelta < 0) {
+        gesture.up += -scrollDelta;
+        gesture.down = 0;
+        if (gesture.up > 12) setReaderNavExpandedBoth(false);
+      }
+      return;
+    }
     const top = contentRef.current?.scrollTop ?? 0;
     if (scrollDelta > 0) {
       gesture.down += scrollDelta;
@@ -988,7 +1026,11 @@ export default function App() {
       if (!isField(event.target)) return;
       keyboardOpenRef.current = true;
       gestureRef.current = { touching: false, lastY: 0, down: 0, up: 0 };
-      setNavCollapsedBoth(false);
+      if (readerOpenRef.current) {
+        setReaderNavExpandedBoth(false);
+      } else {
+        setNavCollapsedBoth(false);
+      }
       const field = event.target as HTMLElement;
       window.clearTimeout(timer);
       timer = window.setTimeout(() => {
@@ -1013,7 +1055,7 @@ export default function App() {
 
   const handleContentScroll = (event: UIEvent<HTMLElement>) => {
     const top = event.currentTarget.scrollTop;
-    if (top < 80) {
+    if (top < 80 && !readerOpenRef.current) {
       setNavCollapsedBoth(false);
     }
     // Kepala cuma balik besar pas sudah paling atas, bukan
@@ -1192,10 +1234,13 @@ export default function App() {
     setBookmarkDialogOpen(false);
     setHomeMenuOpen(false);
     setAboutOpen(false);
+    setReaderNavExpandedBoth(false);
     if (next === tab) {
       contentRef.current?.scrollTo({ top: 0 });
-      setNavCollapsed(false);
-      navCollapsedRef.current = false;
+      if (!readerOpenRef.current) {
+        setNavCollapsed(false);
+        navCollapsedRef.current = false;
+      }
     }
     setTab(next);
   };
@@ -1354,16 +1399,29 @@ export default function App() {
     setTab("home");
   }, [refreshLastRead]);
 
+  const readerNavActive = readerOpen && tab === "quran";
+  const effectiveNavCollapsed = readerNavActive
+    ? !readerNavExpanded
+    : navCollapsed;
+
   const homeMain =
     tab === "home" && !sedekahOpen && !panduanOpen && !ibadahOpen && !qiblaOpen;
+  // Kapsul Alqurany di kiri hanya di Beranda utama, di menu lain
+  // pindah ke kanan. Titik tiga selalu di sisi berlawanan.
+  const headerCompact =
+    tab !== "home" || qiblaOpen || ibadahOpen || panduanOpen || sedekahOpen;
 
   return (
-    <div className={`app${homeMain ? " app-home" : ""}`}>
+    <div
+      className={`app${homeMain ? " app-home" : ""}${
+        readerNavActive && effectiveNavCollapsed ? " app-reader-nav-small" : ""
+      }`}
+    >
       <div className="backdrop" aria-hidden="true" />
       {homeMain ? <MosqueSilhouette className="home-mosque" /> : null}
 
       <header
-        className={`header${tab !== "home" || qiblaOpen || ibadahOpen || panduanOpen || sedekahOpen ? " header-compact" : ""}${
+        className={`header${headerCompact ? " header-compact" : ""}${
           readerOpen ? " header-hidden" : ""
         }${headerShrunk ? " header-shrunk" : ""}`}
         aria-hidden={readerOpen}
@@ -1374,6 +1432,127 @@ export default function App() {
           <Wordmark />
         </span>
       </header>
+      {!readerOpen ? (
+        <>
+            <button
+              type="button"
+              className={`home-menu-button glass${headerCompact ? " dots-left" : " dots-right"}`}
+              aria-label="Menu aplikasi"
+              aria-haspopup="menu"
+              aria-expanded={homeMenuOpen}
+              onClick={() => setHomeMenuOpen((value) => !value)}
+            >
+              <DotsIcon />
+            </button>
+            {homeMenuOpen ? (
+              <div
+                className="home-menu-backdrop"
+                onClick={() => setHomeMenuOpen(false)}
+              >
+                <div
+                  className={`home-menu-panel${headerCompact ? " home-menu-panel-left" : ""}`}
+                  role="menu"
+                  aria-label="Menu aplikasi"
+                  onClick={(event) => event.stopPropagation()}
+                >
+                  <button
+                    type="button"
+                    className="home-menu-item"
+                    role="menuitem"
+                    onClick={shareApp}
+                  >
+                    <span className="home-menu-icon home-menu-icon-share"><ShareIcon /></span> Bagikan aplikasi
+                  </button>
+                  <button
+                    type="button"
+                    className="home-menu-item"
+                    role="menuitem"
+                    onClick={() => {
+                      setHomeMenuOpen(false);
+                      setAboutOpen(true);
+                    }}
+                  >
+                    <span className="home-menu-icon home-menu-icon-info"><InfoIcon /></span> Tentang Aplikasi
+                  </button>
+                </div>
+              </div>
+            ) : null}
+            {aboutOpen ? (
+              <div
+                className="dialog-backdrop"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Tentang Alqurany"
+                onClick={() => setAboutOpen(false)}
+              >
+                <div
+                  className="dialog-card about-card"
+                  onClick={(event) => event.stopPropagation()}
+                >
+                  <h3 className="dialog-title">Tentang Alqurany</h3>
+                  <p className="card-text">
+                    Al-Qur'an, jadwal salat, kiblat, tasbih, panduan shalat,
+                    dan bersedekah dalam satu aplikasi. Versi {APP_VERSION}.
+                  </p>
+                  <h4 className="about-source-title">Sumber</h4>
+                  <dl className="about-sources">
+                    <div>
+                      <dt>Al-Qur'an</dt>
+                      <dd>
+                        Teks Arab, latin, dan terjemahan Kementerian Agama
+                        lewat EQuran.id, terbundel offline.
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Font Arab</dt>
+                      <dd>LPMQ Isep Misbah, font Mushaf Standar Indonesia.</dd>
+                    </div>
+                    <div>
+                      <dt>Tajwid</dt>
+                      <dd>
+                        Anotasi cpfair yang diverifikasi ke teks. Warna waqaf
+                        mengikuti Pedoman Tajwid Sistem Warna LPMQ.
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Murotal</dt>
+                      <dd>Streaming dari EQuran.id.</dd>
+                    </div>
+                    <div>
+                      <dt>Jadwal salat</dt>
+                      <dd>Aladhan, metode Kementerian Agama.</dd>
+                    </div>
+                    <div>
+                      <dt>Juz dan halaman</dt>
+                      <dd>Batas juz dan halaman mushaf dari Tanzil.</dd>
+                    </div>
+                    <div>
+                      <dt>Negara dan wilayah</dt>
+                      <dd>Countries States Cities Database.</dd>
+                    </div>
+                    <div>
+                      <dt>Panduan shalat</dt>
+                      <dd>Kementerian Agama dan MUI.</dd>
+                    </div>
+                    <div>
+                      <dt>Bersedekah</dt>
+                      <dd>Link ke situs resmi tiap lembaga.</dd>
+                    </div>
+                  </dl>
+                  <div className="dialog-actions">
+                    <button
+                      type="button"
+                      className="dialog-close"
+                      onClick={() => setAboutOpen(false)}
+                    >
+                      Tutup
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : null}
+        </>
+      ) : null}
 
       <main
         ref={contentRef}
@@ -1500,126 +1679,6 @@ export default function App() {
           </section>
         ) : tab === "home" ? (
           <section className="page page-fit home-page" aria-label="Beranda">
-            <button
-              type="button"
-              className="home-menu-button glass"
-              aria-label="Menu Beranda"
-              aria-haspopup="menu"
-              aria-expanded={homeMenuOpen}
-              onClick={() => setHomeMenuOpen((value) => !value)}
-            >
-              <DotsIcon />
-            </button>
-            {homeMenuOpen ? (
-              <div
-                className="home-menu-backdrop"
-                onClick={() => setHomeMenuOpen(false)}
-              >
-                <div
-                  className="home-menu-panel"
-                  role="menu"
-                  aria-label="Menu Beranda"
-                  onClick={(event) => event.stopPropagation()}
-                >
-                  <p className="home-menu-brand">
-                    <LogoMark /> <Wordmark />
-                  </p>
-                  <button
-                    type="button"
-                    className="home-menu-item"
-                    role="menuitem"
-                    onClick={shareApp}
-                  >
-                    <ShareIcon /> Bagikan aplikasi
-                  </button>
-                  <button
-                    type="button"
-                    className="home-menu-item"
-                    role="menuitem"
-                    onClick={() => {
-                      setHomeMenuOpen(false);
-                      setAboutOpen(true);
-                    }}
-                  >
-                    <InfoIcon /> Tentang Aplikasi
-                  </button>
-                </div>
-              </div>
-            ) : null}
-            {aboutOpen ? (
-              <div
-                className="dialog-backdrop"
-                role="dialog"
-                aria-modal="true"
-                aria-label="Tentang Alqurany"
-                onClick={() => setAboutOpen(false)}
-              >
-                <div
-                  className="dialog-card about-card"
-                  onClick={(event) => event.stopPropagation()}
-                >
-                  <h3 className="dialog-title">Tentang Alqurany</h3>
-                  <p className="card-text">
-                    Al-Qur'an, jadwal salat, kiblat, tasbih, panduan shalat,
-                    dan bersedekah dalam satu aplikasi. Versi {APP_VERSION}.
-                  </p>
-                  <h4 className="about-source-title">Sumber</h4>
-                  <dl className="about-sources">
-                    <div>
-                      <dt>Al-Qur'an</dt>
-                      <dd>
-                        Teks Arab, latin, dan terjemahan Kementerian Agama
-                        lewat EQuran.id, terbundel offline.
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Font Arab</dt>
-                      <dd>LPMQ Isep Misbah, font Mushaf Standar Indonesia.</dd>
-                    </div>
-                    <div>
-                      <dt>Tajwid</dt>
-                      <dd>
-                        Anotasi cpfair yang diverifikasi ke teks. Warna waqaf
-                        mengikuti Pedoman Tajwid Sistem Warna LPMQ.
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Murotal</dt>
-                      <dd>Streaming dari EQuran.id.</dd>
-                    </div>
-                    <div>
-                      <dt>Jadwal salat</dt>
-                      <dd>Aladhan, metode Kementerian Agama.</dd>
-                    </div>
-                    <div>
-                      <dt>Juz dan halaman</dt>
-                      <dd>Batas juz dan halaman mushaf dari Tanzil.</dd>
-                    </div>
-                    <div>
-                      <dt>Negara dan wilayah</dt>
-                      <dd>Countries States Cities Database.</dd>
-                    </div>
-                    <div>
-                      <dt>Panduan shalat</dt>
-                      <dd>Kementerian Agama dan MUI.</dd>
-                    </div>
-                    <div>
-                      <dt>Bersedekah</dt>
-                      <dd>Link ke situs resmi tiap lembaga.</dd>
-                    </div>
-                  </dl>
-                  <div className="dialog-actions">
-                    <button
-                      type="button"
-                      className="dialog-close"
-                      onClick={() => setAboutOpen(false)}
-                    >
-                      Tutup
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ) : null}
             <div className="home-head">
               <p className="home-date">
                 {formatDateID(now)}
@@ -1676,13 +1735,14 @@ export default function App() {
                 <span className="home-pill-icon">
                   <BookIcon />
                 </span>
-                <span className="home-pill-label">Terakhir Baca</span>
-                {lastRead ? (
-                  <span className="home-pill-sub">
-                    {lastReadChapter?.name_simple ?? `Surah ${lastRead.chapter_id}`},
-                    ayat {lastRead.verse_number}
-                  </span>
-                ) : null}
+                <span className="home-pill-text">
+                  <span className="home-pill-label">Terakhir Baca</span>
+                  {lastRead ? (
+                    <span className="home-pill-sub">
+                      {lastReadChapter?.name_simple ?? `Surah ${lastRead.chapter_id}`}, ayat {lastRead.verse_number}
+                    </span>
+                  ) : null}
+                </span>
                 <ChevronIcon />
               </button>
               <button
@@ -2530,14 +2590,21 @@ export default function App() {
         <>
           <button
             type="button"
-            className={`nav-collapsed-button glass${navCollapsed ? " nav-collapsed-visible" : ""}`}
+            className={`nav-collapsed-button glass${
+              effectiveNavCollapsed ? " nav-collapsed-visible" : ""
+            }${readerNavActive ? " nav-collapsed-reader" : ""}`}
             onClick={() => {
-              navCollapsedRef.current = false;
-              setNavCollapsed(false);
+              if (readerNavActive) {
+                setReaderNavExpandedBoth(true);
+              } else {
+                navCollapsedRef.current = false;
+                setNavCollapsed(false);
+              }
             }}
             aria-label="Buka navigasi"
-            aria-hidden={!navCollapsed}
-            tabIndex={navCollapsed ? 0 : -1}
+            aria-expanded={readerNavActive ? readerNavExpanded : undefined}
+            aria-hidden={!effectiveNavCollapsed}
+            tabIndex={effectiveNavCollapsed ? 0 : -1}
           >
             {tab === "home" ? (
               <HomeIcon />
@@ -2549,7 +2616,13 @@ export default function App() {
               <SettingsIcon />
             )}
           </button>
-        <nav className={`bottom-nav bottom-nav-4 glass${navCollapsed ? " bottom-nav-collapsed" : ""}`} aria-label="Navigasi utama">
+        <nav
+          className={`bottom-nav bottom-nav-4 glass${
+            effectiveNavCollapsed ? " bottom-nav-collapsed" : ""
+          }${readerNavActive ? " bottom-nav-reader" : ""}`}
+          aria-label="Navigasi utama"
+          aria-hidden={effectiveNavCollapsed}
+        >
           <span
             className="nav-indicator"
             style={{ transform: `translateX(${tabIndex * 100}%)` }}
@@ -2559,6 +2632,7 @@ export default function App() {
             type="button"
             className={`nav-item${tab === "home" ? " nav-active" : ""}`}
             aria-current={tab === "home" ? "page" : undefined}
+            tabIndex={effectiveNavCollapsed ? -1 : 0}
             onClick={() => goTab("home")}
           >
             <HomeIcon />
@@ -2568,6 +2642,7 @@ export default function App() {
             type="button"
             className={`nav-item${tab === "quran" ? " nav-active" : ""}`}
             aria-current={tab === "quran" ? "page" : undefined}
+            tabIndex={effectiveNavCollapsed ? -1 : 0}
             onClick={() => goTab("quran")}
           >
             <BookIcon />
@@ -2577,6 +2652,7 @@ export default function App() {
             type="button"
             className={`nav-item${tab === "salat" ? " nav-active" : ""}`}
             aria-current={tab === "salat" ? "page" : undefined}
+            tabIndex={effectiveNavCollapsed ? -1 : 0}
             onClick={() => goTab("salat")}
           >
             <ClockIcon />
@@ -2586,6 +2662,7 @@ export default function App() {
             type="button"
             className={`nav-item${tab === "settings" ? " nav-active" : ""}`}
             aria-current={tab === "settings" ? "page" : undefined}
+            tabIndex={effectiveNavCollapsed ? -1 : 0}
             onClick={() => goTab("settings")}
           >
             <SettingsIcon />
