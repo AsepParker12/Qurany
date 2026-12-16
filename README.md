@@ -715,3 +715,28 @@ Bersedekah situs resmi lembaganya. Kartu Tentang di Pengaturan
 dihapus. Pengaturan dirapikan jadi Tampilan, berisi tema,
 navigasi bawah, kurangi transparansi dan animasi, dan Bacaan,
 berkelompok Huruf, Murotal, Tajwid. Isi pengaturan lain tetap.
+
+## UI Beranda lavender 16 Des 2026
+
+Beranda mengikuti gambar Yaff: latar lavender muda gelombang
+ungu lembut, siluet masjid kubah menara buatan SVG sendiri di
+kanan atas, kapsul Alqurany kiri atas dengan logo kubah kuning
+rehal merah, kapsul titik tiga kanan atas menggantikan ikon
+cari dan pengaturan di gambar. Titik tiga tetap membuka panel
+Bagikan aplikasi dan Tentang Aplikasi. Tanggal dan Hijriah
+kecil di atas Assalamu'alaikum besar. Kartu salat berikutnya
+biru ungu gelap gradasi, siluet masjid samar, panah kanan,
+ketuk ke menu Salat, wilayah belum dipilih kartunya mengajak
+pilih lokasi. Baris Terakhir Baca menampilkan surah dan ayat
+terakhir dan membuka Lanjut Membaca, Panduan Shalat membuka
+panduan. Akses cepat enam kotak dua kolom pastel: Al-Qur'an
+biru lavender, Jadwal Salat ungu muda, Kiblat biru muda,
+Tasbih pink, Bersedekah oranye muda, Pengaturan ungu lavender,
+ikon lingkaran gelap, nama, panah kanan. Beranda muat satu
+layar, teks gelap jelas untuk orang tua. Menu lain hanya aksen
+indigo seperlunya, tema gelap indigo tetap terbaca, kepala
+tetap kecil selama scroll dan besar di paling atas, animasi
+pindah menu tetap. Lint, typecheck, 110 tes 17 file, dan build
+web lolos. Belum terbukti di HP Yaff: Beranda benar muat satu
+layar di Redmi 10C, siluet dan gelombang tidak menutupi
+tulisan, kapsul titik tiga pas, dan tema gelap enak dibaca.

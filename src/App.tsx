@@ -119,7 +119,7 @@ class PaneBoundary extends Component<
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.32.0";
+const APP_VERSION = "0.33.0";
 
 function LogoMark() {
   return (
@@ -205,6 +205,41 @@ function HeartIcon() {
         d="M12 20.5S4 15.6 4 9.9C4 7.2 6 5 8.5 5c1.5 0 2.8.8 3.5 2 .7-1.2 2-2 3.5-2C18 5 20 7.2 20 9.9c0 5.7-8 10.6-8 10.6Z"
         fill="currentColor"
       />
+    </svg>
+  );
+}
+
+function BookmarkIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4.2L6 21V4.5a1 1 0 0 1 1-1Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+// Siluet masjid buatan sendiri untuk latar Beranda dan kartu
+// salat berikutnya, kubah besar, kubah kecil, dan menara.
+function MosqueSilhouette({ className }: { className: string }) {
+  return (
+    <svg className={className} viewBox="0 0 320 190" aria-hidden="true">
+      <path
+        d="M42 190v-58c0-8 5-13 13-15 3-17 13-27 27-32 2-10 8-17 18-21 1-7 5-12 11-15 6 3 10 8 11 15 10 4 16 11 18 21 14 5 24 15 27 32 8 2 13 7 13 15v58Z"
+        fill="currentColor"
+      />
+      <path
+        d="M184 190v-42c0-6 4-10 10-12 2-12 10-20 21-24 2-7 7-12 14-15 1-5 4-9 9-11 5 2 8 6 9 11 7 3 12 8 14 15 8 3 14 8 18 15v63Z"
+        fill="currentColor"
+        opacity="0.72"
+      />
+      <path
+        d="M282 190V72h18v118ZM276 76c7-8 10-16 10-27 0-8-2-15-5-21 8 4 13 13 13 24 0 9-3 17-8 24Z"
+        fill="currentColor"
+      />
+      <path d="M108 190v-34a12 12 0 0 1 24 0v34Z" fill="#ffffff" opacity="0.34" />
+      <path d="M58 190v-24a8 8 0 0 1 16 0v24ZM166 190v-24a8 8 0 0 1 16 0v24Z" fill="#ffffff" opacity="0.3" />
     </svg>
   );
 }
@@ -1319,9 +1354,13 @@ export default function App() {
     setTab("home");
   }, [refreshLastRead]);
 
+  const homeMain =
+    tab === "home" && !sedekahOpen && !panduanOpen && !ibadahOpen && !qiblaOpen;
+
   return (
-    <div className="app">
+    <div className={`app${homeMain ? " app-home" : ""}`}>
       <div className="backdrop" aria-hidden="true" />
+      {homeMain ? <MosqueSilhouette className="home-mosque" /> : null}
 
       <header
         className={`header${tab !== "home" || qiblaOpen || ibadahOpen || panduanOpen || sedekahOpen ? " header-compact" : ""}${
@@ -1463,7 +1502,7 @@ export default function App() {
           <section className="page page-fit home-page" aria-label="Beranda">
             <button
               type="button"
-              className="home-menu-button"
+              className="home-menu-button glass"
               aria-label="Menu Beranda"
               aria-haspopup="menu"
               aria-expanded={homeMenuOpen}
@@ -1619,6 +1658,7 @@ export default function App() {
                       : (prayerError ?? "Jadwal belum tersedia. Ketuk untuk mengatur kota.")}
                 </span>
               )}
+              <MosqueSilhouette className="next-prayer-mosque" />
               <span className="next-prayer-chevron" aria-hidden="true">
                 <ChevronIcon />
               </span>
@@ -1627,29 +1667,37 @@ export default function App() {
             <div className="home-pills">
               <button
                 type="button"
-                className="home-pill"
+                className="home-pill home-pill-last"
                 onClick={() => {
                   setContinueClosing(false);
                   setContinueOpen(true);
                 }}
               >
-                <BookIcon /> Terakhir Baca
+                <span className="home-pill-icon">
+                  <BookIcon />
+                </span>
+                <span className="home-pill-label">Terakhir Baca</span>
                 {lastRead ? (
                   <span className="home-pill-sub">
                     {lastReadChapter?.name_simple ?? `Surah ${lastRead.chapter_id}`},
                     ayat {lastRead.verse_number}
                   </span>
                 ) : null}
+                <ChevronIcon />
               </button>
               <button
                 type="button"
-                className="home-pill"
+                className="home-pill home-pill-guide"
                 onClick={() => {
                   setPanduanSelected(null);
                   setPanduanOpen(true);
                 }}
               >
-                <BookIcon /> Panduan Shalat
+                <span className="home-pill-icon">
+                  <BookmarkIcon />
+                </span>
+                <span className="home-pill-label">Panduan Shalat</span>
+                <ChevronIcon />
               </button>
             </div>
 
@@ -1657,15 +1705,18 @@ export default function App() {
             <div className="home-tiles">
               <button type="button" className="home-tile home-tile-big tile-a" onClick={() => setTab("quran")}>
                 <span className="home-tile-icon"><BookIcon /></span>
-                <span>Al-Qur'an</span>
+                <span className="home-tile-label">Al-Qur'an</span>
+                <ChevronIcon />
               </button>
               <button type="button" className="home-tile home-tile-big tile-b" onClick={() => setTab("salat")}>
                 <span className="home-tile-icon"><ClockIcon /></span>
-                <span>Jadwal Salat</span>
+                <span className="home-tile-label">Jadwal Salat</span>
+                <ChevronIcon />
               </button>
               <button type="button" className="home-tile home-tile-big tile-c" onClick={() => setQiblaOpen(true)}>
                 <span className="home-tile-icon"><QiblaIcon /></span>
-                <span>Kiblat</span>
+                <span className="home-tile-label">Kiblat</span>
+                <ChevronIcon />
               </button>
               <button
                 type="button"
@@ -1676,15 +1727,18 @@ export default function App() {
                 }}
               >
                 <span className="home-tile-icon"><TasbihIcon /></span>
-                <span>Tasbih</span>
+                <span className="home-tile-label">Tasbih</span>
+                <ChevronIcon />
               </button>
               <button type="button" className="home-tile home-tile-small tile-f" onClick={() => setSedekahOpen(true)}>
                 <span className="home-tile-icon"><HeartIcon /></span>
-                <span>Bersedekah</span>
+                <span className="home-tile-label">Bersedekah</span>
+                <ChevronIcon />
               </button>
               <button type="button" className="home-tile home-tile-small tile-e" onClick={() => setTab("settings")}>
                 <span className="home-tile-icon"><SettingsIcon /></span>
-                <span>Pengaturan</span>
+                <span className="home-tile-label">Pengaturan</span>
+                <ChevronIcon />
               </button>
             </div>
 

@@ -5241,3 +5241,414 @@ textarea {
     animation: none;
   }
 }
+
+/* UI Beranda lavender 16 Des 2026 malam, mengikuti gambar Yaff:
+   gelombang ungu lembut, siluet masjid kanan atas, kapsul
+   Alqurany kiri dan kapsul titik tiga kanan, kartu salat biru
+   ungu gelap, kotak akses cepat pastel. Nama tetap Alqurany,
+   logo tetap kubah kuning rehal merah. Menu lain hanya aksen
+   indigo seperlunya, bacaan dan tajwid tidak diubah. */
+:root,
+:root[data-theme="light"] {
+  --bg: #e9e7f7;
+  --surface: #f6f4fc;
+  --ink: #1d1d42;
+  --muted: #3f3f63;
+  --accent: #2d3a8f;
+  --deep: #2d3a8f;
+  --gold: #6d5bd0;
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(84, 72, 160, 0.2);
+  --glass-solid: #f2f0fb;
+  --wordmark: #1d1d42;
+  --shadow: 0 18px 40px rgba(45, 42, 110, 0.18);
+}
+:root[data-theme="dark"] {
+  --bg: #171733;
+  --surface: #23234a;
+  --ink: #f4f2ff;
+  --muted: #d8d4f2;
+  --accent: #b9b0ff;
+  --deep: #b9b0ff;
+  --gold: #b9b0ff;
+  --glass-bg: rgba(35, 35, 74, 0.72);
+  --glass-border: rgba(196, 188, 255, 0.32);
+  --glass-solid: #23234a;
+  --wordmark: #f4f2ff;
+  --shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+.backdrop {
+  background: linear-gradient(180deg, #dcd8f4 0%, #efedfa 34%, #e7e4f6 72%, #d5d0f0 100%);
+}
+.backdrop::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='840' viewBox='0 0 420 840'%3E%3Cpath d='M0 0h250c-42 34-86 42-128 24C82 8 42 22 0 58Z' fill='%23a79be0' fill-opacity='.55'/%3E%3Cpath d='M0 0h150c-30 26-64 34-96 22C34 14 16 20 0 34Z' fill='%238f83d6' fill-opacity='.5'/%3E%3Cpath d='M0 840v-64c62-28 116-8 168 18 58 29 112 22 168-8 30-16 58-20 84-12v66Z' fill='%23b7aee6' fill-opacity='.55'/%3E%3Cpath d='M0 840v-34c70-24 128-2 188 22 72 29 146 16 232-24v36Z' fill='%239a8dde' fill-opacity='.45'/%3E%3C/svg%3E");
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  opacity: 1;
+}
+:root[data-theme="dark"] .backdrop {
+  background: linear-gradient(180deg, #23234e 0%, #171733 42%, #1d1d42 100%);
+}
+:root[data-theme="dark"] .backdrop::before {
+  opacity: 0.35;
+}
+.home-mosque {
+  position: absolute;
+  z-index: 0;
+  top: calc(env(safe-area-inset-top, 0px) + 84px);
+  right: -34px;
+  width: 252px;
+  color: rgba(93, 82, 170, 0.28);
+  pointer-events: none;
+}
+:root[data-theme="dark"] .home-mosque {
+  color: rgba(185, 176, 255, 0.2);
+}
+
+/* Kepala: kapsul Alqurany kiri, titik tiga kapsul kanan.
+   Menu lain kapsul tetap di kanan, kecil pas scroll tetap
+   logo saja dan besar lagi di paling atas. */
+.header-bg {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(84, 72, 160, 0.16);
+  box-shadow: 0 12px 30px rgba(45, 42, 110, 0.14);
+}
+:root[data-theme="dark"] .header-bg {
+  background: rgba(35, 35, 74, 0.82);
+  border-color: rgba(196, 188, 255, 0.28);
+}
+.app-home .header-bg {
+  clip-path: inset(0 calc(100% - 218px) 0 0 round 999px);
+}
+.header-compact .header-bg {
+  clip-path: inset(0 0 0 calc(100% - 216px) round 999px);
+}
+.header-shrunk .header-bg {
+  clip-path: inset(2px calc(100% - 58px) 2px 0 round 999px);
+}
+.header-compact.header-shrunk .header-bg {
+  clip-path: inset(2px 0 2px calc(100% - 58px) round 999px);
+}
+.logo-mark {
+  border-radius: 999px;
+}
+.home-menu-button {
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  right: 16px;
+  width: 76px;
+  height: 62px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(84, 72, 160, 0.16);
+  box-shadow: 0 12px 30px rgba(45, 42, 110, 0.14);
+  color: #1d1d42;
+}
+:root[data-theme="dark"] .home-menu-button {
+  background: rgba(35, 35, 74, 0.82);
+  border-color: rgba(196, 188, 255, 0.28);
+  color: #f4f2ff;
+}
+.home-menu-button:active {
+  background: rgba(167, 155, 224, 0.35);
+}
+.home-menu-item svg,
+.about-source-title,
+.settings-subhead {
+  color: #4b3f9e;
+}
+:root[data-theme="dark"] .home-menu-item svg,
+:root[data-theme="dark"] .about-source-title,
+:root[data-theme="dark"] .settings-subhead {
+  color: #c9c2ff;
+}
+
+/* Isi Beranda. */
+.home-page {
+  gap: 10px;
+}
+.home-head {
+  position: relative;
+  z-index: 1;
+  margin: 0 2px;
+  max-width: 78%;
+}
+.home-date {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #34345e;
+}
+.home-head .greeting {
+  margin-top: 4px;
+  font-size: 31px;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: #1d1d42;
+}
+.greeting-sub {
+  margin-top: 3px;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: #34345e;
+}
+:root[data-theme="dark"] .home-date,
+:root[data-theme="dark"] .home-head .greeting,
+:root[data-theme="dark"] .greeting-sub {
+  color: #f4f2ff;
+}
+.next-prayer-card,
+:root[data-theme="dark"] .next-prayer-card {
+  overflow: hidden;
+  min-height: 104px;
+  padding: 15px 16px;
+  border-radius: 26px;
+  background: linear-gradient(115deg, #2d3a8f 0%, #4b439e 58%, #7a5aa6 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 16px 34px rgba(45, 42, 110, 0.3);
+}
+.next-prayer-label {
+  position: relative;
+  z-index: 1;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: #e3defc;
+}
+.next-prayer-main {
+  position: relative;
+  z-index: 1;
+  font-size: 30px;
+  color: #ffffff;
+}
+.next-prayer-count {
+  position: relative;
+  z-index: 1;
+  font-size: 14.5px;
+  color: #ece9ff;
+}
+.next-prayer-mosque {
+  position: absolute;
+  right: 34px;
+  bottom: -18px;
+  width: 190px;
+  color: rgba(255, 255, 255, 0.2);
+  pointer-events: none;
+}
+.next-prayer-chevron {
+  position: relative;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #2d3a8f;
+}
+.next-prayer-chevron .chevron {
+  width: 20px;
+  height: 20px;
+}
+.home-pills {
+  gap: 10px;
+}
+.home-pill {
+  min-height: 64px;
+  justify-content: flex-start;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 22px;
+  text-align: left;
+  color: #1d1d42;
+  box-shadow: 0 8px 20px rgba(45, 42, 110, 0.1);
+}
+.home-pill-last {
+  background: #dfe4f8;
+}
+.home-pill-guide {
+  background: #f3e2ec;
+}
+.home-pill-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: #2d3a8f;
+}
+.home-pill-guide .home-pill-icon {
+  color: #a04a72;
+}
+.home-pill-icon svg {
+  width: 25px;
+  height: 25px;
+}
+.home-pill-label {
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.home-pill-last .home-pill-label {
+  flex: 0 1 72px;
+}
+.home-pill-guide .home-pill-label {
+  flex: 1;
+}
+.home-pill-sub {
+  flex: 1;
+  min-width: 0;
+  padding-left: 9px;
+  border-left: 1px solid rgba(45, 58, 143, 0.35);
+  font-size: 12.5px;
+  line-height: 1.3;
+  text-align: center;
+  color: #34345e;
+}
+.home-pill .chevron {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  color: #45456e;
+}
+:root[data-theme="dark"] .home-pill {
+  color: #f4f2ff;
+}
+:root[data-theme="dark"] .home-pill-last {
+  background: #34346e;
+}
+:root[data-theme="dark"] .home-pill-guide {
+  background: #55304a;
+}
+:root[data-theme="dark"] .home-pill-icon {
+  color: #c9c2ff;
+}
+:root[data-theme="dark"] .home-pill-guide .home-pill-icon {
+  color: #f0b8d2;
+}
+:root[data-theme="dark"] .home-pill-sub,
+:root[data-theme="dark"] .home-pill .chevron {
+  color: #e6e2ff;
+}
+.home-page .section-title {
+  margin: 2px 2px 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: #1d1d42;
+}
+:root[data-theme="dark"] .home-page .section-title {
+  color: #f4f2ff;
+}
+.home-page .home-tiles {
+  gap: 10px;
+  grid-template-rows: repeat(3, 1fr);
+}
+.home-page .home-tile {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 11px;
+  min-height: 0;
+  padding: 10px 12px;
+  border-radius: 24px;
+  font-size: 15.5px;
+  font-weight: 800;
+  text-align: left;
+  color: #1d1d42;
+  box-shadow: 0 8px 20px rgba(45, 42, 110, 0.1);
+}
+.home-tile-label {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.2;
+}
+.home-page .home-tile .chevron {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  color: rgba(29, 29, 66, 0.72);
+}
+.home-page .home-tile-icon {
+  width: 48px;
+  height: 48px;
+  color: #ffffff;
+}
+.home-page .home-tile-icon svg {
+  width: 25px;
+  height: 25px;
+}
+.tile-a { background: #b9c2ee; }
+.tile-a .home-tile-icon { background: #4653a8; }
+.tile-b { background: #ddbfe6; }
+.tile-b .home-tile-icon { background: #8a4b9e; }
+.tile-c { background: #bcd9ea; }
+.tile-c .home-tile-icon { background: #356b8c; }
+.tile-d { background: #f2c4d2; }
+.tile-d .home-tile-icon { background: #fff3f6; color: #8a4b63; }
+.tile-f { background: #f6d3a7; }
+.tile-f .home-tile-icon { background: #c96a2e; }
+.tile-e { background: #c9c2ec; }
+.tile-e .home-tile-icon { background: #4b439e; }
+:root[data-theme="dark"] .home-page .home-tile {
+  color: #f4f2ff;
+}
+:root[data-theme="dark"] .home-page .home-tile .chevron {
+  color: rgba(244, 242, 255, 0.8);
+}
+:root[data-theme="dark"] .tile-a { background: #3d4486; }
+:root[data-theme="dark"] .tile-b { background: #633a72; }
+:root[data-theme="dark"] .tile-c { background: #2d5570; }
+:root[data-theme="dark"] .tile-d { background: #7a4258; }
+:root[data-theme="dark"] .tile-f { background: #8a5426; }
+:root[data-theme="dark"] .tile-e { background: #4b439e; }
+
+/* Navigasi bawah dan aksen menu lain mengikuti indigo. */
+.bottom-nav {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(84, 72, 160, 0.16);
+}
+.nav-indicator {
+  background: #2d3a8f;
+}
+.bottom-nav .nav-item {
+  color: #45456e;
+}
+.bottom-nav .nav-item.nav-active {
+  color: #ffffff;
+}
+:root[data-theme="dark"] .bottom-nav {
+  background: rgba(35, 35, 74, 0.86);
+  border-color: rgba(196, 188, 255, 0.28);
+}
+:root[data-theme="dark"] .nav-indicator {
+  background: #b9b0ff;
+}
+:root[data-theme="dark"] .bottom-nav .nav-item {
+  color: #d8d4f2;
+}
+:root[data-theme="dark"] .bottom-nav .nav-item.nav-active {
+  color: #1d1d42;
+}
+.primary-button {
+  background: #2d3a8f;
+  color: #ffffff;
+}
+.switch-on {
+  background: #4b439e;
+}
+.switch-on .switch-thumb {
+  background: #ffffff;
+}
+.panduan-tone-0 { background: #dfe4f8; }
+.panduan-tone-1 { background: #e9dcf2; }
+.panduan-tone-2 { background: #d7e9f2; }
+.panduan-tone-3 { background: #f6d3a7; }
+.panduan-tone-4 { background: #f2c4d2; }
+:root[data-theme="dark"] .panduan-tone-0 { background: #34346e; }
+:root[data-theme="dark"] .panduan-tone-1 { background: #553a72; }
+:root[data-theme="dark"] .panduan-tone-2 { background: #2d5570; }
+:root[data-theme="dark"] .panduan-tone-3 { background: #8a5426; }
+:root[data-theme="dark"] .panduan-tone-4 { background: #7a4258; }
+.sedekah-card {
+  background: #ece5f7;
+  color: #1d1d42;
+}
+:root[data-theme="dark"] .sedekah-card {
+  background: #34346e;
+  color: #f4f2ff;
+}
