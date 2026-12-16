@@ -58,31 +58,66 @@ describe("data Panduan Shalat", () => {
     ]);
   });
 
-  it("id unik dan tiap panduan lengkap isinya", () => {
+  const teks = (id: string) =>
+    JSON.stringify(PANDUAN_GUIDES.find((g) => g.id === id));
+  const bagian = (id: string, title: string) =>
+    PANDUAN_GUIDES.find((g) => g.id === id)?.sections.find(
+      (s) => s.title === title,
+    );
+
+  it("id unik, isi singkat, sumber kecil tanpa link", () => {
     const ids = PANDUAN_GUIDES.map((g) => g.id);
     expect(new Set(ids).size).toBe(ids.length);
+    expect(PANDUAN_GUIDES.length).toBe(35);
     for (const guide of PANDUAN_GUIDES) {
-      expect(guide.rakaat.length).toBeGreaterThan(0);
-      expect(guide.waktu.length).toBeGreaterThan(0);
-      expect(guide.steps.length).toBeGreaterThan(2);
-      expect(guide.closing.length).toBeGreaterThan(0);
-      expect(guide.sources.length).toBeGreaterThan(0);
+      expect(guide.sections.length, guide.id).toBeLessThanOrEqual(3);
+      expect(guide.source.length, guide.id).toBeGreaterThan(0);
+      expect(guide.source.length, guide.id).toBeLessThan(30);
+      expect(JSON.stringify(guide), guide.id).not.toContain("http");
+      expect(JSON.stringify(guide), guide.id).not.toContain(".or.id");
+      expect(JSON.stringify(guide), guide.id).not.toContain(".com");
+      const tata = guide.sections.find((s) => s.title === "Tata Cara");
+      if (tata) {
+        expect(tata.bullets?.length, guide.id).toBeGreaterThanOrEqual(3);
+        expect(tata.bullets?.length, guide.id).toBeLessThanOrEqual(6);
+      }
     }
   });
 
   it("niat Arab latin arti ada di semua shalat", () => {
     for (const guide of PANDUAN_GUIDES) {
-      if (guide.category === "Jamak & Qashar" || guide.id === "bacaan-shalat") continue;
-      expect(guide.niat?.arabic, guide.id).toBeTruthy();
-      expect(guide.niat?.latin, guide.id).toBeTruthy();
-      expect(guide.niat?.meaning, guide.id).toBeTruthy();
+      if (guide.id === "bacaan-shalat") continue;
+      const niatSection = guide.sections.find((s) =>
+        s.title.startsWith("Niat"),
+      );
+      expect(niatSection, guide.id).toBeTruthy();
+      for (const reading of niatSection?.readings ?? []) {
+        expect(reading.arabic, guide.id).toBeTruthy();
+        expect(reading.latin, guide.id).toBeTruthy();
+        expect(reading.meaning, guide.id).toBeTruthy();
+      }
     }
+  });
+
+  it("wudhu delapan langkah bernomor singkat", () => {
+    const langkah = bagian("wudhu", "Langkah Berwudhu");
+    expect(langkah?.steps?.length).toBe(8);
+    expect(langkah?.steps?.[0].detail).toContain("3 kali");
+    expect(langkah?.steps?.[4].detail).toContain("Kanan lalu kiri");
+    expect(teks("wudhu")).toContain("Nawaitul wudhuu'a");
+    expect(teks("wudhu")).toContain("mutathahhirin");
+    expect(PANDUAN_GUIDES.find((g) => g.id === "wudhu")?.sections.map((s) => s.title)).toEqual([
+      "Niat Berwudhu",
+      "Langkah Berwudhu",
+      "Doa Setelah Berwudhu",
+    ]);
   });
 
   it("bacaan shalat lengkap dari takbir sampai salam", () => {
     expect(BACAAN_SHALAT.map((r) => r.title)).toEqual([
       "Takbiratul ihram",
       "Doa iftitah",
+      "Ta'awudz",
       "Al-Fatihah dan surah pendek",
       "Ruku",
       "Iktidal",
@@ -102,40 +137,29 @@ describe("data Panduan Shalat", () => {
   });
 
   it("jenazah empat takbir dan niatnya dibedakan", () => {
-    const laki = PANDUAN_GUIDES.find((g) => g.id === "jenazah-laki-laki");
-    const perempuan = PANDUAN_GUIDES.find(
-      (g) => g.id === "jenazah-perempuan",
-    );
-    expect(laki?.niat?.latin).toContain("hadzal mayyiti");
-    expect(perempuan?.niat?.latin).toContain("hadzihil mayyitati");
-    expect(laki?.steps.join(" ")).toContain("tanpa ruku");
-    expect(laki?.readings?.map((r) => r.title)).toEqual([
-      "Sesudah takbir kedua: shalawat",
-      "Sesudah takbir ketiga: doa untuk jenazah",
-      "Sesudah takbir keempat: doa penutup",
-    ]);
-    expect(perempuan?.readings?.[1].latin).toContain("laha");
+    expect(teks("jenazah-laki-laki")).toContain("hadzal mayyiti");
+    expect(teks("jenazah-perempuan")).toContain("hadzihil mayyitati");
+    expect(teks("jenazah-laki-laki")).toContain("tanpa ruku");
+    expect(teks("jenazah-laki-laki")).toContain("Takbir keempat");
+    expect(teks("jenazah-perempuan")).toContain("Allahummaghfir laha");
   });
 
   it("idul takbir tambahan tujuh dan lima, gerhana dua ruku", () => {
-    const idul = PANDUAN_GUIDES.find((g) => g.id === "idul-fitri");
-    expect(idul?.steps.join(" ")).toContain("tujuh kali");
-    expect(idul?.steps.join(" ")).toContain("lima kali");
-    const gerhana = PANDUAN_GUIDES.find((g) => g.id === "gerhana-bulan");
-    expect(gerhana?.rakaat).toContain("2 ruku tiap rakaat");
-    expect(gerhana?.steps.join(" ")).toContain("Ruku kedua");
+    expect(teks("idul-fitri")).toContain("tujuh kali");
+    expect(teks("idul-fitri")).toContain("lima kali");
+    expect(teks("gerhana-bulan")).toContain("ruku kedua");
   });
 
-  it("jamak qashar syarat dan batasnya jelas", () => {
-    const taqdim = PANDUAN_GUIDES.find(
-      (g) => g.id === "jamak-taqdim-zuhur-ashar",
+  it("jamak qashar niat kedua shalat dan syaratnya", () => {
+    expect(teks("jamak-taqdim-zuhur-ashar")).toContain(
+      "majmuu'an bil 'ashri jam'a taqdiimin",
     );
-    expect(taqdim?.steps.join(" ")).toContain("Niat jamak");
-    expect(taqdim?.steps.join(" ")).toContain("tidak diselingi");
-    const qashar = PANDUAN_GUIDES.find((g) => g.id === "qashar");
-    expect(qashar?.steps.join(" ")).toContain(
-      "Maghrib tetap tiga rakaat dan Subuh tetap dua rakaat, tidak diqashar",
+    expect(teks("jamak-taqdim-zuhur-ashar")).toContain(
+      "majmuu'an bizh zhuhri jam'a taqdiimin",
     );
+    expect(teks("jamak-takhir-maghrib-isya")).toContain("ta'khiirin");
+    expect(teks("qashar")).toContain("Maghrib tetap tiga rakaat");
+    expect(teks("jamak-qashar")).toContain("rak'ataini qashran");
   });
 
   it("pencarian menyaring kotak", () => {

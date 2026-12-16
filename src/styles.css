@@ -4807,73 +4807,135 @@ textarea {
 .panduan-empty {
   padding: 8px 4px;
 }
-.panduan-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+/* Halaman isi seperti acuan Yaff: judul bagian aksen khaki,
+   Arab besar rata kanan, latin aksen di bawahnya, arti di bawah
+   latin, langkah bernomor lingkaran, tata cara bullet. Sumber
+   kecil di pojok kanan akhir halaman, tanpa link. */
+.panduan-section {
+  padding: 6px 2px 18px;
+  border-bottom: 1px solid rgba(154, 138, 112, 0.35);
 }
-.panduan-chip {
-  padding: 8px 14px;
-  border-radius: 999px;
-  background: rgba(154, 138, 112, 0.22);
-  font-size: 14px;
+.panduan-section-title {
+  margin: 0 0 14px;
+  font-size: 19px;
   font-weight: 800;
-  color: var(--ink);
+  color: #6f6046;
 }
-.panduan-card {
-  padding: 18px;
+:root[data-theme="dark"] .panduan-section-title {
+  color: #c9b896;
 }
-.panduan-steps {
+.panduan-numbered {
   margin: 0;
-  padding-left: 22px;
+  padding: 0;
+  list-style: none;
   display: grid;
-  gap: 10px;
-  font-size: 15.5px;
-  line-height: 1.65;
+  gap: 16px;
+}
+.panduan-numbered li {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.panduan-number {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(154, 138, 112, 0.28);
+  color: #5d4f38;
+  font-size: 15px;
+  font-weight: 800;
+}
+:root[data-theme="dark"] .panduan-number {
+  color: #e8ddc4;
+}
+.panduan-step-body {
+  display: grid;
+  gap: 2px;
+  font-size: 16px;
+  line-height: 1.55;
   color: var(--ink);
+}
+.panduan-step-body strong {
+  font-weight: 800;
+}
+.panduan-step-body span {
+  color: var(--muted);
+  font-size: 15px;
+}
+.panduan-bullets {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+.panduan-bullets li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.panduan-bullets li::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 9px;
+  border-radius: 50%;
+  background: #9a8a70;
 }
 .panduan-reading + .panduan-reading {
-  margin-top: 20px;
+  margin-top: 22px;
   padding-top: 18px;
-  border-top: 1px solid rgba(154, 138, 112, 0.35);
+  border-top: 1px solid rgba(154, 138, 112, 0.3);
 }
 .panduan-reading-title {
-  margin: 0 0 8px;
+  margin: 0 0 10px;
   font-size: 16.5px;
   font-weight: 800;
   color: var(--ink);
 }
+.panduan-reading-numbered {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
 .panduan-arabic {
-  margin: 0 0 10px;
+  margin: 0 0 12px;
   font-family: var(--arabic-font);
-  font-size: 26px;
-  line-height: 2;
+  font-size: 30px;
+  line-height: 2.1;
   text-align: right;
   color: var(--ink);
 }
 .panduan-latin {
   margin: 0 0 8px;
-  font-size: 15.5px;
-  font-style: italic;
+  font-size: 16px;
+  font-weight: 600;
   line-height: 1.65;
-  color: var(--ink);
+  color: #6f6046;
+}
+:root[data-theme="dark"] .panduan-latin {
+  color: #c9b896;
 }
 .panduan-meaning {
   margin: 0 0 8px;
-  font-size: 15.5px;
+  font-size: 16px;
   line-height: 1.65;
-  color: var(--muted);
+  color: var(--ink);
 }
 .panduan-note {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.6;
   color: var(--muted);
 }
-.panduan-sources {
-  margin: 14px 0 0;
+.panduan-source {
+  margin: 2px 2px 0;
+  text-align: right;
   font-size: 12.5px;
-  line-height: 1.6;
+  font-weight: 600;
   color: var(--muted);
-  overflow-wrap: anywhere;
 }

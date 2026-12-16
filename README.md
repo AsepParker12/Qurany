@@ -628,36 +628,32 @@ Taubat, Istikharah. Jamak & Qashar: Jamak Taqdim dan Takhir
 Zuhur-Ashar, Jamak Taqdim dan Takhir Maghrib-Isya, Qashar, Jamak
 Qashar.
 
-Tiap halaman isi ada jumlah rakaat dan waktu singkat, niat Arab
-latin arti, tata cara langkah demi langkah per rakaat, bacaan
-penting, penutup, dan sumber ringkas di bawah. Bacaan Shalat
-berisi takbir, doa iftitah, Al-Fatihah dan surah pendek disebut
-namanya saja tanpa mengetik ulang ayat, ruku, iktidal, sujud,
-duduk antara dua sujud, tahiyat awal, tahiyat akhir dan shalawat,
-doa sebelum salam, dan salam, lengkap Arab latin arti. Panduan
-Wudhu berisi niat, langkah urut, dan doa sesudah wudhu. Subuh
-menyertakan doa qunut dengan catatan bagi yang mengamalkan.
-Jum'at menjelaskan khutbah dulu lalu dua rakaat. Jenazah empat
-takbir tanpa ruku sujud, bacaan tiap takbir, niat laki-laki dan
-perempuan dibedakan. Idul Fitri dan Idul Adha takbir tambahan
-tujuh pada rakaat pertama dan lima pada rakaat kedua. Gerhana
-dua rakaat dengan dua ruku tiap rakaat. Jamak dan qashar
-menjelaskan syarat perjalanan, niat jamak di shalat pertama untuk
-taqdim dan niat mengakhirkan sebelum waktu pertama habis untuk
-takhir, urutan dan tidak diselingi lama, qashar hanya shalat
-empat rakaat jadi dua, Maghrib dan Subuh tidak diqashar.
+Tiap halaman isi singkat seperti acuan Yaff: Niat Arab latin
+arti, lalu Tata Cara poin bullet pendek 3 sampai 6 poin. Panduan
+Wudhu: Niat Berwudhu, Langkah Berwudhu bernomor singkat dengan
+jumlah, Doa Setelah Berwudhu. Bacaan Shalat: bacaan tiap gerakan
+Arab latin arti, takbir, doa iftitah, ta'awudz, Al-Fatihah dan
+surah pendek disebut namanya saja tanpa mengetik ulang ayat,
+ruku, iktidal, sujud, duduk antara dua sujud, tahiyat awal,
+tahiyat akhir dan shalawat, doa sebelum salam, dan salam.
+Subuh menyertakan doa qunut. Jum'at khutbah dulu lalu dua
+rakaat. Jenazah empat takbir tanpa ruku sujud, niat laki-laki
+dan perempuan dibedakan. Idul Fitri dan Idul Adha takbir
+tambahan tujuh pada rakaat pertama dan lima pada rakaat kedua.
+Gerhana dua rakaat dengan dua ruku tiap rakaat. Jamak niat kedua
+shalatnya Arab latin arti, syarat perjalanan singkat, urutan
+tidak diselingi lama, qashar hanya shalat empat rakaat jadi
+dua, Maghrib dan Subuh tidak diqashar. Judul bagian dan latin
+warna aksen khaki, Arab besar rata kanan. Sumber kecil di pojok
+kanan akhir halaman isi, misalnya Sumber: Kemenag, tanpa link.
 
 Isi ibadah bacaan umum mazhab Syafi'i di Indonesia, bukan
-karangan, dicek ke sumber tepercaya: Kemenag untuk wudhu dan
-shalat Hajat, MUI untuk shalat Id, tata cara gerhana dari Kemenag
-sebagaimana dirangkum Gramedia, rukun jenazah menurut NU Online,
-syarat jamak qashar mazhab Syafi'i, dan rujukan bacaan shalat
-umum. Sumber dicantumkan ringkas di bawah tiap halaman isi.
-Teks ayat Al-Qur'an yang sudah ada tidak diubah.
+karangan, dicek ke Kemenag, MUI, dan NU Online. Teks ayat
+Al-Qur'an yang sudah ada tidak diubah.
 
 Data di src/lib/panduan.ts, tampilan di src/features/Panduan.tsx,
 tes data di src/lib/panduan.test.ts. File baru ketiganya harus
-ditambah ke manifest push. Lint, typecheck, 101 tes 16 file, dan
+ditambah ke manifest push. Lint, typecheck, 102 tes 16 file, dan
 build web lolos. Belum terbukti di HP Yaff: Beranda tetap muat
 satu layar dengan tombol Panduan Shalat, daftar dan isi terbaca
 jelas, pencarian, dan tombol kembali.

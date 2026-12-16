@@ -4,6 +4,7 @@ import {
   filterPanduan,
   type PanduanGuide,
   type PanduanReading,
+  type PanduanSection,
 } from "../lib/panduan";
 
 function SearchIcon() {
@@ -28,10 +29,25 @@ function SearchIcon() {
   );
 }
 
-function ReadingBlock({ reading }: { reading: PanduanReading }) {
+function ReadingBlock({
+  reading,
+  hideTitle = false,
+  number,
+}: {
+  reading: PanduanReading;
+  hideTitle?: boolean;
+  number?: number;
+}) {
   return (
     <div className="panduan-reading">
-      <h3 className="panduan-reading-title">{reading.title}</h3>
+      {hideTitle ? null : number ? (
+        <h3 className="panduan-reading-title panduan-reading-numbered">
+          <span className="panduan-number">{number}</span>
+          {reading.title}
+        </h3>
+      ) : (
+        <h3 className="panduan-reading-title">{reading.title}</h3>
+      )}
       {reading.arabic ? (
         <p className="panduan-arabic" dir="rtl" lang="ar">
           {reading.arabic}
@@ -42,6 +58,47 @@ function ReadingBlock({ reading }: { reading: PanduanReading }) {
         <p className="panduan-meaning">{reading.meaning}</p>
       ) : null}
       {reading.note ? <p className="panduan-note">{reading.note}</p> : null}
+    </div>
+  );
+}
+
+function SectionBlock({ section }: { section: PanduanSection }) {
+  return (
+    <div className="panduan-section">
+      <h2 className="panduan-section-title">{section.title}</h2>
+      {section.steps ? (
+        <ol className="panduan-numbered">
+          {section.steps.map((step, index) => (
+            <li key={step.title}>
+              <span className="panduan-number">{index + 1}</span>
+              <span className="panduan-step-body">
+                <strong>{step.title}</strong>
+                {step.detail ? <span>{step.detail}</span> : null}
+              </span>
+            </li>
+          ))}
+        </ol>
+      ) : null}
+      {section.bullets ? (
+        <ul className="panduan-bullets">
+          {section.bullets.map((bullet) => (
+            <li key={bullet.title + (bullet.detail ?? "")}>
+              <span className="panduan-step-body">
+                <strong>{bullet.title}</strong>
+                {bullet.detail ? <span>{bullet.detail}</span> : null}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {section.readings?.map((reading, index) => (
+        <ReadingBlock
+          key={reading.title}
+          reading={reading}
+          hideTitle={reading.title === section.title}
+          number={section.numberedReadings ? index + 1 : undefined}
+        />
+      ))}
     </div>
   );
 }
@@ -73,51 +130,16 @@ export default function Panduan({
             onClick={() => onSelect(null)}
             aria-label="Kembali ke daftar Panduan Shalat"
           >
-            ‹
+            ×
           </button>
           <h1 className="page-title salat-title">{selected.title}</h1>
         </div>
 
-        <div className="panduan-meta">
-          <span className="panduan-chip">{selected.rakaat}</span>
-          <span className="panduan-chip">{selected.waktu}</span>
-        </div>
+        {selected.sections.map((section) => (
+          <SectionBlock key={section.title} section={section} />
+        ))}
 
-        {selected.niat ? (
-          <div className="card panduan-card">
-            <ReadingBlock reading={selected.niat} />
-            <p className="panduan-note">
-              Niat tempatnya di hati. Lafal ini untuk membantu
-              menghadirkannya.
-            </p>
-          </div>
-        ) : null}
-
-        <div className="card panduan-card">
-          <h2 className="card-title">Tata cara</h2>
-          <ol className="panduan-steps">
-            {selected.steps.map((step) => (
-              <li key={step}>{step}</li>
-            ))}
-          </ol>
-        </div>
-
-        {selected.readings && selected.readings.length > 0 ? (
-          <div className="card panduan-card">
-            <h2 className="card-title">Bacaan</h2>
-            {selected.readings.map((reading) => (
-              <ReadingBlock key={reading.title} reading={reading} />
-            ))}
-          </div>
-        ) : null}
-
-        <div className="card panduan-card">
-          <h2 className="card-title">Penutup</h2>
-          <p className="card-text">{selected.closing}</p>
-          <p className="panduan-sources">
-            Sumber: {selected.sources.join(" ")}
-          </p>
-        </div>
+        <p className="panduan-source">Sumber: {selected.source}</p>
       </section>
     );
   }
