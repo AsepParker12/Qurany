@@ -698,3 +698,20 @@ Lint, typecheck, 110 tes 17 file, dan build web lolos. Belum
 terbukti di HP Yaff: Beranda tetap satu layar, logo kartu jelas
 tidak gepeng di tema terang dan gelap, dan link benar terbuka
 di browser luar.
+
+## Titik tiga dan Tentang Aplikasi 16 Des 2026
+
+Beranda kanan atas ada titik tiga. Panelnya berisi Bagikan
+aplikasi dan Tentang Aplikasi, menutup ketuk di luar dan tombol
+kembali Android. Bagikan memakai lembar bagikan bawaan HP
+dengan teks singkat dan link rilis GitHub. Tentang Aplikasi
+dialog berisi versi dan sumber ringkas: Al-Qur'an Kemenag lewat
+EQuran.id terbundel offline, font LPMQ Isep Misbah, tajwid
+anotasi cpfair terverifikasi dan warna waqaf Pedoman Tajwid
+Sistem Warna LPMQ, murotal EQuran.id, jadwal Aladhan metode
+Kemenag, juz dan halaman Tanzil, negara dan wilayah Countries
+States Cities Database, panduan shalat Kemenag dan MUI, link
+Bersedekah situs resmi lembaganya. Kartu Tentang di Pengaturan
+dihapus. Pengaturan dirapikan jadi Tampilan, berisi tema,
+navigasi bawah, kurangi transparansi dan animasi, dan Bacaan,
+berkelompok Huruf, Murotal, Tajwid. Isi pengaturan lain tetap.

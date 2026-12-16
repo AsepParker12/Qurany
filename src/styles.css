@@ -5093,3 +5093,151 @@ textarea {
 .sedekah-card-soon {
   opacity: 0.75;
 }
+
+/* Titik tiga Beranda dan Tentang Aplikasi 16 Des 2026 malam:
+   panel kecil kanan atas seperti acuan Yaff, dialog Tentang
+   berisi sumber ringkas. Tentang di Pengaturan dihapus,
+   Pengaturan tinggal Tampilan dan Bacaan berkelompok jelas. */
+.home-menu-button {
+  position: fixed;
+  z-index: 8;
+  top: calc(env(safe-area-inset-top, 0px) + 20px);
+  right: 22px;
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+}
+.home-menu-button svg {
+  width: 26px;
+  height: 26px;
+}
+.home-menu-button:active {
+  transform: scale(0.94);
+  background: rgba(154, 138, 112, 0.25);
+}
+.home-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgba(10, 10, 10, 0.28);
+  animation: dialog-backdrop-in 0.2s ease;
+}
+.home-menu-panel {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 14px);
+  right: 16px;
+  width: min(78vw, 300px);
+  padding: 14px 10px 10px;
+  border-radius: 24px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  animation: dialog-card-in 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: top right;
+}
+.home-menu-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 8px 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(154, 138, 112, 0.35);
+}
+.home-menu-brand .wordmark {
+  font-size: 22px;
+}
+.home-menu-item {
+  width: 100%;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  font-size: 16.5px;
+  font-weight: 700;
+  text-align: left;
+  color: var(--ink);
+}
+.home-menu-item svg {
+  width: 23px;
+  height: 23px;
+  flex: none;
+  color: #6f6046;
+}
+:root[data-theme="dark"] .home-menu-item svg {
+  color: #c9b896;
+}
+.home-menu-item:active {
+  background: rgba(154, 138, 112, 0.25);
+}
+.about-card {
+  max-height: 86dvh;
+}
+.about-source-title {
+  margin: 16px 0 6px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #6f6046;
+}
+:root[data-theme="dark"] .about-source-title {
+  color: #c9b896;
+}
+.about-sources {
+  margin: 0;
+}
+.about-sources > div {
+  padding: 9px 0;
+}
+.about-sources > div + div {
+  border-top: 1px solid rgba(154, 138, 112, 0.3);
+}
+.about-sources dt {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.about-sources dd {
+  margin: 2px 0 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.settings-page {
+  gap: 14px;
+}
+.settings-page .card {
+  padding: 20px;
+}
+.settings-subhead {
+  margin: 18px 0 10px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(154, 138, 112, 0.3);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #6f6046;
+}
+:root[data-theme="dark"] .settings-subhead {
+  color: #c9b896;
+}
+.settings-page .card-title + .settings-subhead {
+  margin-top: 2px;
+  padding-top: 0;
+  border-top: none;
+}
+.settings-page .setting-label {
+  font-size: 16.5px;
+}
+.settings-page .setting-desc {
+  font-size: 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-menu-backdrop,
+  .home-menu-panel {
+    animation: none;
+  }
+}

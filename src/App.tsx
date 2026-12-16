@@ -67,6 +67,7 @@ import {
   type AdhanStatus,
 } from "./lib/adhan";
 import { locationNative } from "./lib/locationNative";
+import { shareNative } from "./lib/shareNative";
 import {
   clearLegacyUiState,
   createInitialUiState,
@@ -118,7 +119,7 @@ class PaneBoundary extends Component<
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.31.0";
+const APP_VERSION = "0.32.0";
 
 function LogoMark() {
   return (
@@ -277,6 +278,37 @@ function PinIcon() {
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 12 3.5 6.5 6.5 0 0 1 18.5 10C18.5 15.4 12 21 12 21Z" fill="currentColor" />
       <circle cx="12" cy="10" r="2.4" fill="var(--bg)" />
+    </svg>
+  );
+}
+
+function DotsIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="5" cy="12" r="2.1" fill="currentColor" />
+      <circle cx="12" cy="12" r="2.1" fill="currentColor" />
+      <circle cx="19" cy="12" r="2.1" fill="currentColor" />
+    </svg>
+  );
+}
+
+function ShareIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" strokeWidth="2" />
+      <circle cx="17.5" cy="5.5" r="2.6" fill="none" stroke="currentColor" strokeWidth="2" />
+      <circle cx="17.5" cy="18.5" r="2.6" fill="none" stroke="currentColor" strokeWidth="2" />
+      <path d="m8.3 10.8 6.9-4M8.3 13.2l6.9 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function InfoIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="2" />
+      <path d="M12 11v5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+      <circle cx="12" cy="7.8" r="1.3" fill="currentColor" />
     </svg>
   );
 }
@@ -489,6 +521,12 @@ export default function App() {
   const [sedekahOpen, setSedekahOpen] = useState(false);
   const sedekahOpenRef = useRef(false);
   sedekahOpenRef.current = sedekahOpen;
+  const [homeMenuOpen, setHomeMenuOpen] = useState(false);
+  const homeMenuOpenRef = useRef(false);
+  homeMenuOpenRef.current = homeMenuOpen;
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const aboutOpenRef = useRef(false);
+  aboutOpenRef.current = aboutOpen;
   const [panduanSelected, setPanduanSelected] =
     useState<PanduanGuide | null>(null);
   const panduanSelectedRef = useRef<PanduanGuide | null>(null);
@@ -788,7 +826,11 @@ export default function App() {
   useEffect(() => {
     let remove: (() => Promise<void>) | undefined;
     CapacitorApp.addListener("backButton", () => {
-      if (monthOpenRef.current) {
+      if (aboutOpenRef.current) {
+        setAboutOpen(false);
+      } else if (homeMenuOpenRef.current) {
+        setHomeMenuOpen(false);
+      } else if (monthOpenRef.current) {
         setMonthOpen(false);
       } else if (panduanSelectedRef.current) {
         setPanduanSelected(null);
@@ -849,6 +891,8 @@ export default function App() {
     if (tab === "quran") setQuranMounted(true);
     if (tab !== "quran") setReaderOpen(false);
     if (tab !== "salat") setMonthOpen(false);
+    setHomeMenuOpen(false);
+    setAboutOpen(false);
     if (tab !== "home") {
       setIbadahOpen(false);
       setQiblaOpen(false);
@@ -1111,6 +1155,8 @@ export default function App() {
     setContinueOpen(false);
     setContinueClosing(false);
     setBookmarkDialogOpen(false);
+    setHomeMenuOpen(false);
+    setAboutOpen(false);
     if (next === tab) {
       contentRef.current?.scrollTo({ top: 0 });
       setNavCollapsed(false);
@@ -1251,6 +1297,17 @@ export default function App() {
         setLocationBusy(false);
       }
     })();
+  };
+
+  const shareApp = () => {
+    setHomeMenuOpen(false);
+    const text =
+      "Alqurany, aplikasi Al-Qur'an dengan tajwid berwarna, jadwal salat, dan panduan shalat. Unduh di https://github.com/AsepParker12/Qurany/releases";
+    if (shareNative.isAvailable()) {
+      void shareNative.share("Alqurany", text).catch(() => {});
+    } else if (navigator.share) {
+      void navigator.share({ title: "Alqurany", text }).catch(() => {});
+    }
   };
 
   const handleOpenTargetDone = useCallback(() => setOpenTarget(null), []);
@@ -1404,6 +1461,126 @@ export default function App() {
           </section>
         ) : tab === "home" ? (
           <section className="page page-fit home-page" aria-label="Beranda">
+            <button
+              type="button"
+              className="home-menu-button"
+              aria-label="Menu Beranda"
+              aria-haspopup="menu"
+              aria-expanded={homeMenuOpen}
+              onClick={() => setHomeMenuOpen((value) => !value)}
+            >
+              <DotsIcon />
+            </button>
+            {homeMenuOpen ? (
+              <div
+                className="home-menu-backdrop"
+                onClick={() => setHomeMenuOpen(false)}
+              >
+                <div
+                  className="home-menu-panel"
+                  role="menu"
+                  aria-label="Menu Beranda"
+                  onClick={(event) => event.stopPropagation()}
+                >
+                  <p className="home-menu-brand">
+                    <LogoMark /> <Wordmark />
+                  </p>
+                  <button
+                    type="button"
+                    className="home-menu-item"
+                    role="menuitem"
+                    onClick={shareApp}
+                  >
+                    <ShareIcon /> Bagikan aplikasi
+                  </button>
+                  <button
+                    type="button"
+                    className="home-menu-item"
+                    role="menuitem"
+                    onClick={() => {
+                      setHomeMenuOpen(false);
+                      setAboutOpen(true);
+                    }}
+                  >
+                    <InfoIcon /> Tentang Aplikasi
+                  </button>
+                </div>
+              </div>
+            ) : null}
+            {aboutOpen ? (
+              <div
+                className="dialog-backdrop"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Tentang Alqurany"
+                onClick={() => setAboutOpen(false)}
+              >
+                <div
+                  className="dialog-card about-card"
+                  onClick={(event) => event.stopPropagation()}
+                >
+                  <h3 className="dialog-title">Tentang Alqurany</h3>
+                  <p className="card-text">
+                    Al-Qur'an, jadwal salat, kiblat, tasbih, panduan shalat,
+                    dan bersedekah dalam satu aplikasi. Versi {APP_VERSION}.
+                  </p>
+                  <h4 className="about-source-title">Sumber</h4>
+                  <dl className="about-sources">
+                    <div>
+                      <dt>Al-Qur'an</dt>
+                      <dd>
+                        Teks Arab, latin, dan terjemahan Kementerian Agama
+                        lewat EQuran.id, terbundel offline.
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Font Arab</dt>
+                      <dd>LPMQ Isep Misbah, font Mushaf Standar Indonesia.</dd>
+                    </div>
+                    <div>
+                      <dt>Tajwid</dt>
+                      <dd>
+                        Anotasi cpfair yang diverifikasi ke teks. Warna waqaf
+                        mengikuti Pedoman Tajwid Sistem Warna LPMQ.
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Murotal</dt>
+                      <dd>Streaming dari EQuran.id.</dd>
+                    </div>
+                    <div>
+                      <dt>Jadwal salat</dt>
+                      <dd>Aladhan, metode Kementerian Agama.</dd>
+                    </div>
+                    <div>
+                      <dt>Juz dan halaman</dt>
+                      <dd>Batas juz dan halaman mushaf dari Tanzil.</dd>
+                    </div>
+                    <div>
+                      <dt>Negara dan wilayah</dt>
+                      <dd>Countries States Cities Database.</dd>
+                    </div>
+                    <div>
+                      <dt>Panduan shalat</dt>
+                      <dd>Kementerian Agama dan MUI.</dd>
+                    </div>
+                    <div>
+                      <dt>Bersedekah</dt>
+                      <dd>Link ke situs resmi tiap lembaga.</dd>
+                    </div>
+                  </dl>
+                  <div className="dialog-actions">
+                    <button
+                      type="button"
+                      className="dialog-close"
+                      onClick={() => setAboutOpen(false)}
+                    >
+                      Tutup
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : null}
             <div className="home-head">
               <p className="home-date">
                 {formatDateID(now)}
@@ -2095,11 +2272,11 @@ export default function App() {
             ) : null}
           </section>
         ) : (
-          <section className="page" aria-label="Pengaturan">
+          <section className="page settings-page" aria-label="Pengaturan">
             <h1 className="page-title">Pengaturan</h1>
 
             <div className="card">
-              <h2 className="card-title">Tema</h2>
+              <h2 className="card-title">Tampilan</h2>
               <div className="segmented glass" role="tablist" aria-label="Tema">
                 <span
                   className="segmented-indicator"
@@ -2122,11 +2299,29 @@ export default function App() {
                 ))}
               </div>
               <p className="card-text">Sistem mengikuti tema terang atau gelap HP kamu.</p>
-            </div>
+            <Toggle
+                label="Navigasi bawah"
+                description="Matikan untuk menyembunyikan navigasi bawah. Menu tetap bisa dibuka dari Akses cepat Beranda, dan tombol Beranda muncul di menu lain."
+                checked={settings.showBottomNav}
+                onChange={(showBottomNav) => update({ showBottomNav })}
+              />
+              <Toggle
+                label="Kurangi Transparansi"
+                description="Permukaan kaca dibuat solid supaya teks lebih kontras."
+                checked={settings.reduceTransparency}
+                onChange={(value) => update({ reduceTransparency: value })}
+              />
+              <Toggle
+                label="Kurangi Animasi"
+                description="Gerakan dan transisi dibuat seminimal mungkin."
+                checked={settings.reduceMotion}
+                onChange={(value) => update({ reduceMotion: value })}
+              />
+                        </div>
 
             <div className="card">
               <h2 className="card-title">Bacaan</h2>
-              <p className="card-text">Font Arab untuk ayat dan nama surah.</p>
+              <h3 className="settings-subhead">Huruf</h3>
               <div className="segmented segmented-2 glass" role="tablist" aria-label="Font Arab">
                 <span
                   className="segmented-indicator"
@@ -2161,6 +2356,39 @@ export default function App() {
               <p className="card-text">
                 LPMQ Isep Misbah font resmi Mushaf Standar Indonesia.
               </p>
+              <label className="font-control">
+                <span>Ukuran huruf Arab, {settings.arabicFontSize}px</span>
+                <input
+                  type="range"
+                  min={24}
+                  max={48}
+                  step={1}
+                  value={settings.arabicFontSize}
+                  onChange={(event) =>
+                    update({ arabicFontSize: Number(event.target.value) })
+                  }
+                />
+              </label>
+              <label className="font-control">
+                <span>Ukuran terjemahan, {settings.translationFontSize}px</span>
+                <input
+                  type="range"
+                  min={13}
+                  max={22}
+                  step={1}
+                  value={settings.translationFontSize}
+                  onChange={(event) =>
+                    update({ translationFontSize: Number(event.target.value) })
+                  }
+                />
+              </label>
+            <Toggle
+                label="Tampilkan arti"
+                description="Matikan untuk membaca huruf Arab saja tanpa terjemahan."
+                checked={settings.showTranslation}
+                onChange={(showTranslation) => update({ showTranslation })}
+              />
+                            <h3 className="settings-subhead">Murotal</h3>
               <p className="card-text">
                 Qari murotal, streaming online dari EQuran.id.
               </p>
@@ -2178,6 +2406,7 @@ export default function App() {
                   </button>
                 ))}
               </div>
+                            <h3 className="settings-subhead">Tajwid</h3>
               <Toggle
                 label="Tajwid berwarna"
                 description="Warna hukum tajwid di halaman baca, ketuk bagian berwarna untuk penjelasan."
@@ -2226,73 +2455,7 @@ export default function App() {
                   <p className="card-text">{IZHAR_NOTE}</p>
                 </div>
               ) : null}
-              <Toggle
-                label="Tampilkan arti"
-                description="Matikan untuk membaca huruf Arab saja tanpa terjemahan."
-                checked={settings.showTranslation}
-                onChange={(showTranslation) => update({ showTranslation })}
-              />
-              <label className="font-control">
-                <span>Ukuran huruf Arab, {settings.arabicFontSize}px</span>
-                <input
-                  type="range"
-                  min={24}
-                  max={48}
-                  step={1}
-                  value={settings.arabicFontSize}
-                  onChange={(event) =>
-                    update({ arabicFontSize: Number(event.target.value) })
-                  }
-                />
-              </label>
-              <label className="font-control">
-                <span>Ukuran terjemahan, {settings.translationFontSize}px</span>
-                <input
-                  type="range"
-                  min={13}
-                  max={22}
-                  step={1}
-                  value={settings.translationFontSize}
-                  onChange={(event) =>
-                    update({ translationFontSize: Number(event.target.value) })
-                  }
-                />
-              </label>
-            </div>
-
-            <div className="card">
-              <h2 className="card-title">Aksesibilitas</h2>
-              <Toggle
-                label="Navigasi bawah"
-                description="Matikan untuk menyembunyikan navigasi bawah. Menu tetap bisa dibuka dari Akses cepat Beranda, dan tombol Beranda muncul di menu lain."
-                checked={settings.showBottomNav}
-                onChange={(showBottomNav) => update({ showBottomNav })}
-              />
-              <Toggle
-                label="Kurangi Transparansi"
-                description="Permukaan kaca dibuat solid supaya teks lebih kontras."
-                checked={settings.reduceTransparency}
-                onChange={(value) => update({ reduceTransparency: value })}
-              />
-              <Toggle
-                label="Kurangi Animasi"
-                description="Gerakan dan transisi dibuat seminimal mungkin."
-                checked={settings.reduceMotion}
-                onChange={(value) => update({ reduceMotion: value })}
-              />
-            </div>
-
-            <div className="card">
-              <h2 className="card-title">Tentang</h2>
-              <p className="card-text">Alqurany versi {APP_VERSION}</p>
-              <p className="card-text">
-                Teks dan terjemahan Kementerian Agama Republik Indonesia lewat
-                EQuran.id. Batas juz dan halaman metadata Tanzil Project
-                (CC BY). Jadwal salat dan tanggal Hijriah dari Aladhan,
-                metode Kementerian Agama Republik Indonesia. Data negara
-                dan daerah Countries States Cities Database (ODbL v1.0).
-              </p>
-            </div>
+                          </div>
           </section>
         )}
       </main>
