@@ -4939,3 +4939,60 @@ textarea {
   font-weight: 600;
   color: var(--muted);
 }
+
+/* Koreksi Yaff 16 Des 2026 malam: tombol kembali panduan
+   melayang panah, tetap terlihat pas scroll, judul digeser
+   kanan supaya tidak ketutup tombolnya. Animasi kepala
+   Alqurany pas pindah menu dikembalikan: isi kapsul ikut
+   bergeser beranimasi dari kiri Beranda ke kanan menu lain,
+   bukan loncat karena justify-content berubah seketika.
+   Kepala tetap kecil selama scroll, besar lagi di paling
+   atas. Background organik tidak diubah. */
+.panduan-head {
+  padding-left: 58px;
+  min-height: 44px;
+}
+.panduan-back-float {
+  position: fixed;
+  z-index: 7;
+  top: calc(env(safe-area-inset-top, 0px) + 88px);
+  left: 16px;
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  box-shadow: 0 10px 28px rgba(23, 18, 8, 0.16);
+}
+.panduan-back-float svg {
+  width: 24px;
+  height: 24px;
+}
+.panduan-back-float:active {
+  transform: scale(0.94);
+}
+.header-inner {
+  justify-content: flex-start;
+  padding: 0 18px;
+  transition:
+    padding 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    gap 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.header-compact .header-inner {
+  justify-content: flex-start;
+  padding-left: calc(100% - 216px + 18px);
+}
+.header-shrunk .header-inner {
+  padding-left: 10px;
+}
+.header-compact.header-shrunk .header-inner {
+  padding-left: calc(100% - 58px + 10px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .header-inner,
+  .header-bg,
+  .header .wordmark {
+    transition: none;
+  }
+}

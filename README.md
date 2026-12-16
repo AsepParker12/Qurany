@@ -651,9 +651,29 @@ Isi ibadah bacaan umum mazhab Syafi'i di Indonesia, bukan
 karangan, dicek ke Kemenag, MUI, dan NU Online. Teks ayat
 Al-Qur'an yang sudah ada tidak diubah.
 
+Koreksi 16 Des 2026 malam: tombol kembali daftar dan isi
+panduan melayang berbentuk panah, tetap terlihat pas scroll,
+judul digeser kanan supaya tidak ketutup. Kembali dari isi ke
+daftar memulihkan posisi scroll daftar terakhir. Kalimat dan
+catatan berlebih dihapus dari semua panduan, isi tinggal niat,
+bacaan, dan tata cara singkat. Dhuha minimal 2 rakaat, boleh 4,
+6, 8, sampai 12, salam tiap 2 rakaat. Tarawih salam tiap 2
+rakaat dan salam tiap 4 rakaat dua-duanya ditulis, niat dua dan
+empat rakaat ditampilkan, jumlah umum 8 atau 20 lalu Witir.
+Witir pilihan 1 rakaat saja, atau 2 rakaat salam lalu 1 rakaat,
+niat dua dan satu rakaat dua-duanya Arab latin arti. Shalat Id
+catatan tanpa azan dan iqamah dihapus, bacaan di antara takbir
+tambahan Subhanallah walhamdulillah wa la ilaha illallah wallahu
+akbar ditambahkan Arab latin arti untuk rakaat pertama dan
+kedua, sumber MUI. Animasi kepala Alqurany pas pindah dari
+Beranda ke Al-Qur'an dan Salat dikembalikan, isi kapsul bergeser
+beranimasi ke kanan, bukan loncat. Kepala tetap kecil selama
+scroll dan besar lagi di paling atas. Background organik tidak
+diubah.
+
 Data di src/lib/panduan.ts, tampilan di src/features/Panduan.tsx,
-tes data di src/lib/panduan.test.ts. File baru ketiganya harus
-ditambah ke manifest push. Lint, typecheck, 102 tes 16 file, dan
-build web lolos. Belum terbukti di HP Yaff: Beranda tetap muat
-satu layar dengan tombol Panduan Shalat, daftar dan isi terbaca
-jelas, pencarian, dan tombol kembali.
+tes data di src/lib/panduan.test.ts. Lint, typecheck, 106 tes 16
+file, dan build web lolos. Belum terbukti di HP Yaff: tombol
+kembali melayang tidak menutupi bacaan, posisi scroll daftar
+pulih, animasi kepala pindah menu terasa mulus, dan isi baru
+terbaca jelas.

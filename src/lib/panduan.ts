@@ -12,7 +12,6 @@ export type PanduanReading = {
   arabic?: string;
   latin?: string;
   meaning?: string;
-  note?: string;
 };
 
 export type PanduanStep = {
@@ -48,9 +47,8 @@ function bacaan(
   arabic: string,
   latin: string,
   meaning: string,
-  note?: string,
 ): PanduanReading {
-  return { title, arabic, latin, meaning, note };
+  return { title, arabic, latin, meaning };
 }
 
 export const BACAAN_SHALAT: PanduanReading[] = [
@@ -59,32 +57,29 @@ export const BACAAN_SHALAT: PanduanReading[] = [
     "اللَّهُ أَكْبَرُ",
     "Allahu akbar.",
     "Allah Mahabesar.",
-    "Sambil mengangkat kedua tangan, niat di hati.",
   ),
   bacaan(
     "Doa iftitah",
     "اللَّهُ أَكْبَرُ كَبِيرًا، وَالْحَمْدُ لِلَّهِ كَثِيرًا، وَسُبْحَانَ اللَّهِ بُكْرَةً وَأَصِيلًا. إِنِّي وَجَّهْتُ وَجْهِيَ لِلَّذِي فَطَرَ السَّمَوَاتِ وَالْأَرْضَ حَنِيفًا مُسْلِمًا وَمَا أَنَا مِنَ الْمُشْرِكِينَ، إِنَّ صَلَاتِي وَنُسُكِي وَمَحْيَايَ وَمَمَاتِي لِلَّهِ رَبِّ الْعَالَمِينَ، لَا شَرِيكَ لَهُ، وَبِذَلِكَ أُمِرْتُ وَأَنَا مِنَ الْمُسْلِمِينَ",
     "Allahu akbar kabira, walhamdu lillahi katsira, wa subhanallahi bukratan wa ashila. Inni wajjahtu wajhiya lilladzi fatharas samawati wal ardha hanifan musliman wa ma ana minal musyrikin. Inna shalati wa nusuki wa mahyaya wa mamati lillahi rabbil 'alamin, la syarika lahu, wa bidzalika umirtu wa ana minal muslimin.",
     "Allah Mahabesar sebesar-besarnya, segala puji yang banyak bagi Allah, dan Mahasuci Allah pada waktu pagi dan petang. Aku hadapkan wajahku kepada Dzat yang menciptakan langit dan bumi, dengan lurus dan berserah diri, dan aku bukan termasuk orang-orang musyrik. Sesungguhnya shalatku, ibadahku, hidupku, dan matiku hanya untuk Allah, Tuhan semesta alam, tiada sekutu bagi-Nya. Dengan itulah aku diperintahkan, dan aku termasuk orang-orang yang berserah diri.",
-    "Sesudah takbiratul ihram, rakaat pertama saja.",
   ),
   bacaan(
     "Ta'awudz",
     "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ",
     "A'udzu billahi minasy syaithanir rajim.",
     "Aku berlindung kepada Allah dari setan yang terkutuk.",
-    "Sebelum Al-Fatihah.",
   ),
   {
     title: "Al-Fatihah dan surah pendek",
-    note: "Al-Fatihah tiap rakaat. Surah pendek sesudahnya pada rakaat pertama dan kedua. Teks ayatnya ada di menu Al-Qur'an.",
+    meaning:
+      "Al-Fatihah tiap rakaat. Surah pendek sesudahnya pada rakaat pertama dan kedua.",
   },
   bacaan(
     "Ruku",
     "سُبْحَانَ رَبِّيَ الْعَظِيمِ وَبِحَمْدِهِ",
     "Subhana rabbiyal 'azhim wa bihamdih.",
     "Mahasuci Tuhanku yang Mahagung, dan dengan memuji-Nya.",
-    "Dibaca tiga kali.",
   ),
   bacaan(
     "Iktidal",
@@ -97,7 +92,6 @@ export const BACAAN_SHALAT: PanduanReading[] = [
     "سُبْحَانَ رَبِّيَ الْأَعْلَى وَبِحَمْدِهِ",
     "Subhana rabbiyal a'la wa bihamdih.",
     "Mahasuci Tuhanku yang Mahatinggi, dan dengan memuji-Nya.",
-    "Dibaca tiga kali.",
   ),
   bacaan(
     "Duduk antara dua sujud",
@@ -110,14 +104,12 @@ export const BACAAN_SHALAT: PanduanReading[] = [
     "التَّحِيَّاتُ الْمُبَارَكَاتُ الصَّلَوَاتُ الطَّيِّبَاتُ لِلَّهِ، السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ، السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللَّهِ. اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ",
     "At-tahiyyatul mubarakatush shalawatuth thayyibatu lillah. As-salamu 'alaika ayyuhan nabiyyu wa rahmatullahi wa barakatuh. As-salamu 'alaina wa 'ala 'ibadillahish shalihin. Asyhadu an la ilaha illallah, wa asyhadu anna Muhammadar rasulullah. Allahumma shalli 'ala Muhammad.",
     "Segala penghormatan, keberkahan, shalawat, dan kebaikan adalah milik Allah. Semoga keselamatan, rahmat Allah, dan berkah-Nya tercurah kepadamu wahai Nabi. Semoga keselamatan tercurah kepada kami dan hamba-hamba Allah yang saleh. Aku bersaksi tiada Tuhan selain Allah, dan aku bersaksi Muhammad adalah utusan Allah. Ya Allah, limpahkanlah shalawat kepada Muhammad.",
-    "Rakaat kedua shalat tiga atau empat rakaat.",
   ),
   bacaan(
     "Tahiyat akhir dan shalawat",
     "التَّحِيَّاتُ الْمُبَارَكَاتُ الصَّلَوَاتُ الطَّيِّبَاتُ لِلَّهِ، السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ، السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللَّهِ. اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، وَبَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، فِي الْعَالَمِينَ إِنَّكَ حَمِيدٌ مَجِيدٌ",
     "At-tahiyyatul mubarakatush shalawatuth thayyibatu lillah. As-salamu 'alaika ayyuhan nabiyyu wa rahmatullahi wa barakatuh. As-salamu 'alaina wa 'ala 'ibadillahish shalihin. Asyhadu an la ilaha illallah, wa asyhadu anna Muhammadar rasulullah. Allahumma shalli 'ala Muhammad wa 'ala ali Muhammad, kama shallaita 'ala Ibrahim wa 'ala ali Ibrahim, wa barik 'ala Muhammad wa 'ala ali Muhammad, kama barakta 'ala Ibrahim wa 'ala ali Ibrahim, fil 'alamina innaka hamidun majid.",
     "Segala penghormatan, keberkahan, shalawat, dan kebaikan adalah milik Allah. Semoga keselamatan, rahmat Allah, dan berkah-Nya tercurah kepadamu wahai Nabi. Semoga keselamatan tercurah kepada kami dan hamba-hamba Allah yang saleh. Aku bersaksi tiada Tuhan selain Allah, dan aku bersaksi Muhammad adalah utusan Allah. Ya Allah, limpahkanlah shalawat kepada Muhammad dan keluarga Muhammad sebagaimana Engkau limpahkan kepada Ibrahim dan keluarga Ibrahim. Berkahilah Muhammad dan keluarga Muhammad sebagaimana Engkau berkahi Ibrahim dan keluarga Ibrahim. Di seluruh alam, sesungguhnya Engkau Maha Terpuji lagi Mahamulia.",
-    "Rakaat terakhir.",
   ),
   bacaan(
     "Doa sebelum salam",
@@ -130,7 +122,6 @@ export const BACAAN_SHALAT: PanduanReading[] = [
     "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ",
     "As-salamu 'alaikum wa rahmatullah.",
     "Semoga keselamatan dan rahmat Allah tercurah kepada kalian.",
-    "Menoleh ke kanan, lalu ke kiri.",
   ),
 ];
 
@@ -139,7 +130,6 @@ const DOA_QUNUT = bacaan(
   "اللَّهُمَّ اهْدِنِي فِيمَنْ هَدَيْتَ، وَعَافِنِي فِيمَنْ عَافَيْتَ، وَتَوَلَّنِي فِيمَنْ تَوَلَّيْتَ، وَبَارِكْ لِي فِيمَا أَعْطَيْتَ، وَقِنِي شَرَّ مَا قَضَيْتَ، فَإِنَّكَ تَقْضِي وَلَا يُقْضَى عَلَيْكَ، وَإِنَّهُ لَا يَذِلُّ مَنْ وَالَيْتَ، وَلَا يَعِزُّ مَنْ عَادَيْتَ، تَبَارَكْتَ رَبَّنَا وَتَعَالَيْتَ، فَلَكَ الْحَمْدُ عَلَى مَا قَضَيْتَ، أَسْتَغْفِرُكَ وَأَتُوبُ إِلَيْكَ",
   "Allahummahdini fiman hadait, wa 'afini fiman 'afait, wa tawallani fiman tawallait, wa barik li fima a'thait, wa qini syarra ma qadhait, fa innaka taqdhi wa la yuqdha 'alaik, wa innahu la yadzillu man walait, wa la ya'izzu man 'adait, tabarakta rabbana wa ta'alait, fa lakal hamdu 'ala ma qadhait, astaghfiruka wa atubu ilaik.",
   "Ya Allah, berilah aku petunjuk bersama orang-orang yang Engkau beri petunjuk, berilah aku keselamatan bersama orang-orang yang Engkau beri keselamatan, uruslah aku bersama orang-orang yang Engkau urus, berkahilah bagiku apa yang Engkau berikan, dan lindungilah aku dari keburukan apa yang Engkau tetapkan. Sesungguhnya Engkaulah yang menetapkan dan tidak ada yang dapat menetapkan atas-Mu. Sesungguhnya tidak akan hina orang yang Engkau bela, dan tidak akan mulia orang yang Engkau musuhi. Mahaberkah Engkau wahai Tuhan kami, dan Mahatinggi Engkau. Maka bagi-Mu segala puji atas apa yang Engkau tetapkan. Aku memohon ampun kepada-Mu dan bertaubat kepada-Mu.",
-  "Saat iktidal, mengangkat kedua tangan.",
 );
 
 function niat(arabic: string, latin: string, meaning: string): PanduanSection {
@@ -258,36 +248,53 @@ function jenazah(perempuan: boolean): PanduanGuide {
   );
 }
 
+const BACAAN_TAKBIR_ID = bacaan(
+  "Bacaan di antara takbir",
+  "سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ",
+  "Subhanallah, walhamdulillah, wa la ilaha illallah, wallahu akbar.",
+  "Mahasuci Allah, segala puji bagi Allah, tiada Tuhan selain Allah, Allah Mahabesar.",
+);
+
 function idul(adha: boolean): PanduanGuide {
   const nama = adha ? "Idul Adha" : "Idul Fitri";
-  return sunnah(
+  return guide(
     adha ? "idul-adha" : "idul-fitri",
     `Shalat ${nama}`,
-    niat(
-      adha
-        ? "أُصَلِّي سُنَّةً لِعِيدِ الْأَضْحَى رَكْعَتَيْنِ لِلَّهِ تَعَالَى"
-        : "أُصَلِّي سُنَّةً لِعِيدِ الْفِطْرِ رَكْعَتَيْنِ لِلَّهِ تَعَالَى",
-      adha
-        ? "Ushalli sunnatan li'idil adha rak'ataini lillaahi ta'aalaa."
-        : "Ushalli sunnatan li'idil fithri rak'ataini lillaahi ta'aalaa.",
-      `Aku niat shalat sunnah ${nama} dua rakaat karena Allah Ta'ala.`,
-    ),
+    "Shalat Sunnah",
     [
+      niat(
+        adha
+          ? "أُصَلِّي سُنَّةً لِعِيدِ الْأَضْحَى رَكْعَتَيْنِ لِلَّهِ تَعَالَى"
+          : "أُصَلِّي سُنَّةً لِعِيدِ الْفِطْرِ رَكْعَتَيْنِ لِلَّهِ تَعَالَى",
+        adha
+          ? "Ushalli sunnatan li'idil adha rak'ataini lillaahi ta'aalaa."
+          : "Ushalli sunnatan li'idil fithri rak'ataini lillaahi ta'aalaa.",
+        `Aku niat shalat sunnah ${nama} dua rakaat karena Allah Ta'ala.`,
+      ),
       {
-        title: "Rakaat pertama",
-        detail:
-          "Tanpa adzan dan iqamah. Takbiratul ihram, doa iftitah, takbir tambahan tujuh kali, Al-Fatihah dan surah pendek dengan suara keras, ruku, iktidal, sujud, duduk antara dua sujud, sujud lagi.",
+        title: "Bacaan di antara takbir",
+        readings: [BACAAN_TAKBIR_ID],
       },
       {
-        title: "Rakaat kedua",
-        detail:
-          "Berdiri, takbir tambahan lima kali, Al-Fatihah dan surah pendek dengan suara keras, ruku, iktidal, sujud, duduk antara dua sujud, sujud lagi.",
+        title: "Tata Cara",
+        bullets: [
+          {
+            title: "Rakaat pertama",
+            detail:
+              "Takbiratul ihram, doa iftitah, takbir tambahan tujuh kali diselingi bacaan di antara takbir, Al-Fatihah dan surah pendek dengan suara keras, ruku, iktidal, sujud, duduk antara dua sujud, sujud lagi.",
+          },
+          {
+            title: "Rakaat kedua",
+            detail:
+              "Berdiri, takbir tambahan lima kali diselingi bacaan di antara takbir, Al-Fatihah dan surah pendek dengan suara keras, ruku, iktidal, sujud, duduk antara dua sujud, sujud lagi.",
+          },
+          {
+            title: "Tahiyat akhir dan salam",
+            detail: "Duduk tahiyat akhir, doa sebelum salam, lalu salam.",
+          },
+          { title: "Khutbah", detail: "Sesudah shalat mendengarkan dua khutbah." },
+        ],
       },
-      {
-        title: "Tahiyat akhir dan salam",
-        detail: "Duduk tahiyat akhir, doa sebelum salam, lalu salam.",
-      },
-      { title: "Khutbah", detail: "Sesudah shalat mendengarkan dua khutbah." },
     ],
     "MUI",
   );
@@ -548,10 +555,15 @@ PANDUAN_GUIDES.push(
       "Aku niat shalat sunnah Dhuha dua rakaat karena Allah Ta'ala.",
     ),
     [
+      {
+        title: "Jumlah rakaat",
+        detail:
+          "Minimal 2 rakaat, boleh 4, 6, 8, sampai 12 rakaat. Salam tiap 2 rakaat, niat diulang tiap dua rakaat.",
+      },
       ...tataCara(2),
       {
         title: "Sesudah salam",
-        detail: "Berdoa memohon rezeki yang halal dan berkah. Boleh ditambah tiap dua rakaat.",
+        detail: "Berdoa memohon rezeki yang halal dan berkah.",
       },
     ],
   ),
@@ -572,42 +584,96 @@ PANDUAN_GUIDES.push(
       },
     ],
   ),
-  sunnah(
+  guide(
     "tarawih",
     "Shalat Tarawih",
-    niat(
-      "أُصَلِّي سُنَّةَ التَّرَاوِيحِ رَكْعَتَيْنِ لِلَّهِ تَعَالَى",
-      "Ushalli sunnatat tarawihi rak'ataini lillaahi ta'aalaa.",
-      "Aku niat shalat sunnah Tarawih dua rakaat karena Allah Ta'ala.",
-    ),
+    "Shalat Sunnah",
     [
-      { title: "Sesudah Isya", detail: "Malam bulan Ramadhan." },
-      ...tataCara(2),
       {
-        title: "Ulangi",
-        detail: "Dua rakaat salam sampai 8 atau 20 rakaat, ditutup Witir.",
+        title: "Niat",
+        readings: [
+          bacaan(
+            "Niat dua rakaat",
+            "أُصَلِّي سُنَّةَ التَّرَاوِيحِ رَكْعَتَيْنِ لِلَّهِ تَعَالَى",
+            "Ushalli sunnatat tarawihi rak'ataini lillaahi ta'aalaa.",
+            "Aku niat shalat sunnah Tarawih dua rakaat karena Allah Ta'ala.",
+          ),
+          bacaan(
+            "Niat empat rakaat",
+            "أُصَلِّي سُنَّةَ التَّرَاوِيحِ أَرْبَعَ رَكَعَاتٍ لِلَّهِ تَعَالَى",
+            "Ushalli sunnatat tarawihi arba'a raka'atin lillaahi ta'aalaa.",
+            "Aku niat shalat sunnah Tarawih empat rakaat karena Allah Ta'ala.",
+          ),
+        ],
+      },
+      {
+        title: "Tata Cara",
+        bullets: [
+          { title: "Sesudah Isya", detail: "Malam bulan Ramadhan." },
+          {
+            title: "Salam tiap 2 rakaat",
+            detail:
+              "Niat dua rakaat, rakaat pertama dan kedua seperti shalat sunnah biasa, tahiyat akhir, lalu salam. Ulangi sampai selesai.",
+          },
+          {
+            title: "Salam tiap 4 rakaat",
+            detail:
+              "Niat empat rakaat, rakaat pertama sampai keempat seperti shalat empat rakaat, tahiyat awal di rakaat kedua, tahiyat akhir di rakaat keempat, lalu salam. Ulangi sampai selesai.",
+          },
+          {
+            title: "Jumlah rakaat",
+            detail: "Umumnya 8 atau 20 rakaat, ditutup Witir.",
+          },
+        ],
       },
     ],
     "MUI",
   ),
-  sunnah(
+  guide(
     "witir",
     "Shalat Witir",
-    niat(
-      "أُصَلِّي سُنَّةً مِنَ الْوِتْرِ رَكْعَتَيْنِ لِلَّهِ تَعَالَى",
-      "Ushalli sunnatan minal witri rak'ataini lillaahi ta'aalaa.",
-      "Aku niat shalat sunnah Witir dua rakaat karena Allah Ta'ala.",
-    ),
+    "Shalat Sunnah",
     [
-      ...tataCara(2),
       {
-        title: "Satu rakaat terakhir",
-        detail:
-          "Niat witir satu rakaat di hati, takbiratul ihram, doa iftitah, Al-Fatihah dan Al-Ikhlas, ruku, iktidal lalu doa qunut, sujud, duduk antara dua sujud, sujud lagi, tahiyat akhir, salam.",
+        title: "Niat",
+        readings: [
+          bacaan(
+            "Niat dua rakaat",
+            "أُصَلِّي سُنَّةً مِنَ الْوِتْرِ رَكْعَتَيْنِ لِلَّهِ تَعَالَى",
+            "Ushalli sunnatan minal witri rak'ataini lillaahi ta'aalaa.",
+            "Aku niat shalat sunnah Witir dua rakaat karena Allah Ta'ala.",
+          ),
+          bacaan(
+            "Niat satu rakaat",
+            "أُصَلِّي سُنَّةَ الْوِتْرِ رَكْعَةً لِلَّهِ تَعَالَى",
+            "Ushalli sunnatal witri rak'atan lillaahi ta'aalaa.",
+            "Aku niat shalat sunnah Witir satu rakaat karena Allah Ta'ala.",
+          ),
+        ],
       },
       {
-        title: "Sesudah salam",
-        detail: "Membaca Subhanal malikil quddus tiga kali.",
+        title: "Tata Cara",
+        bullets: [
+          {
+            title: "Pilihan 1 rakaat",
+            detail:
+              "Langsung niat satu rakaat. Takbiratul ihram, doa iftitah, Al-Fatihah dan surah pendek, ruku, iktidal lalu doa qunut, sujud, duduk antara dua sujud, sujud lagi, tahiyat akhir, salam.",
+          },
+          {
+            title: "Pilihan 3 rakaat, dua dulu",
+            detail:
+              "Niat dua rakaat, kerjakan dua rakaat seperti shalat sunnah biasa, tahiyat akhir, lalu salam.",
+          },
+          {
+            title: "Lalu 1 rakaat",
+            detail:
+              "Berdiri lagi dengan niat satu rakaat. Takbiratul ihram, doa iftitah, Al-Fatihah dan surah pendek, ruku, iktidal lalu doa qunut, sujud, duduk antara dua sujud, sujud lagi, tahiyat akhir, salam.",
+          },
+          {
+            title: "Sesudah salam",
+            detail: "Membaca Subhanal malikil quddus tiga kali.",
+          },
+        ],
       },
     ],
     "MUI",
@@ -764,7 +830,6 @@ PANDUAN_GUIDES.push(
           "أُصَلِّي فَرْضَ الظُّهْرِ رَكْعَتَيْنِ قَصْرًا لِلَّهِ تَعَالَى",
           "Ushalli fardhazh zhuhri rak'ataini qashran lillaahi ta'aalaa.",
           "Saya niat shalat fardhu Zuhur dua rakaat diqashar karena Allah Ta'ala.",
-          "Untuk Ashar dan Isya nama shalatnya diganti.",
         ),
       ],
     },

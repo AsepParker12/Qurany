@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import {
   PANDUAN_CATEGORIES,
   filterPanduan,
@@ -24,6 +24,21 @@ function SearchIcon() {
         stroke="currentColor"
         strokeWidth="2.2"
         strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function BackIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M15 5l-7 7 7 7"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </svg>
   );
@@ -57,7 +72,6 @@ function ReadingBlock({
       {reading.meaning ? (
         <p className="panduan-meaning">{reading.meaning}</p>
       ) : null}
-      {reading.note ? <p className="panduan-note">{reading.note}</p> : null}
     </div>
   );
 }
@@ -114,24 +128,28 @@ export default function Panduan({
 }) {
   const [query, setQuery] = useState("");
   const hasil = filterPanduan(query);
+  // Posisi scroll daftar disimpan pas kotak diketuk, dipulihkan
+  // pas kembali dari isi, jadi tidak balik ke paling atas.
+  const listScrollRef = useRef(0);
 
-  // Pindah dari daftar ke isi dan sebaliknya mulai dari atas.
-  useEffect(() => {
-    document.querySelector(".content")?.scrollTo({ top: 0 });
+  useLayoutEffect(() => {
+    const content = document.querySelector(".content");
+    if (!content) return;
+    content.scrollTo({ top: selected ? 0 : listScrollRef.current });
   }, [selected]);
 
   if (selected) {
     return (
       <section className="page panduan-page" aria-label={selected.title}>
-        <div className="subpage-head">
-          <button
-            type="button"
-            className="subpage-back"
-            onClick={() => onSelect(null)}
-            aria-label="Kembali ke daftar Panduan Shalat"
-          >
-            ×
-          </button>
+        <button
+          type="button"
+          className="panduan-back-float glass"
+          onClick={() => onSelect(null)}
+          aria-label="Kembali ke daftar Panduan Shalat"
+        >
+          <BackIcon />
+        </button>
+        <div className="subpage-head panduan-head">
           <h1 className="page-title salat-title">{selected.title}</h1>
         </div>
 
@@ -146,15 +164,15 @@ export default function Panduan({
 
   return (
     <section className="page panduan-page" aria-label="Panduan Shalat">
-      <div className="subpage-head">
-        <button
-          type="button"
-          className="subpage-back"
-          onClick={onBack}
-          aria-label="Kembali ke Beranda"
-        >
-          ‹
-        </button>
+      <button
+        type="button"
+        className="panduan-back-float glass"
+        onClick={onBack}
+        aria-label="Kembali ke Beranda"
+      >
+        <BackIcon />
+      </button>
+      <div className="subpage-head panduan-head">
         <h1 className="page-title salat-title">Panduan Shalat</h1>
       </div>
 
@@ -186,7 +204,11 @@ export default function Panduan({
                     key={guide.id}
                     type="button"
                     className={`panduan-tile panduan-tone-${index % 5}`}
-                    onClick={() => onSelect(guide)}
+                    onClick={() => {
+                      listScrollRef.current =
+                        document.querySelector(".content")?.scrollTop ?? 0;
+                      onSelect(guide);
+                    }}
                   >
                     {guide.title}
                   </button>

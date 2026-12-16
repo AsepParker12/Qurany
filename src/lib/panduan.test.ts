@@ -148,6 +148,41 @@ describe("data Panduan Shalat", () => {
     expect(teks("idul-fitri")).toContain("tujuh kali");
     expect(teks("idul-fitri")).toContain("lima kali");
     expect(teks("gerhana-bulan")).toContain("ruku kedua");
+    // Bacaan di antara takbir ada, catatan tanpa azan iqamah tidak.
+    expect(teks("idul-fitri")).toContain("Subhanallah, walhamdulillah");
+    expect(teks("idul-adha")).toContain("Subhanallah, walhamdulillah");
+    expect(teks("idul-fitri")).not.toContain("Tanpa adzan");
+    expect(teks("idul-adha")).not.toContain("Tanpa adzan");
+  });
+
+  it("catatan berlebih tidak ada di semua panduan", () => {
+    for (const guide of PANDUAN_GUIDES) {
+      expect(JSON.stringify(guide), guide.id).not.toContain("menu Al-Qur'an");
+      expect(JSON.stringify(guide), guide.id).not.toContain(
+        "Saat iktidal, mengangkat kedua tangan",
+      );
+    }
+  });
+
+  it("dhuha tidak dikunci dua rakaat", () => {
+    expect(teks("dhuha")).toContain("Minimal 2 rakaat");
+    expect(teks("dhuha")).toContain("sampai 12 rakaat");
+    expect(teks("dhuha")).toContain("Salam tiap 2 rakaat");
+  });
+
+  it("tarawih salam tiap dua dan tiap empat rakaat", () => {
+    expect(teks("tarawih")).toContain("Salam tiap 2 rakaat");
+    expect(teks("tarawih")).toContain("Salam tiap 4 rakaat");
+    expect(teks("tarawih")).toContain("8 atau 20 rakaat");
+    expect(teks("tarawih")).toContain("Niat empat rakaat");
+  });
+
+  it("witir nyambung satu rakaat atau dua lalu satu", () => {
+    expect(teks("witir")).toContain("Pilihan 1 rakaat");
+    expect(teks("witir")).toContain("Pilihan 3 rakaat, dua dulu");
+    expect(teks("witir")).toContain("Niat dua rakaat");
+    expect(teks("witir")).toContain("Niat satu rakaat");
+    expect(teks("witir")).toContain("sunnatal witri rak'atan");
   });
 
   it("jamak qashar niat kedua shalat dan syaratnya", () => {
