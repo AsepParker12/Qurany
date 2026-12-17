@@ -75,23 +75,23 @@ jobs:
         run: gradle assembleDebug --stacktrace
 
       - name: Siapkan APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk qurany-0.39.0-debug.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk qurany-0.40.0-debug.apk
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: qurany-0.39.0-debug
-          path: qurany-0.39.0-debug.apk
+          name: qurany-0.40.0-debug
+          path: qurany-0.40.0-debug.apk
 
-      - name: Terbitkan ke Release v0.39.0-debug
+      - name: Terbitkan ke Release v0.40.0-debug
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view v0.39.0-debug >/dev/null 2>&1; then
-            gh release upload v0.39.0-debug qurany-0.39.0-debug.apk --clobber
+          if gh release view v0.40.0-debug >/dev/null 2>&1; then
+            gh release upload v0.40.0-debug qurany-0.40.0-debug.apk --clobber
           else
-            gh release create v0.39.0-debug qurany-0.39.0-debug.apk \
+            gh release create v0.40.0-debug qurany-0.40.0-debug.apk \
               --prerelease \
-              --title "Alqurany 0.39.0 UI Navy Emas (APK debug)" \
-              --notes "APK debug 0.39.0: logo navy ornamen emas, Beranda persis acuan, kartu salat masjid garis waktu, titik tiga tetap."
+              --title "Alqurany 0.40.0 Corak Halus (APK debug)" \
+              --notes "APK debug 0.40.0: corak geometri kecil halus, masjid tidak menimpa jam, ikon utuh, logo hanya Beranda, titik tiga tegak tanpa lingkaran."
           fi
