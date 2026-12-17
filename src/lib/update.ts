@@ -24,6 +24,8 @@ export function isNewerVersion(latest: string, current: string): boolean {
 interface GithubRelease {
   tag_name?: string;
   html_url?: string;
+  draft?: boolean;
+  prerelease?: boolean;
   assets?: { name?: string; browser_download_url?: string }[];
 }
 
@@ -44,18 +46,37 @@ export function updateFromRelease(
   return { version: parsed.join("."), url };
 }
 
+// Rilis Alqurany berstatus prerelease, jadi endpoint /releases/latest
+// mengembalikan 404. Ambil daftar rilis dan pakai versi paling baru
+// termasuk prerelease, draft dilewati.
+export function updateFromReleases(
+  releases: GithubRelease[],
+  currentVersion: string,
+): UpdateInfo | null {
+  let best: UpdateInfo | null = null;
+  for (const release of releases) {
+    if (release.draft) continue;
+    const info = updateFromRelease(release, currentVersion);
+    if (info && (!best || isNewerVersion(info.version, best.version))) {
+      best = info;
+    }
+  }
+  return best;
+}
+
 export async function checkForUpdate(
   currentVersion: string,
   fetcher: typeof fetch = fetch,
 ): Promise<UpdateInfo | null> {
   try {
     const response = await fetcher(
-      "https://api.github.com/repos/AsepParker12/Qurany/releases/latest",
+      "https://api.github.com/repos/AsepParker12/Qurany/releases?per_page=10",
       { headers: { Accept: "application/vnd.github+json" } },
     );
     if (!response.ok) return null;
-    const release = (await response.json()) as GithubRelease;
-    return updateFromRelease(release, currentVersion);
+    const releases = (await response.json()) as GithubRelease[];
+    if (!Array.isArray(releases)) return null;
+    return updateFromReleases(releases, currentVersion);
   } catch {
     return null;
   }

@@ -75,3 +75,5 @@ npm run test
 - `src/lib/`: logika murni (salat, kiblat, tajwid, database, pengaturan) dan tesnya.
 - `scripts/`: pembuat logo, azan, font, dan data saat build.
 - `android/`: proyek Android Capacitor.
+
+Notifikasi update: aplikasi mengecek daftar rilis GitHub sekali saat dibuka, termasuk rilis prerelease, dan menampilkan dialog Unduh update bila ada versi lebih baru.
