@@ -4,7 +4,7 @@ const config: CapacitorConfig = {
   appId: "com.qurany.app",
   appName: "Alqurany",
   webDir: "dist",
-  backgroundColor: "#f7f7f1",
+  backgroundColor: "#f2f7fc",
   plugins: {
     CapacitorSQLite: {
       androidIsEncryption: false,

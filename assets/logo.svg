@@ -1,8 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="200" viewBox="0 0 640 200">
-  <rect width="640" height="200" fill="#faf6eb"/>
-  <text x="320" y="132" text-anchor="middle"
-        font-family="'Plus Jakarta Sans', Arial, sans-serif"
-        font-size="104" font-weight="800" letter-spacing="-3">
-    <tspan fill="#29251f">al</tspan><tspan fill="#ffe600">q</tspan><tspan fill="#29251f">urany</tspan>
-  </text>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="260" viewBox="0 0 760 260">
+  <rect width="760" height="260" fill="#f2f7fc"/>
+  <g fill="none" stroke="#d9a94f" stroke-width="3">
+    <path d="M655 28l24 34 40-12-12 40 34 24-34 24 12 40-40-12-24 34-24-34-40 12 12-40-34-24 34-24-12-40 40 12Z"/>
+  </g>
+  <path d="M678 96l5 13 13 5-13 5-5 13-5-13-13-5 13-5Z" fill="#d9a94f"/>
+  <text x="52" y="158" font-family="'Plus Jakarta Sans', Arial, sans-serif"
+        font-size="104" font-weight="800" letter-spacing="-3" fill="#274b73">alqurany</text>
 </svg>

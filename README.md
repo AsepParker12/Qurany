@@ -815,3 +815,23 @@ Logo diganti tulisan saja alqurany huruf kecil tebal modern, huruf arang hitam, 
 Logo tulisan di kepala ikut kapsul bergeser ke kanan di menu selain Beranda, kecil selama scroll dan besar di paling atas. Tulisan di ikon launcher dikecilkan dengan margin aman lebih besar supaya utuh tidak kepotong tepi ikon bulat maupun kotak, splash ikut utuh.
 
 Saat aplikasi dibuka dan ada internet, aplikasi mengecek rilis terbaru di GitHub AsepParker12/Qurany sekali saja. Kalau versinya lebih baru dari yang terpasang, pemberitahuan update tampil di dalam aplikasi dengan tombol Unduh update yang membuka link APK rilis terbaru di browser luar dan tombol Nanti untuk menutup. Sudah versi terbaru atau tidak ada internet, aplikasi diam saja.
+
+## Logo dan UI navy emas 17 Des 2026
+
+Logo diganti sesuai gambar Yaff: tulisan alqurany huruf kecil
+tebal biru navy, q ekor miring pendek, ornamen bintang Islam
+emas garis tipis di belakang huruf y dengan bintang kecil.
+Dipakai di ikon launcher latar putih kebiruan margin aman,
+splash, kepala Beranda tanpa kapsul, Tentang, dan Jajan Admin.
+Tema gelap huruf jadi krem terang, ornamen emas tetap.
+
+Beranda seperti gambar: latar putih kebiruan sangat muda,
+titik tiga kecil kanan atas, tanggal dan Hijriah,
+Assalamu'alaikum besar navy, kartu salat berikutnya navy
+dengan masjid kubah emas, ornamen geometri, pil emas hitung
+mundur, dan garis waktu Subuh Terbit Zuhur Asar Magrib Isya.
+Terakhir Baca dengan garis kemajuan emas dan Panduan Shalat,
+lalu enam kotak akses cepat putih kebiruan ornamen geometri
+samar dengan ikon detail berwarna. Navigasi bawah putih,
+aktif pil navy ikon dan tulisan emas, ikon Salat masjid kecil.
+Menu lain diselaraskan navy, emas, dan putih kebiruan.

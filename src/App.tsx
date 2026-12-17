@@ -120,7 +120,7 @@ class PaneBoundary extends Component<
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.38.0";
+const APP_VERSION = "0.39.0";
 
 function LogoMark() {
   return (
@@ -171,76 +171,151 @@ function BookIcon() {
   );
 }
 
-function TasbihIcon() {
+
+
+
+
+
+// Ikon detail Beranda sesuai gambar acuan Yaff, digambar sendiri
+// SVG berwarna navy, emas, teal, dan aksen hangat.
+function OpenBookGoldIcon() {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="4.7" r="2.05" fill="currentColor" />
-      <circle cx="17.6" cy="7.2" r="2.05" fill="currentColor" opacity="0.88" />
-      <circle cx="19" cy="12.4" r="2.05" fill="currentColor" opacity="0.76" />
-      <circle cx="16" cy="16.8" r="2.05" fill="currentColor" opacity="0.88" />
-      <circle cx="8" cy="16.8" r="2.05" fill="currentColor" opacity="0.88" />
-      <circle cx="5" cy="12.4" r="2.05" fill="currentColor" opacity="0.76" />
-      <circle cx="6.4" cy="7.2" r="2.05" fill="currentColor" opacity="0.88" />
-      <path d="M12 18.2v2.1M10.2 21.6c.8-.8 2.8-.8 3.6 0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M24 13c-4-3.4-9-4.6-15-3.8v25c6-.8 11 .4 15 3.8 4-3.4 9-4.6 15-3.8v-25c-6-.8-11 .4-15 3.8Z" fill="#fff7e6" stroke="#8a6420" strokeWidth="2.2" strokeLinejoin="round" />
+      <path d="M24 13v25" stroke="#c9973f" strokeWidth="2" />
+      <path d="M13 16.5c2.8-.3 5.2.3 7.4 1.8M13 22c2.8-.3 5.2.3 7.4 1.8M27.6 18.3c2.2-1.5 4.6-2.1 7.4-1.8M27.6 23.8c2.2-1.5 4.6-2.1 7.4-1.8" fill="none" stroke="#d9b36a" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+function PrayPersonIcon() {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <circle cx="27" cy="9" r="4.4" fill="#31567d" />
+      <path d="M25 14c-5 2-8 7-8.5 13l-6 8h24l-7-8.5c-.8-5-1.6-9.5-2.5-12.5Z" fill="#31567d" />
+      <path d="M6 38.5h36l-3 4H9Z" fill="#7fb3c8" />
+      <path d="M13 38.5 24 30l11 8.5" fill="none" stroke="#c9973f" strokeWidth="2" />
+    </svg>
+  );
+}
+function QuranBookIcon() {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M13 6h24a3 3 0 0 1 3 3v33H16a3 3 0 0 1-3-3Z" fill="#173d63" stroke="#0f2c49" strokeWidth="2" />
+      <path d="M13 6v33a3 3 0 0 0 3 3h24" fill="none" stroke="#c9973f" strokeWidth="2.4" />
+      <rect x="19" y="12" width="15" height="20" rx="2" fill="none" stroke="#d9a94f" strokeWidth="1.8" />
+      <path d="M29.5 17.5a5.2 5.2 0 1 0 3 8.7 6.4 6.4 0 0 1-3-8.7Z" fill="#e8bd67" />
+      <path d="M18 42v-7l3 2.4L24 35v7l-3-2.4Z" fill="#b84a3a" />
+    </svg>
+  );
+}
+function MosqueClockIcon() {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M10 42V20h5v22ZM8 20c2.5-3 4-6.5 4.5-11C13 13.5 14.5 17 17 20Z" fill="#2e7d8c" />
+      <path d="M15 42V29c0-6 4-9 9-12 5 3 9 6 9 12v13Z" fill="#e0a44f" stroke="#9a6420" strokeWidth="1.8" />
+      <path d="M24 11a4 4 0 1 0 2.4 6.7A5 5 0 0 1 24 11Z" fill="#31567d" />
+      <path d="M21 42v-7a3 3 0 0 1 6 0v7Z" fill="#173d63" />
+      <circle cx="36" cy="36" r="8" fill="#ffffff" stroke="#173d63" strokeWidth="2.2" />
+      <path d="M36 31v5l3.6 2.2" fill="none" stroke="#173d63" strokeWidth="2.2" strokeLinecap="round" />
+    </svg>
+  );
+}
+function KaabaCompassIcon() {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <circle cx="24" cy="24" r="16" fill="#eaf3f7" stroke="#c9973f" strokeWidth="2.2" />
+      <path d="M24 3l3 8-3-2-3 2ZM24 45l-3-8 3 2 3-2ZM3 24l8-3-2 3 2 3ZM45 24l-8 3 2-3-2-3Z" fill="#31567d" />
+      <path d="M24 15l9 4.5v10L24 34l-9-4.5v-10Z" fill="#173d63" />
+      <path d="M15 19.5 24 24l9-4.5M24 24v10" fill="none" stroke="#d9a94f" strokeWidth="2" />
+      <path d="M17.5 21.8 24 25l6.5-3.2" fill="none" stroke="#e8bd67" strokeWidth="2.6" />
+    </svg>
+  );
+}
+function TasbihBeadsIcon() {
+  const beads = Array.from({ length: 14 }, (_, i) => {
+    const a = (i / 14) * Math.PI * 2 - Math.PI / 2;
+    return { x: 24 + Math.cos(a) * 13.5, y: 22 + Math.sin(a) * 13.5 };
+  });
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      {beads.map((b, i) => (
+        <circle key={i} cx={b.x} cy={b.y} r="2.7" fill="#22364f" />
+      ))}
+      <path d="M15 35l-4 7 8-3Z" fill="#c96a4a" />
+    </svg>
+  );
+}
+function HandHeartIcon() {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M24 24S13 17.5 13 10.8C13 7.6 15.4 5.5 18.2 5.5c2.3 0 4.4 1.3 5.8 3.4 1.4-2.1 3.5-3.4 5.8-3.4 2.8 0 5.2 2.1 5.2 5.3C35 17.5 24 24 24 24Z" fill="#e8836b" stroke="#b84a3a" strokeWidth="1.6" />
+      <path d="M5 34h7v9H5z" fill="#2e7d8c" />
+      <path d="M12 35c6-4 11-5.5 17-4l9 2.5c1.8.5 1.6 3-.3 3.4L24 40c-5 .8-9-.5-12-2.5Z" fill="#f2c49b" stroke="#9a6420" strokeWidth="1.7" strokeLinejoin="round" />
+    </svg>
+  );
+}
+function GearDetailIcon() {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M20.5 5h7l1 6.2c2 .8 3.8 2 5.3 3.5l5.9-2 3.5 6-4.9 3.9c.3 2.1.3 4.7 0 6.8l4.9 3.9-3.5 6-5.9-2c-1.5 1.5-3.3 2.7-5.3 3.5l-1 6.2h-7l-1-6.2c-2-.8-3.8-2-5.3-3.5l-5.9 2-3.5-6 4.9-3.9a17 17 0 0 1 0-6.8L4.8 18.7l3.5-6 5.9 2c1.5-1.5 3.3-2.7 5.3-3.5Z" fill="#5b8a72" stroke="#31567d" strokeWidth="1.8" strokeLinejoin="round" />
+      <circle cx="24" cy="24" r="8" fill="#f4f8fb" stroke="#e07b4f" strokeWidth="3" />
+    </svg>
+  );
+}
+function NavMosqueIcon() {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M9 42V22h4v20ZM7 22c2-2.6 3.2-5.6 4-9.5.8 3.9 2 6.9 4 9.5Z" fill="#2e7d8c" />
+      <path d="M14 42V30c0-5.5 4.5-8.5 10-11.5C29.5 21.5 34 24.5 34 30v12Z" fill="#e0a44f" stroke="#9a6420" strokeWidth="1.8" />
+      <path d="M21 42v-6.5a3 3 0 0 1 6 0V42Z" fill="#173d63" />
     </svg>
   );
 }
 
-function QiblaIcon() {
+// Ornamen geometri Islam samar untuk sudut kartu.
+function OrnamentPattern({ className }: { className: string }) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="8.7" fill="none" stroke="currentColor" strokeWidth="2.1" />
-      <path d="M12 4.8v2M12 17.2v2M4.8 12h2M17.2 12h2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-      <path d="m16.2 7.8-2.4 5.8-5.8 2.4 2.4-5.8Z" fill="currentColor" />
-      <path d="m16.2 7.8-5.8 2.4 2.4-5.8Z" fill="#ffffff" fillOpacity="0.72" />
-      <circle cx="12" cy="12" r="1.25" fill="#ffffff" />
+    <svg className={className} viewBox="0 0 120 120" aria-hidden="true">
+      <g fill="none" stroke="currentColor" strokeWidth="1.4">
+        <path d="M60 8l14 22 24-8-8 24 22 14-22 14 8 24-24-8-14 22-14-22-24 8 8-24L8 60l22-14-8-24 24 8Z" />
+        <circle cx="60" cy="60" r="24" />
+        <path d="M60 36l8 16 16 8-16 8-8 16-8-16-16-8 16-8Z" />
+        <circle cx="60" cy="60" r="7" />
+      </g>
     </svg>
   );
 }
 
-function HeartIcon() {
+// Masjid detail kartu salat: kubah emas berpola, menara, bulan,
+// bintang, digambar sendiri SVG.
+function MosqueDetailed({ className }: { className: string }) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 20.6S3.8 15.7 3.8 9.8C3.8 7 5.9 4.9 8.5 4.9c1.5 0 2.8.8 3.5 2 .7-1.2 2-2 3.5-2 2.6 0 4.7 2.1 4.7 4.9 0 5.9-8.2 10.8-8.2 10.8Z" fill="currentColor" />
-      <path d="M7.2 8.2c-.7.7-1 1.6-.8 2.7" fill="none" stroke="#ffffff" strokeOpacity="0.8" strokeWidth="1.7" strokeLinecap="round" />
+    <svg className={className} viewBox="0 0 260 150" aria-hidden="true">
+      <path d="M196 18a15 15 0 1 0 9 25 18 18 0 0 1-9-25Z" fill="#e8bd67" />
+      <path d="M160 26l2.2 5.4 5.4 2.2-5.4 2.2L160 41l-2.2-5.2-5.4-2.2 5.4-2.2Z" fill="#f0d08a" />
+      <path d="M226 52l1.7 4.2 4.2 1.7-4.2 1.7-1.7 4.2-1.7-4.2-4.2-1.7 4.2-1.7Z" fill="#f0d08a" />
+      <g stroke="#7c4d16" strokeWidth="1.6">
+        <path d="M34 150V62h13v88ZM28 64c5-7 8-15 9.5-25C39 49 42 57 47 64Z" fill="#e9d3ac" />
+        <path d="M30 86h17M30 108h17" stroke="#b98a45" />
+        <path d="M214 150V62h13v88ZM208 64c5-7 8-15 9.5-25 1.5 10 4.5 18 9.5 25Z" fill="#e9d3ac" />
+        <path d="M210 86h17M210 108h17" stroke="#b98a45" />
+        <path d="M52 150v-34c0-12 8-19 20-23 12 4 20 11 20 23v34Z" fill="#e8b96e" />
+        <path d="M168 150v-34c0-12 8-19 20-23 12 4 20 11 20 23v34Z" fill="#e8b96e" />
+        <path d="M82 150V96c0-22 16-34 48-44 32 10 48 22 48 44v54Z" fill="#f0d9ae" />
+        <path d="M96 92c4-24 16-38 34-47 18 9 30 23 34 47Z" fill="#e0a44f" />
+        <path d="M108 78c14 6 30 6 44 0M116 62c9 5 19 5 28 0" fill="none" stroke="#b97c2c" />
+        <path d="M130 28v14M124 34a6 6 0 1 0 4 10 7.5 7.5 0 0 1-4-10Z" fill="#e8bd67" />
+      </g>
+      <path d="M112 150v-30a18 18 0 0 1 36 0v30Z" fill="#1d5f6e" stroke="#d9a94f" strokeWidth="2.4" />
+      <path d="M120 150v-24a10 10 0 0 1 20 0v24Z" fill="#123c4d" />
+      <g fill="#31567d">
+        <path d="M62 150v-16a6 6 0 0 1 12 0v16ZM186 150v-16a6 6 0 0 1 12 0v16ZM92 150v-14a5 5 0 0 1 10 0v14ZM158 150v-14a5 5 0 0 1 10 0v14Z" />
+      </g>
+      <path d="M82 108h96" stroke="#2e7d8c" strokeWidth="5" />
     </svg>
   );
 }
 
-function BookmarkIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4.2L6 21V4.5a1 1 0 0 1 1-1Z"
-        fill="currentColor"
-      />
-    </svg>
-  );
-}
-
-// Siluet masjid buatan sendiri untuk latar Beranda dan kartu
-// salat berikutnya, kubah besar, kubah kecil, dan menara.
-function MosqueSilhouette({ className }: { className: string }) {
-  return (
-    <svg className={className} viewBox="0 0 320 190" aria-hidden="true">
-      <path
-        d="M42 190v-58c0-8 5-13 13-15 3-17 13-27 27-32 2-10 8-17 18-21 1-7 5-12 11-15 6 3 10 8 11 15 10 4 16 11 18 21 14 5 24 15 27 32 8 2 13 7 13 15v58Z"
-        fill="currentColor"
-      />
-      <path
-        d="M184 190v-42c0-6 4-10 10-12 2-12 10-20 21-24 2-7 7-12 14-15 1-5 4-9 9-11 5 2 8 6 9 11 7 3 12 8 14 15 8 3 14 8 18 15v63Z"
-        fill="currentColor"
-        opacity="0.72"
-      />
-      <path
-        d="M282 190V72h18v118ZM276 76c7-8 10-16 10-27 0-8-2-15-5-21 8 4 13 13 13 24 0 9-3 17-8 24Z"
-        fill="currentColor"
-      />
-      <path d="M108 190v-34a12 12 0 0 1 24 0v34Z" fill="#ffffff" opacity="0.34" />
-      <path d="M58 190v-24a8 8 0 0 1 16 0v24ZM166 190v-24a8 8 0 0 1 16 0v24Z" fill="#ffffff" opacity="0.3" />
-    </svg>
-  );
-}
 
 function SpeakerIcon({ on }: { on: boolean }) {
   return (
@@ -1093,6 +1168,25 @@ export default function App() {
     : null;
 
   const upcoming = prayerDay ? nextPrayer(prayerDay, now) : null;
+  const timelineTimes = (prayerDay?.times ?? []).filter((time) =>
+    ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"].includes(time.key),
+  );
+  const timelineNextIndex = upcoming
+    ? timelineTimes.findIndex((time) => time.label === upcoming.label)
+    : -1;
+  const lastReadProgress = lastRead
+    ? Math.min(
+        100,
+        Math.max(
+          2,
+          (((lastRead.chapter_id - 1) +
+            lastRead.verse_number /
+              Math.max(1, lastReadChapter?.verses_count ?? 1)) /
+            114) *
+            100,
+        ),
+      )
+    : 0;
   const prayerLocation: PrayerLocation | null = !hasPrayerLocation
     ? null
     : settings.prayerUseLocation &&
@@ -1425,8 +1519,7 @@ export default function App() {
       }`}
     >
       <div className="backdrop" aria-hidden="true" />
-      {homeMain ? <MosqueSilhouette className="home-mosque" /> : null}
-
+      
       <header
         className={`header${headerCompact ? " header-compact" : ""}${
           readerOpen ? " header-hidden" : ""
@@ -1755,7 +1848,7 @@ export default function App() {
                 {prayerDay?.hijriLabel ? ` · ${prayerDay.hijriLabel}` : ""}
               </p>
               <p className="greeting">Assalamu'alaikum</p>
-              <p className="greeting-sub">Semoga harimu penuh berkah</p>
+              <p className="greeting-sub">Semoga harimu penuh berkah <span className="greeting-sparkle" aria-hidden="true">✦</span></p>
             </div>
 
             <button
@@ -1764,33 +1857,58 @@ export default function App() {
               onClick={() => setTab("salat")}
               aria-label="Buka jadwal salat lengkap"
             >
-              <span className="next-prayer-label">
-                <ClockIcon /> Salat berikutnya
-                {prayerDay ? ` · ${prayerDay.city}${timezoneLabel(prayerDay.timezone, now) ? ` · ${timezoneLabel(prayerDay.timezone, now)}` : ""}` : ""}
-              </span>
-              {upcoming ? (
-                <>
-                  <span className="next-prayer-main">
-                    {upcoming.label} {upcoming.time.replace(":", ".")}
-                  </span>
-                  <span className="next-prayer-count">
-                    {countdownLabel(upcoming, now)}
-                    {upcoming.tomorrow ? ", besok" : ""}
-                  </span>
-                </>
-              ) : (
-                <span className="next-prayer-count">
-                  {!settingsLoaded || prayerLoading
-                    ? "Memuat jadwal dari Aladhan..."
-                    : !hasPrayerLocation
-                      ? "Pilih lokasi saya atau isi wilayah manual dulu."
-                      : (prayerError ?? "Jadwal belum tersedia. Ketuk untuk mengatur kota.")}
+              <span className="next-prayer-top">
+                <span className="next-prayer-label">
+                  <ClockIcon /> SALAT BERIKUTNYA
+                  {prayerDay ? ` · ${prayerDay.city.toUpperCase()}` : ""}
+                  <PinIcon />
                 </span>
-              )}
-              <MosqueSilhouette className="next-prayer-mosque" />
-              <span className="next-prayer-chevron" aria-hidden="true">
-                <ChevronIcon />
+                {upcoming ? (
+                  <>
+                    <span className="next-prayer-main">
+                      {upcoming.label} {upcoming.time.replace(":", ".")}
+                    </span>
+                    <span className="next-prayer-count">
+                      {countdownLabel(upcoming, now)}
+                      {upcoming.tomorrow ? ", besok" : ""}
+                    </span>
+                  </>
+                ) : (
+                  <span className="next-prayer-count next-prayer-empty">
+                    {!settingsLoaded || prayerLoading
+                      ? "Memuat jadwal dari Aladhan..."
+                      : !hasPrayerLocation
+                        ? "Pilih lokasi saya atau isi wilayah manual dulu."
+                        : (prayerError ?? "Jadwal belum tersedia. Ketuk untuk mengatur kota.")}
+                  </span>
+                )}
+                <MosqueDetailed className="next-prayer-mosque" />
+                <OrnamentPattern className="next-prayer-ornament" />
+                <span className="next-prayer-chevron" aria-hidden="true">
+                  <ChevronIcon />
+                </span>
               </span>
+              {timelineTimes.length > 0 ? (
+                <span className="prayer-timeline" aria-hidden="true">
+                  {timelineTimes.map((time, index) => {
+                    const state = upcoming?.tomorrow
+                      ? index === 0
+                        ? "next"
+                        : "passed"
+                      : index < timelineNextIndex
+                        ? "passed"
+                        : index === timelineNextIndex
+                          ? "next"
+                          : "later";
+                    return (
+                      <span key={time.key} className={`timeline-item timeline-${state}`}>
+                        <span className="timeline-dot" />
+                        <span className="timeline-name">{time.label}</span>
+                      </span>
+                    );
+                  })}
+                </span>
+              ) : null}
             </button>
 
             <div className="home-pills">
@@ -1802,8 +1920,9 @@ export default function App() {
                   setContinueOpen(true);
                 }}
               >
+                <OrnamentPattern className="pill-ornament" />
                 <span className="home-pill-icon">
-                  <BookIcon />
+                  <OpenBookGoldIcon />
                 </span>
                 <span className="home-pill-text">
                   <span className="home-pill-label">Terakhir Baca</span>
@@ -1812,8 +1931,10 @@ export default function App() {
                       {lastReadChapter?.name_simple ?? `Surah ${lastRead.chapter_id}`}, ayat {lastRead.verse_number}
                     </span>
                   ) : null}
+                  <span className="last-read-track" aria-hidden="true">
+                    <span style={{ width: `${lastReadProgress}%` }} />
+                  </span>
                 </span>
-                <ChevronIcon />
               </button>
               <button
                 type="button"
@@ -1823,10 +1944,12 @@ export default function App() {
                   setPanduanOpen(true);
                 }}
               >
+                <OrnamentPattern className="pill-ornament" />
                 <span className="home-pill-icon">
-                  <BookmarkIcon />
+                  <PrayPersonIcon />
                 </span>
                 <span className="home-pill-label">Panduan Shalat</span>
+                <OrnamentPattern className="tile-ornament" />
                 <ChevronIcon />
               </button>
             </div>
@@ -1834,18 +1957,21 @@ export default function App() {
             <h2 className="section-title">Akses cepat</h2>
             <div className="home-tiles">
               <button type="button" className="home-tile home-tile-big tile-a" onClick={() => setTab("quran")}>
-                <span className="home-tile-icon"><BookIcon /></span>
+                <span className="home-tile-icon"><QuranBookIcon /></span>
                 <span className="home-tile-label">Al-Qur'an</span>
+                <OrnamentPattern className="tile-ornament" />
                 <ChevronIcon />
               </button>
               <button type="button" className="home-tile home-tile-big tile-b" onClick={() => setTab("salat")}>
-                <span className="home-tile-icon"><ClockIcon /></span>
+                <span className="home-tile-icon"><MosqueClockIcon /></span>
                 <span className="home-tile-label">Jadwal Salat</span>
+                <OrnamentPattern className="tile-ornament" />
                 <ChevronIcon />
               </button>
               <button type="button" className="home-tile home-tile-big tile-c" onClick={() => setQiblaOpen(true)}>
-                <span className="home-tile-icon"><QiblaIcon /></span>
+                <span className="home-tile-icon"><KaabaCompassIcon /></span>
                 <span className="home-tile-label">Kiblat</span>
+                <OrnamentPattern className="tile-ornament" />
                 <ChevronIcon />
               </button>
               <button
@@ -1856,18 +1982,21 @@ export default function App() {
                   void refreshLastRead();
                 }}
               >
-                <span className="home-tile-icon"><TasbihIcon /></span>
+                <span className="home-tile-icon"><TasbihBeadsIcon /></span>
                 <span className="home-tile-label">Tasbih</span>
+                <OrnamentPattern className="tile-ornament" />
                 <ChevronIcon />
               </button>
               <button type="button" className="home-tile home-tile-small tile-f" onClick={() => setSedekahOpen(true)}>
-                <span className="home-tile-icon"><HeartIcon /></span>
+                <span className="home-tile-icon"><HandHeartIcon /></span>
                 <span className="home-tile-label">Bersedekah</span>
+                <OrnamentPattern className="tile-ornament" />
                 <ChevronIcon />
               </button>
               <button type="button" className="home-tile home-tile-small tile-e" onClick={() => setTab("settings")}>
-                <span className="home-tile-icon"><SettingsIcon /></span>
+                <span className="home-tile-icon"><GearDetailIcon /></span>
                 <span className="home-tile-label">Pengaturan</span>
+                <OrnamentPattern className="tile-ornament" />
                 <ChevronIcon />
               </button>
             </div>
@@ -2681,7 +2810,7 @@ export default function App() {
             ) : tab === "quran" ? (
               <BookIcon />
             ) : tab === "salat" ? (
-              <ClockIcon />
+              <NavMosqueIcon />
             ) : (
               <SettingsIcon />
             )}
@@ -2725,7 +2854,7 @@ export default function App() {
             tabIndex={effectiveNavCollapsed ? -1 : 0}
             onClick={() => goTab("salat")}
           >
-            <ClockIcon />
+            <NavMosqueIcon />
             <span>Salat</span>
           </button>
           <button
