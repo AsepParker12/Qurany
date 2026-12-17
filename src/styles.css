@@ -6679,3 +6679,57 @@ textarea {
 .panduan-back:active {
   transform: scale(0.94);
 }
+
+/* Koreksi Yaff 17 Des 2026 malam: tombol kembali melayang
+   saat di-scroll, tetap kelihatan di kiri atas, tapi kepala
+   halaman diberi ruang supaya judul dan isi pertama tidak
+   ketimpa. Berlaku Panduan daftar dan detail, Bersedekah,
+   Kiblat, Tasbih, dan Jadwal Bulanan. Isi lewat di belakang
+   tombol kaca transparan pas di-scroll. */
+.subpage-head,
+.panduan-head {
+  box-sizing: border-box;
+  min-height: 46px;
+  padding-left: 58px;
+}
+.panduan-back,
+.panduan-back-float,
+.subpage-back {
+  position: fixed;
+  z-index: 7;
+  top: calc(env(safe-area-inset-top, 0px) + 14px);
+  left: max(16px, calc(50% - 280px));
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.30);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  box-shadow: 0 10px 28px rgba(23, 18, 8, 0.16);
+}
+.panduan-back svg,
+.panduan-back-float svg {
+  width: 24px;
+  height: 24px;
+}
+.panduan-back:active,
+.panduan-back-float:active,
+.subpage-back:active {
+  transform: scale(0.94);
+}
+:root[data-theme="dark"] .panduan-back,
+:root[data-theme="dark"] .panduan-back-float,
+:root[data-theme="dark"] .subpage-back {
+  background: rgba(22, 40, 61, 0.30);
+}
+:root.reduce-transparency .panduan-back,
+:root.reduce-transparency .panduan-back-float,
+:root.reduce-transparency .subpage-back {
+  background: var(--glass-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}

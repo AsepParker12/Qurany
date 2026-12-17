@@ -13,11 +13,19 @@ offline. Dibangun dengan React, TypeScript, Vite, dan Capacitor.
   waktu, Terakhir Baca, Panduan Shalat, dan akses cepat.
 - Al-Qur'an: 114 surah, 30 juz, bookmark, pencarian ayat, lompat ke ayat
   (contoh `2:255`), terjemahan, transliterasi, tajwid berwarna, dan murotal.
+  Qari bawaan pengguna baru Misyari Rasyid Al-Afasi, pilihan qari yang
+  sudah tersimpan tidak ditimpa.
 - Jadwal salat, lokasi, arah kiblat, dan alarm azan.
 - Tasbih, target khatam, Panduan Shalat 35 panduan, dan Bersedekah.
+- Bahasa Indonesia dan Inggris saja. Bawaan mengikuti bahasa HP, Inggris
+  kalau HP Inggris, selain itu Indonesia. Di Pengaturan bisa dipilih Ikut
+  HP, Indonesia, atau English. Arti ayat Indonesia tetap Kemenag, Inggris
+  Saheeh International. Isi Panduan Shalat tetap Indonesia.
 - Tema terang dan gelap. Warna tajwid tidak ikut berubah saat ganti tema.
 - Navigasi bawah dan baris atas halaman baca tembus pandang 70% dengan blur
   kaca, kecuali Kurangi Transparansi dinyalakan.
+- Tombol kembali halaman turunan melayang kaca di kiri atas saat di-scroll,
+  kepala halaman diberi ruang supaya judul dan isi tidak ketimpa.
 
 Teks Arab, terjemahan, dan tajwid dibundel di aplikasi
 (`public/data`), jadi bisa dibaca tanpa internet.
@@ -32,6 +40,10 @@ dibuat oleh `scripts/generate-logo.mjs` saat build.
 
 - Teks Arab, transliterasi, dan terjemahan Indonesia: Kementerian Agama RI
   lewat EQuran.id API v2, diambil sekali oleh `scripts/fetch-bundle.mjs`.
+- Terjemahan Inggris: Saheeh International, diterbitkan Noor International
+  Center, dari QuranEnc.com (`english_saheeh`) versi 1.1.2, diambil sekali
+  oleh `scripts/fetch-english.mjs` ke `public/data/translation-en.json`,
+  114 surah 6.236 ayat, teks tidak diubah, terbundel offline.
 - Batas juz dan halaman mushaf: metadata Tanzil Project (CC BY).
 - Tajwid berwarna: anotasi cpfair/quran-tajweed (CC BY 4.0), dipetakan ke
   teks Kemenag oleh `scripts/build-tajweed.mjs`. Hukum yang tidak ada di

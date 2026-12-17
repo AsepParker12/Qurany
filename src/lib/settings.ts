@@ -1,4 +1,5 @@
 import { Preferences } from "@capacitor/preferences";
+import type { LanguageMode } from "./i18n";
 
 export type ThemeMode = "light" | "dark" | "system";
 export type ResolvedTheme = "light" | "dark";
@@ -20,6 +21,7 @@ export function prayerAlertFor(
 }
 
 export interface Settings {
+  language: LanguageMode;
   theme: ThemeMode;
   reduceTransparency: boolean;
   reduceMotion: boolean;
@@ -43,12 +45,13 @@ export interface Settings {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
+  language: "system",
   theme: "light",
   reduceTransparency: false,
   reduceMotion: false,
   arabicFont: "lpmq",
   tajweedEnabled: true,
-  reciterId: "03",
+  reciterId: "05",
   arabicFontSize: 39,
   translationFontSize: 14,
   prayerCity: "",
@@ -133,6 +136,10 @@ export function parseSettings(raw: string | null): Settings {
     }
     const parsed = rawParsed as Partial<Settings>;
     return {
+      language:
+        parsed.language === "id" || parsed.language === "en"
+          ? parsed.language
+          : "system",
       theme:
         parsed.theme === "light" || parsed.theme === "dark" || parsed.theme === "system"
           ? parsed.theme

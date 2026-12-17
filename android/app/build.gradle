@@ -13,8 +13,8 @@ android {
     defaultConfig {
         applicationId "com.qurany.app"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 54
-        versionName "0.45.0"
+        versionCode 55
+        versionName "0.46.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

@@ -140,6 +140,7 @@ export function highlightSegments(
 
 export function buildSearchIndex(
   chapters: BundleChapterLike[],
+  english?: string[][],
 ): SearchEntry[] {
   const entries: SearchEntry[] = [];
   for (const chapter of chapters) {
@@ -150,10 +151,12 @@ export function buildSearchIndex(
         verse: index + 1,
         arabic: verse[0],
         latin: verse[1].trim(),
-        translation: verse[2],
+        translation: english?.[chapter.n - 1]?.[index] ?? verse[2],
         normArabic: normalizeForSearch(verse[0]),
         normLatin: normalizeForSearch(verse[1]),
-        normTranslation: normalizeForSearch(verse[2]),
+        normTranslation: normalizeForSearch(
+          english?.[chapter.n - 1]?.[index] ?? verse[2],
+        ),
       });
     });
   }
@@ -195,22 +198,37 @@ export function searchVerses(
   };
 }
 
-let indexPromise: Promise<SearchEntry[]> | null = null;
+const indexPromises = new Map<string, Promise<SearchEntry[]>>();
 
 // Indeks dibangun sekali dari bundel yang sama dengan data bacaan,
 // lalu disimpan di memori selama aplikasi berjalan.
-export function loadSearchIndex(): Promise<SearchEntry[]> {
-  if (!indexPromise) {
-    indexPromise = fetch(`${import.meta.env.BASE_URL}data/quran-bundle.json`)
-      .then((res) => {
+export function loadSearchIndex(
+  language: "id" | "en" = "id",
+): Promise<SearchEntry[]> {
+  let promise = indexPromises.get(language);
+  if (!promise) {
+    promise = Promise.all([
+      fetch(`${import.meta.env.BASE_URL}data/quran-bundle.json`).then((res) => {
         if (!res.ok) throw new Error("Data pencarian gagal dimuat.");
         return res.json() as Promise<{ chapters: BundleChapterLike[] }>;
-      })
-      .then((bundle) => buildSearchIndex(bundle.chapters))
+      }),
+      language === "en"
+        ? fetch(`${import.meta.env.BASE_URL}data/translation-en.json`).then(
+            (res) => {
+              if (!res.ok) throw new Error("Data pencarian gagal dimuat.");
+              return res.json() as Promise<{ chapters: string[][] }>;
+            },
+          )
+        : Promise.resolve(null),
+    ])
+      .then(([bundle, english]) =>
+        buildSearchIndex(bundle.chapters, english?.chapters),
+      )
       .catch((err: unknown) => {
-        indexPromise = null;
+        indexPromises.delete(language);
         throw err;
       });
+    indexPromises.set(language, promise);
   }
-  return indexPromise;
+  return promise;
 }

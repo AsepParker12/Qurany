@@ -15,7 +15,6 @@ import {
   getHistory,
   getJuzBounds,
   getLastRead,
-  getSyncState,
   getVerses,
   removeBookmark,
   setLastRead,
@@ -24,6 +23,8 @@ import {
   type HistoryEntry,
   type JuzBound,
   type LastRead,
+  BUNDLE_TRANSLATION_ID,
+  ENGLISH_TRANSLATION_ID,
 } from "../lib/db";
 import {
   applyColorSpans,
@@ -41,6 +42,7 @@ import { reciterName, verseAudioUrl } from "../lib/audio";
 import { murotalNative } from "../lib/murotalNative";
 import { shareNative } from "../lib/shareNative";
 import { surahIntro } from "../lib/surahIntro";
+import { SURAH_MEANING_EN, TAJWEED_EN, type Language } from "../lib/i18n";
 import VerseSearch from "./VerseSearch";
 import {
   loadSearchIndex,
@@ -80,6 +82,7 @@ interface QuranProps {
   arabicFontSize: number;
   translationFontSize: number;
   showTranslation: boolean;
+  language: Language;
   onReaderOpenChange: (open: boolean) => void;
   openTarget: ReaderTarget | null;
   onOpenTargetDone: () => void;
@@ -113,6 +116,7 @@ function Quran({
   arabicFontSize,
   translationFontSize,
   showTranslation,
+  language,
   onReaderOpenChange,
   openTarget,
   onOpenTargetDone,
@@ -151,24 +155,26 @@ function Quran({
   const [translationResults, setTranslationResults] = useState<SearchResult[]>([]);
   const [lastRead, setLastReadState] = useState<LastRead | null>(null);
 
+  const effectiveTranslationId =
+    language === "en" ? ENGLISH_TRANSLATION_ID : BUNDLE_TRANSLATION_ID;
+
   const refresh = useCallback(async () => {
-    const [nextCounts, nextChapters, nextJuz, state, nextHistory, nextLastRead] =
+    const [nextCounts, nextChapters, nextJuz, nextHistory, nextLastRead] =
       await Promise.all([
         getCounts(),
         getChapters(),
         getJuzBounds(),
-        getSyncState(),
         getHistory(),
         getLastRead(),
       ]);
-    setBookmarkList(await getBookmarkList(state?.translation_id ?? null));
+    setBookmarkList(await getBookmarkList(effectiveTranslationId));
     setCounts(nextCounts);
     setChapters(nextChapters);
     setJuzBounds(nextJuz);
-    setTranslationId(state?.translation_id ?? null);
+    setTranslationId(effectiveTranslationId);
     setHistory(nextHistory);
     setLastReadState(nextLastRead);
-  }, []);
+  }, [effectiveTranslationId]);
 
   useEffect(() => {
     let active = true;
@@ -242,7 +248,7 @@ function Quran({
     }
     let active = true;
     const timer = window.setTimeout(() => {
-      loadSearchIndex()
+      loadSearchIndex(language)
         .then((index) => {
           if (!active) return;
           const { results } = searchVerses(index, query, 0, 30);
@@ -258,7 +264,7 @@ function Quran({
       active = false;
       window.clearTimeout(timer);
     };
-  }, [search]);
+  }, [search, language]);
 
   const lastPositionRef = useRef<string>("");
   useEffect(() => {
@@ -358,7 +364,7 @@ function Quran({
     return (
       <Reader
         active={active}
-        key={`${view.mode}-${view.chapter}-${view.verse}-${view.page ?? ""}`}
+        key={`${language}-${view.mode}-${view.chapter}-${view.verse}-${view.page ?? ""}`}
         chapterNumber={view.chapter}
         chapter={chapter ?? null}
         initialVerse={view.verse}
@@ -371,6 +377,7 @@ function Quran({
         arabicFontSize={arabicFontSize}
         translationFontSize={translationFontSize}
         showTranslation={showTranslation}
+        language={language}
         onBack={() => setView({ kind: "list" })}
         swipeDirection={view.swipe ?? null}
         onNavigate={(chapterNumber, swipe) =>
@@ -504,6 +511,7 @@ function Quran({
 
           {verseSearchOpen ? (
             <VerseSearch
+            language={language}
               onClose={() => setVerseSearchOpen(false)}
               onOpen={(chapter, verse) => {
                 setVerseSearchOpen(false);
@@ -595,7 +603,7 @@ function Quran({
                     <span className="list-main">
                       <span className="list-title">{chapter.name_simple}</span>
                       <span className="list-sub">
-                        {chapter.translated_name ? `${chapter.translated_name}, ` : ""}
+                        {(language === "en" ? SURAH_MEANING_EN[chapter.chapter_number - 1] : chapter.translated_name) ? `${language === "en" ? SURAH_MEANING_EN[chapter.chapter_number - 1] : chapter.translated_name}, ` : ""}
                         {chapter.verses_count} ayat
                       </span>
                     </span>
@@ -899,6 +907,7 @@ function Reader({
   arabicFontSize,
   translationFontSize,
   showTranslation,
+  language,
   onBack,
   onNavigate,
   swipeDirection: initialSwipeDirection,
@@ -919,6 +928,7 @@ function Reader({
   arabicFontSize: number;
   translationFontSize: number;
   showTranslation: boolean;
+  language: Language;
   onBack: () => void;
   onNavigate: (chapter: number, swipe?: "next" | "prev") => void;
   swipeDirection: "next" | "prev" | null;
@@ -2071,7 +2081,7 @@ function Reader({
                   <span className="list-main">
                     <span className="list-title">{item.name_simple}</span>
                     <span className="list-sub">
-                      {item.translated_name ? `${item.translated_name}, ` : ""}
+                      {(language === "en" ? SURAH_MEANING_EN[item.chapter_number - 1] : item.translated_name) ? `${language === "en" ? SURAH_MEANING_EN[item.chapter_number - 1] : item.translated_name}, ` : ""}
                       {item.verses_count} ayat
                     </span>
                   </span>
@@ -2154,8 +2164,10 @@ function Reader({
 
       {!isPageMode && chapter ? (
         <p className="reader-meta">
-          {surahIntro(chapter.chapter_number) ??
-            `${chapter.verses_count} ayat.`}
+          {language === "en"
+            ? `${chapter.name_simple} means ${SURAH_MEANING_EN[chapter.chapter_number - 1]}. ${chapter.verses_count} verses.`
+            : (surahIntro(chapter.chapter_number) ??
+              `${chapter.verses_count} ayat.`)}
         </p>
       ) : null}
 
@@ -2178,10 +2190,15 @@ function Reader({
             ×
           </button>
           <p className="card-text">
-            <strong>{TAJWEED_RULE_INFO[explainRule]?.name ?? explainRule}</strong>
+            <strong>{(language === "en" ? TAJWEED_EN[explainRule] : TAJWEED_RULE_INFO[explainRule])?.name ?? explainRule}</strong>
             {". "}
-            {TAJWEED_RULE_INFO[explainRule]?.explanation ??
-              "Tanda ini datang dari data tajwid cpfair/quran-tajweed."}
+            {(language === "en"
+              ? TAJWEED_EN[explainRule]
+              : TAJWEED_RULE_INFO[explainRule]
+            )?.explanation ??
+              (language === "en"
+                ? "This mark comes from cpfair/quran-tajweed data."
+                : "Tanda ini datang dari data tajwid cpfair/quran-tajweed.")}
           </p>
         </div>
       ) : null}
@@ -2253,8 +2270,10 @@ function Reader({
                   {verseChapter.name_simple.toUpperCase()}
                 </p>
                 <p className="page-surah-sub">
-                  {verseChapter.translated_name
-                    ? `${verseChapter.translated_name} ✳ `
+                  {(language === "en"
+                    ? SURAH_MEANING_EN[verseChapter.chapter_number - 1]
+                    : verseChapter.translated_name)
+                    ? `${language === "en" ? SURAH_MEANING_EN[verseChapter.chapter_number - 1] : verseChapter.translated_name} ✳ `
                     : ""}
                   {verseChapter.verses_count} Ayat
                 </p>

@@ -43,9 +43,12 @@ describe("DEFAULT_SETTINGS", () => {
     expect(DEFAULT_SETTINGS.theme).toBe("light");
     expect(DEFAULT_SETTINGS.showTranslation).toBe(true);
     expect(DEFAULT_SETTINGS.showBottomNav).toBe(true);
-    // Qari bawaan Abdurrahman as-Sudais untuk pengguna baru. Pilihan yang
+    // Qari bawaan Misyari Rasyid Al-Afasi untuk pengguna baru. Pilihan yang
     // sudah tersimpan tidak diubah paksa oleh loadSettings.
-    expect(DEFAULT_SETTINGS.reciterId).toBe("03");
+    expect(DEFAULT_SETTINGS.reciterId).toBe("05");
+    expect(parseSettings(JSON.stringify({ reciterId: "03" })).reciterId).toBe(
+      "03",
+    );
     // Lokasi bawaan kosong: jadwal belum tampil sebelum pengguna
     // memilih lokasi saya atau mengisi wilayah manual.
     expect(DEFAULT_SETTINGS.prayerCity).toBe("");

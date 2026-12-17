@@ -19,6 +19,13 @@ import { RECITERS } from "./lib/audio";
 import { checkForUpdate, type UpdateInfo } from "./lib/update";
 import { IZHAR_NOTE, TAJWEED_RULE_INFO } from "./lib/tajweed";
 import {
+  applyLanguage,
+  deviceLanguage,
+  resolveLanguage,
+  TAJWEED_EN,
+  type LanguageMode,
+} from "./lib/i18n";
+import {
   getBookmarkList,
   getChapters,
   getLastRead,
@@ -120,7 +127,7 @@ class PaneBoundary extends Component<
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.45.0";
+const APP_VERSION = "0.46.0";
 
 function LogoMark() {
   return (
@@ -659,6 +666,7 @@ export default function App() {
   const uiStateRef = useRef<UiState>(uiState);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [settingsLoaded, setSettingsLoaded] = useState(false);
+  const language = resolveLanguage(settings.language, deviceLanguage());
   const [now, setNow] = useState(() => new Date());
   // Kepala Alqurany besar di posisi semula pas paling atas.
   // Begitu scroll turun dia menyusut kecil dan tetap kecil
@@ -813,6 +821,8 @@ export default function App() {
     media.addEventListener("change", apply);
     return () => media.removeEventListener("change", apply);
   }, [settings]);
+
+  useEffect(() => applyLanguage(language), [language]);
 
   // Siapkan menu Al-Qur'an di latar sesudah cat pertama Beranda,
   // supaya ketukan pertama ke Al-Qur'an juga langsung tampil.
@@ -1682,10 +1692,9 @@ export default function App() {
                     aplikasi.
                   </p>
                   <p className="card-text">
-                    Alqurany mengutamakan kenyamanan membaca, kemudahan
-                    penggunaan, dan keakuratan sumber data dengan dukungan
-                    akses offline untuk bacaan yang terbundel di aplikasi. Versi{' '}
-                    {APP_VERSION}.
+                    {language === "en"
+                      ? `Alqurany focuses on reading comfort, ease of use, and accurate data sources, with offline access to the bundled reading. Version ${APP_VERSION}.`
+                      : `Alqurany mengutamakan kenyamanan membaca, kemudahan penggunaan, dan keakuratan sumber data dengan dukungan akses offline untuk bacaan yang terbundel di aplikasi. Versi ${APP_VERSION}.`}
                   </p>
                   <h4 className="about-source-title">Sumber Data</h4>
                   <dl className="about-sources">
@@ -1804,6 +1813,7 @@ export default function App() {
               arabicFontSize={settings.arabicFontSize}
               translationFontSize={settings.translationFontSize}
               showTranslation={settings.showTranslation}
+              language={language}
               onReaderOpenChange={setReaderOpen}
               openTarget={openTarget}
               onOpenTargetDone={handleOpenTargetDone}
@@ -1892,7 +1902,14 @@ export default function App() {
           <section className="page page-fit home-page" aria-label="Beranda">
             <div className="home-head">
               <p className="home-date">
-                {formatDateID(now)}
+                {language === "en"
+                  ? new Intl.DateTimeFormat("en-GB", {
+                      weekday: "long",
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    }).format(now)
+                  : formatDateID(now)}
                 {prayerDay?.hijriLabel ? ` · ${prayerDay.hijriLabel}` : ""}
               </p>
               <p className="greeting">Assalamu'alaikum</p>
@@ -2293,7 +2310,14 @@ export default function App() {
                     : ""}
                 </span>
                 <span className="next-prayer-date">
-                  {formatDateID(now)}
+                  {language === "en"
+                  ? new Intl.DateTimeFormat("en-GB", {
+                      weekday: "long",
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    }).format(now)
+                  : formatDateID(now)}
                   {prayerDay?.hijriLabel ? ` · ${prayerDay.hijriLabel}` : ""}
                 </span>
                 <span className="next-prayer-label">
@@ -2638,6 +2662,34 @@ export default function App() {
 
             <div className="card">
               <h2 className="card-title">Tampilan</h2>
+              <h3 className="settings-subhead">Bahasa</h3>
+              <div className="segmented glass" role="tablist" aria-label="Bahasa">
+                <span
+                  className="segmented-indicator"
+                  style={{
+                    transform: `translateX(${["system", "id", "en"].indexOf(settings.language) * 100}%)`,
+                  }}
+                  aria-hidden="true"
+                />
+                {(
+                  [
+                    ["system", "Ikut HP"],
+                    ["id", "Indonesia"],
+                    ["en", "English"],
+                  ] as [LanguageMode, string][]
+                ).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    role="tab"
+                    aria-selected={settings.language === value}
+                    className={`segmented-item${settings.language === value ? " segmented-active" : ""}`}
+                    onClick={() => update({ language: value })}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
               <div className="segmented glass" role="tablist" aria-label="Tema">
                 <span
                   className="segmented-indicator"
@@ -2801,17 +2853,17 @@ export default function App() {
                             className={`legend-swatch tj-${rule}`}
                             aria-hidden="true"
                           />
-                          {info.name}
+                          {(language === "en" ? TAJWEED_EN[rule] : info)?.name ?? info.name}
                         </button>
                         {legendRule === rule ? (
                           <p className="card-text legend-explain">
-                            {info.explanation}
+                            {(language === "en" ? TAJWEED_EN[rule] : info)?.explanation ?? info.explanation}
                           </p>
                         ) : null}
                       </li>
                     ))}
                   </ul>
-                  <p className="card-text">{IZHAR_NOTE}</p>
+                  <p className="card-text">{language === "en" ? "Stop-mark colours follow the LPMQ tajweed colour guide." : IZHAR_NOTE}</p>
                 </div>
               ) : null}
                           </div>

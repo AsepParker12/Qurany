@@ -136,6 +136,10 @@ CREATE TABLE IF NOT EXISTS sync_state (
 // jadi tab Al-Qur'an langsung penuh tanpa unduh dan tanpa internet.
 export const BUNDLE_MARKER = "bundle:equran-kemenag-v1";
 export const BUNDLE_TRANSLATION_ID = 9001;
+// Arti Inggris Saheeh International dari QuranEnc.com english_saheeh,
+// diterbitkan Noor International Center, terbundel offline di
+// public/data/translation-en.json oleh scripts/fetch-english.mjs.
+export const ENGLISH_TRANSLATION_ID = 9002;
 
 interface BundleChapter {
   n: number;
@@ -305,6 +309,59 @@ async function seedBundleIfNeeded(db: SQLiteDBConnection): Promise<void> {
   }
 }
 
+
+// Arti Inggris dimasukkan terpisah dari seed utama, jadi database
+// lama yang sudah berisi Kemenag tidak perlu di-seed ulang. Hanya
+// baris arti Inggris yang ditulis, bookmark dan tanda terakhir
+// baca tidak disentuh.
+async function seedEnglishIfNeeded(db: SQLiteDBConnection): Promise<void> {
+  const counts = await db.query(
+    "SELECT COUNT(*) AS total FROM translation_texts WHERE resource_id = ?",
+    [ENGLISH_TRANSLATION_ID],
+  );
+  if (Number(counts.values?.[0]?.total ?? 0) === 6236) return;
+  const res = await fetch(
+    `${import.meta.env.BASE_URL}data/translation-en.json`,
+  );
+  if (!res.ok) throw new Error("Data arti Inggris gagal dimuat.");
+  const data = (await res.json()) as { chapters: string[][] };
+  if (!Array.isArray(data.chapters) || data.chapters.length !== 114) {
+    throw new Error("Data arti Inggris tidak lengkap.");
+  }
+  const set: { statement: string; values: unknown[] }[] = [
+    {
+      statement: "DELETE FROM translation_texts WHERE resource_id = ?",
+      values: [ENGLISH_TRANSLATION_ID],
+    },
+  ];
+  let verseId = 0;
+  data.chapters.forEach((verses, chapterIndex) => {
+    verses.forEach((text, verseIndex) => {
+      verseId += 1;
+      set.push({
+        statement:
+          "INSERT INTO translation_texts (resource_id, verse_key, verse_id, text) VALUES (?, ?, ?, ?)",
+        values: [
+          ENGLISH_TRANSLATION_ID,
+          `${chapterIndex + 1}:${verseIndex + 1}`,
+          verseId,
+          text,
+        ],
+      });
+    });
+  });
+  if (verseId !== 6236) throw new Error("Data arti Inggris tidak lengkap.");
+  const CHUNK = 400;
+  for (let i = 0; i < set.length; i += CHUNK) {
+    await db.executeSet(set.slice(i, i + CHUNK) as never[], true);
+    await new Promise((resolve) => window.setTimeout(resolve, 0));
+  }
+  if (Capacitor.getPlatform() === "web") {
+    const sqlite = new SQLiteConnection(CapacitorSQLite);
+    await sqlite.saveToStore(DB_NAME).catch(() => undefined);
+  }
+}
+
 async function openDatabase(): Promise<SQLiteDBConnection> {
   const sqlite = new SQLiteConnection(CapacitorSQLite);
   if (Capacitor.getPlatform() === "web") {
@@ -325,6 +382,7 @@ async function openDatabase(): Promise<SQLiteDBConnection> {
   await db.open();
   await db.execute(SCHEMA);
   await seedBundleIfNeeded(db);
+  await seedEnglishIfNeeded(db);
   return db;
 }
 

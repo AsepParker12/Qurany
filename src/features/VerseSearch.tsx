@@ -40,9 +40,11 @@ function Marked({
 // Hasil dibatasi per halaman dan ditambah bertahap, ketuk hasil
 // langsung lompat ke ayatnya di halaman baca.
 export default function VerseSearch({
+  language,
   onOpen,
   onClose,
 }: {
+  language: "id" | "en";
   onOpen: (chapter: number, verse: number) => void;
   onClose: () => void;
 }) {
@@ -56,7 +58,7 @@ export default function VerseSearch({
 
   useEffect(() => {
     let active = true;
-    loadSearchIndex()
+    loadSearchIndex(language)
       .then((loaded) => {
         if (active) setIndex(loaded);
       })
@@ -71,7 +73,7 @@ export default function VerseSearch({
       active = false;
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     };
-  }, []);
+  }, [language]);
 
   const runSearch = (value: string, loaded: SearchEntry[]) => {
     const found = searchVerses(loaded, value, 0, SEARCH_PAGE_SIZE);
