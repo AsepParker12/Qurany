@@ -23,7 +23,7 @@ describe("data Panduan Shalat", () => {
       "Shalat Ashar",
       "Shalat Maghrib",
       "Shalat Isya",
-      "Shalat Jum'at",
+      "Shalat Jumat",
     ]);
     expect(titles("Shalat Sunnah")).toEqual([
       "Shalat Dhuha",
@@ -100,16 +100,16 @@ describe("data Panduan Shalat", () => {
   });
 
   it("wudhu delapan langkah bernomor singkat", () => {
-    const langkah = bagian("wudhu", "Langkah Berwudhu");
+    const langkah = bagian("wudhu", "Tata Cara Berwudu");
     expect(langkah?.steps?.length).toBe(8);
-    expect(langkah?.steps?.[0].detail).toContain("3 kali");
-    expect(langkah?.steps?.[4].detail).toContain("Kanan lalu kiri");
+    expect(langkah?.steps?.[0].title).toContain("3 kali");
+    expect(langkah?.steps?.[4].title).toContain("kanan, lalu kiri");
     expect(teks("wudhu")).toContain("Nawaitul wudhuu'a");
     expect(teks("wudhu")).toContain("mutathahhirin");
     expect(PANDUAN_GUIDES.find((g) => g.id === "wudhu")?.sections.map((s) => s.title)).toEqual([
-      "Niat Berwudhu",
-      "Langkah Berwudhu",
-      "Doa Setelah Berwudhu",
+      "Niat Berwudu",
+      "Tata Cara Berwudu",
+      "Doa Setelah Berwudu",
     ]);
   });
 

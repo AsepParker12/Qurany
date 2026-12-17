@@ -14,7 +14,7 @@ offline. Dibangun dengan React, TypeScript, Vite, dan Capacitor.
 - Al-Qur'an: 114 surah, 30 juz, bookmark, pencarian ayat, lompat ke ayat
   (contoh `2:255`), terjemahan, transliterasi, tajwid berwarna, dan murotal.
 - Jadwal salat, lokasi, arah kiblat, dan alarm azan.
-- Tasbih, target khatam, Panduan Shalat, dan Bersedekah.
+- Tasbih, target khatam, Panduan Shalat 35 panduan, dan Bersedekah.
 - Tema terang dan gelap. Warna tajwid tidak ikut berubah saat ganti tema.
 - Navigasi bawah dan baris atas halaman baca tembus pandang 70% dengan blur
   kaca, kecuali Kurangi Transparansi dinyalakan.

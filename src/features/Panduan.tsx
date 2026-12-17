@@ -141,15 +141,15 @@ export default function Panduan({
   if (selected) {
     return (
       <section className="page panduan-page" aria-label={selected.title}>
-        <button
-          type="button"
-          className="panduan-back-float glass"
-          onClick={() => onSelect(null)}
-          aria-label="Kembali ke daftar Panduan Shalat"
-        >
-          <BackIcon />
-        </button>
         <div className="subpage-head panduan-head">
+          <button
+            type="button"
+            className="panduan-back glass"
+            onClick={() => onSelect(null)}
+            aria-label="Kembali ke daftar Panduan Shalat"
+          >
+            <BackIcon />
+          </button>
           <h1 className="page-title salat-title">{selected.title}</h1>
         </div>
 
@@ -163,15 +163,15 @@ export default function Panduan({
 
   return (
     <section className="page panduan-page" aria-label="Panduan Shalat">
-      <button
-        type="button"
-        className="panduan-back-float glass"
-        onClick={onBack}
-        aria-label="Kembali ke Beranda"
-      >
-        <BackIcon />
-      </button>
       <div className="subpage-head panduan-head">
+        <button
+          type="button"
+          className="panduan-back glass"
+          onClick={onBack}
+          aria-label="Kembali ke Beranda"
+        >
+          <BackIcon />
+        </button>
         <h1 className="page-title salat-title">Panduan Shalat</h1>
       </div>
 
