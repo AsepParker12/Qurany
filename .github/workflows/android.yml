@@ -75,23 +75,23 @@ jobs:
         run: gradle assembleDebug --stacktrace
 
       - name: Siapkan APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk qurany-0.36.0-debug.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk qurany-0.37.0-debug.apk
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: qurany-0.36.0-debug
-          path: qurany-0.36.0-debug.apk
+          name: qurany-0.37.0-debug
+          path: qurany-0.37.0-debug.apk
 
-      - name: Terbitkan ke Release v0.36.0-debug
+      - name: Terbitkan ke Release v0.37.0-debug
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view v0.36.0-debug >/dev/null 2>&1; then
-            gh release upload v0.36.0-debug qurany-0.36.0-debug.apk --clobber
+          if gh release view v0.37.0-debug >/dev/null 2>&1; then
+            gh release upload v0.37.0-debug qurany-0.37.0-debug.apk --clobber
           else
-            gh release create v0.36.0-debug qurany-0.36.0-debug.apk \
+            gh release create v0.37.0-debug qurany-0.37.0-debug.apk \
               --prerelease \
-              --title "Alqurany 0.36.0 Tentang Baru (APK debug)" \
-              --notes "APK debug 0.36.0: isi Tentang Aplikasi teks pemilik lengkap sumber data, sumber di Panduan Shalat dihapus."
+              --title "Alqurany 0.37.0 Logo Tulisan (APK debug)" \
+              --notes "APK debug 0.37.0: logo tulisan alqurany q kuning cerah, UI krem arang kuning siluet masjid selaras logo."
           fi
