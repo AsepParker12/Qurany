@@ -119,7 +119,7 @@ class PaneBoundary extends Component<
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.35.0";
+const APP_VERSION = "0.36.0";
 
 function LogoMark() {
   return (
@@ -1491,52 +1491,80 @@ export default function App() {
                 >
                   <h3 className="dialog-title">Tentang Alqurany</h3>
                   <p className="card-text">
-                    Al-Qur'an, jadwal salat, kiblat, tasbih, panduan shalat,
-                    dan bersedekah dalam satu aplikasi. Versi {APP_VERSION}.
+                    Alqurany adalah aplikasi Al-Qur'an digital yang
+                    dirancang untuk menemani aktivitas ibadah sehari-hari.
+                    Menyediakan mushaf Al-Qur'an, terjemahan, tajwid
+                    berwarna, audio murottal, jadwal salat, arah kiblat,
+                    tasbih digital, serta panduan ibadah dalam satu
+                    aplikasi.
                   </p>
-                  <h4 className="about-source-title">Sumber</h4>
+                  <p className="card-text">
+                    Alqurany mengutamakan kenyamanan membaca, kemudahan
+                    penggunaan, dan keakuratan sumber data dengan dukungan
+                    akses offline untuk fitur yang telah diunduh. Versi{' '}
+                    {APP_VERSION}.
+                  </p>
+                  <h4 className="about-source-title">Sumber Data</h4>
                   <dl className="about-sources">
                     <div>
                       <dt>Al-Qur'an</dt>
                       <dd>
-                        Teks Arab, latin, dan terjemahan Kementerian Agama
-                        lewat EQuran.id, terbundel offline.
+                        Teks Arab, transliterasi latin, dan terjemahan
+                        bersumber dari EQuran.id dan Kementerian Agama RI.
                       </dd>
                     </div>
                     <div>
-                      <dt>Font Arab</dt>
-                      <dd>LPMQ Isep Misbah, font Mushaf Standar Indonesia.</dd>
+                      <dt>Mushaf dan Font Arab</dt>
+                      <dd>
+                        Font Mushaf Standar Indonesia dari LPMQ Kementerian
+                        Agama RI.
+                      </dd>
                     </div>
                     <div>
                       <dt>Tajwid</dt>
                       <dd>
-                        Anotasi cpfair yang diverifikasi ke teks. Warna waqaf
-                        mengikuti Pedoman Tajwid Sistem Warna LPMQ.
+                        Anotasi tajwid dan sistem pewarnaan berdasarkan
+                        pedoman tajwid LPMQ.
                       </dd>
                     </div>
                     <div>
-                      <dt>Murotal</dt>
-                      <dd>Streaming dari EQuran.id.</dd>
+                      <dt>Murottal</dt>
+                      <dd>Audio bacaan Al-Qur'an dari EQuran.id.</dd>
                     </div>
                     <div>
-                      <dt>Jadwal salat</dt>
-                      <dd>Aladhan, metode Kementerian Agama.</dd>
+                      <dt>Jadwal Salat</dt>
+                      <dd>
+                        Perhitungan jadwal salat menggunakan metode
+                        Kementerian Agama RI melalui Aladhan.
+                      </dd>
                     </div>
                     <div>
-                      <dt>Juz dan halaman</dt>
-                      <dd>Batas juz dan halaman mushaf dari Tanzil.</dd>
+                      <dt>Juz dan Halaman</dt>
+                      <dd>
+                        Struktur pembagian juz dan halaman mushaf berdasarkan
+                        Tanzil.
+                      </dd>
                     </div>
                     <div>
-                      <dt>Negara dan wilayah</dt>
-                      <dd>Countries States Cities Database.</dd>
+                      <dt>Negara dan Wilayah</dt>
+                      <dd>
+                        Data negara, provinsi, dan kota dari Countries States
+                        Cities Database.
+                      </dd>
                     </div>
                     <div>
-                      <dt>Panduan shalat</dt>
-                      <dd>Kementerian Agama dan MUI.</dd>
+                      <dt>Panduan Salat</dt>
+                      <dd>
+                        Materi panduan ibadah berdasarkan referensi
+                        Kementerian Agama RI dan MUI.
+                      </dd>
                     </div>
                     <div>
                       <dt>Bersedekah</dt>
-                      <dd>Link ke situs resmi tiap lembaga.</dd>
+                      <dd>
+                        Tautan menuju situs resmi lembaga sosial dan
+                        kemanusiaan.
+                      </dd>
                     </div>
                   </dl>
                   <div className="dialog-actions">

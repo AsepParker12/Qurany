@@ -793,3 +793,14 @@ di paling atas, animasi pindah menu tetap. Lint, typecheck, 111
 tes 17 file, dan build web lolos. Belum terbukti di HP Yaff:
 titik tiga kecil pas sejajar kapsul, panel tidak menutupi, dan
 menu lain benar tanpa titik tiga di Redmi 10C.
+
+## Isi Tentang Aplikasi 17 Des 2026
+
+Dialog Tentang Alqurany memakai teks dari Yaff: penjelasan
+singkat aplikasi, lalu Sumber Data berkelompok Al-Qur'an,
+Mushaf dan Font Arab, Tajwid, Murottal, Jadwal Salat, Juz dan
+Halaman, Negara dan Wilayah, Panduan Salat, dan Bersedekah.
+Judul sumber tebal, isi di bawahnya, dialog bisa scroll, versi
+dan tombol Tutup tetap. Tulisan Sumber kecil di akhir tiap isi
+Panduan Shalat dihapus karena sudah ada di Tentang Aplikasi,
+isi panduan lain tidak berubah.

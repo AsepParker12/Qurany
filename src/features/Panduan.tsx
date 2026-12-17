@@ -157,7 +157,6 @@ export default function Panduan({
           <SectionBlock key={section.title} section={section} />
         ))}
 
-        <p className="panduan-source">Sumber: {selected.source}</p>
       </section>
     );
   }

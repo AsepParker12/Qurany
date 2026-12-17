@@ -2,8 +2,8 @@
 // latin arti, lalu Tata Cara poin bullet pendek. Wudhu: Niat
 // Berwudhu, Langkah Berwudhu bernomor, Doa Setelah Berwudhu.
 // Bacaan Shalat: bacaan tiap gerakan Arab latin arti.
-// Sumber kecil di akhir halaman isi, misalnya "Sumber: Kemenag",
-// tanpa link. Ayat Al-Qur'an tidak diketik ulang, cukup disebut
+// Sumber tidak ditampilkan di isi panduan, sudah ada di
+// Tentang Aplikasi. Ayat Al-Qur'an tidak diketik ulang, cukup disebut
 // nama surahnya. Bacaan umum mazhab Syafi'i di Indonesia,
 // dicek ke Kemenag, MUI, dan NU Online.
 
