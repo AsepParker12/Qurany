@@ -9,13 +9,15 @@ import {
 import { parseSettings } from "./settings";
 
 describe("resolveLanguage", () => {
-  it("bawaan mengikuti HP: Inggris jadi Inggris, selain itu Indonesia", () => {
+  it("bawaan mengikuti HP: Indonesia jadi Indonesia, bahasa lain jadi Inggris", () => {
+    expect(resolveLanguage("system", "id-ID")).toBe("id");
+    expect(resolveLanguage("system", "id")).toBe("id");
     expect(resolveLanguage("system", "en-US")).toBe("en");
     expect(resolveLanguage("system", "en-GB")).toBe("en");
-    expect(resolveLanguage("system", "id-ID")).toBe("id");
-    expect(resolveLanguage("system", "ar-SA")).toBe("id");
-    expect(resolveLanguage("system", "")).toBe("id");
-    expect(resolveLanguage("system", null)).toBe("id");
+    expect(resolveLanguage("system", "ms-MY")).toBe("en");
+    expect(resolveLanguage("system", "ar-SA")).toBe("en");
+    expect(resolveLanguage("system", "")).toBe("en");
+    expect(resolveLanguage("system", null)).toBe("en");
   });
 
   it("pilihan manual mengalahkan bahasa HP", () => {
@@ -42,6 +44,11 @@ describe("translateUiText", () => {
     expect(translateUiText("Terbit")).toBe("Sunrise");
     expect(translateUiText("Zuhur")).toBe("Dhuhr");
     expect(translateUiText("2 jam 30 menit lagi")).toBe("in 2 h 30 min");
+    expect(translateUiText("7 jam 48 menit lagi")).toBe("in 7 h 48 min");
+    expect(translateUiText(", besok")).toBe(", tomorrow");
+    expect(translateUiText("in 7 h 48 min, besok")).toBe(
+      "in 7 h 48 min, tomorrow",
+    );
     expect(translateUiText("Kamis, 17 Desember 2026")).toBe(
       "Thursday, 17 December 2026",
     );

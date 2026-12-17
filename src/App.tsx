@@ -127,7 +127,7 @@ class PaneBoundary extends Component<
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.46.0";
+const APP_VERSION = "0.47.0";
 
 function LogoMark() {
   return (
@@ -1833,6 +1833,7 @@ export default function App() {
             selected={panduanSelected}
             onSelect={setPanduanSelected}
             onBack={() => setPanduanOpen(false)}
+            language={language}
           />
         ) : tab === "home" && ibadahOpen ? (
           <section className="page page-fit tasbih-page" aria-label="Tasbih">
@@ -2663,17 +2664,16 @@ export default function App() {
             <div className="card">
               <h2 className="card-title">Tampilan</h2>
               <h3 className="settings-subhead">Bahasa</h3>
-              <div className="segmented glass" role="tablist" aria-label="Bahasa">
+              <div className="segmented segmented-2 glass" role="tablist" aria-label="Bahasa">
                 <span
                   className="segmented-indicator"
                   style={{
-                    transform: `translateX(${["system", "id", "en"].indexOf(settings.language) * 100}%)`,
+                    transform: `translateX(${language === "en" ? 100 : 0}%)`,
                   }}
                   aria-hidden="true"
                 />
                 {(
                   [
-                    ["system", "Ikut HP"],
                     ["id", "Indonesia"],
                     ["en", "English"],
                   ] as [LanguageMode, string][]
@@ -2682,8 +2682,8 @@ export default function App() {
                     key={value}
                     type="button"
                     role="tab"
-                    aria-selected={settings.language === value}
-                    className={`segmented-item${settings.language === value ? " segmented-active" : ""}`}
+                    aria-selected={language === value}
+                    className={`segmented-item${language === value ? " segmented-active" : ""}`}
                     onClick={() => update({ language: value })}
                   >
                     {label}

@@ -17,10 +17,12 @@ offline. Dibangun dengan React, TypeScript, Vite, dan Capacitor.
   sudah tersimpan tidak ditimpa.
 - Jadwal salat, lokasi, arah kiblat, dan alarm azan.
 - Tasbih, target khatam, Panduan Shalat 35 panduan, dan Bersedekah.
-- Bahasa Indonesia dan Inggris saja. Bawaan mengikuti bahasa HP, Inggris
-  kalau HP Inggris, selain itu Indonesia. Di Pengaturan bisa dipilih Ikut
-  HP, Indonesia, atau English. Arti ayat Indonesia tetap Kemenag, Inggris
-  Saheeh International. Isi Panduan Shalat tetap Indonesia.
+- Bahasa Indonesia dan Inggris saja. Bawaan mengikuti bahasa HP: HP
+  Indonesia jadi Indonesia, bahasa lain apa pun jadi Inggris. Di
+  Pengaturan pilihannya Indonesia dan English saja, sekali dipilih
+  manual tersimpan dan dipakai terus. Arti ayat Indonesia tetap Kemenag,
+  Inggris Saheeh International. Panduan Shalat 35 panduan ada bahasa
+  Inggrisnya, Arab dan latin tetap.
 - Tema terang dan gelap. Warna tajwid tidak ikut berubah saat ganti tema.
 - Navigasi bawah dan baris atas halaman baca tembus pandang 70% dengan blur
   kaca, kecuali Kurangi Transparansi dinyalakan.

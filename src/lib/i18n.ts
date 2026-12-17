@@ -1,10 +1,12 @@
 // Bahasa aplikasi: Indonesia dan Inggris saja. Bawaan mengikuti
-// bahasa HP, Inggris kalau HP Inggris, selain itu Indonesia.
-// Pilihan di Pengaturan: Ikut HP, Indonesia, English.
+// bahasa HP: HP Indonesia jadi Indonesia, bahasa lain apa pun
+// jadi Inggris. Di Pengaturan pilihannya Indonesia dan English
+// saja; sekali dipilih manual, pilihan itu tersimpan dan dipakai
+// terus.
 //
-// Tulisan menu diterjemahkan di sini. Isi Panduan Shalat tidak
-// diterjemahkan, tetap Indonesia, jadi halamannya ditandai
-// data-no-i18n dan dilewati. Ayat Arab, latin, dan arti ayat juga
+// Tulisan menu diterjemahkan di sini. Isi Panduan Shalat
+// diterjemahkan di panduan-en.ts dan halamannya dilewati di sini
+// supaya Arab dan latinnya tidak ikut diubah. Ayat Arab, latin, dan arti ayat juga
 // dilewati: arti berganti sumber datanya, bukan diterjemahkan di
 // tampilan. Indonesia Kemenag, Inggris Saheeh International.
 
@@ -16,7 +18,7 @@ export function resolveLanguage(
   deviceLanguage: string | null | undefined,
 ): Language {
   if (mode === "id" || mode === "en") return mode;
-  return (deviceLanguage ?? "").toLowerCase().startsWith("en") ? "en" : "id";
+  return (deviceLanguage ?? "").toLowerCase().startsWith("id") ? "id" : "en";
 }
 
 export function deviceLanguage(): string {
@@ -186,7 +188,7 @@ const TEXT: Record<string, string> = {
   "Data negara, provinsi, dan kota dari Countries States Cities Database.":
     "Country, province, and city data from the Countries States Cities Database.",
   "Materi panduan ibadah berdasarkan referensi Kementerian Agama RI dan MUI.":
-    "Worship guide material based on references from the Indonesian Ministry of Religious Affairs and MUI. The guide stays in Indonesian.",
+    "Worship guide material based on references from the Indonesian Ministry of Religious Affairs and MUI.",
   "Tautan menuju situs resmi lembaga sosial dan kemanusiaan.":
     "Links go to the official sites of social and humanitarian institutions.",
   "Aladhan tidak mengirim jadwal. Cek nama kota dan koneksimu.":
@@ -226,7 +228,27 @@ const TEXT: Record<string, string> = {
   "Tampilkan tombol ayat": "Show verse buttons",
   "Sembunyikan tombol ayat": "Hide verse buttons",
   "Ayat": "Verse", "Hal": "Page",
-  "Bahasa": "Language", "Ikut HP": "Follow phone",
+  "Bahasa": "Language",
+  ", besok": ", tomorrow", besok: "tomorrow", "hari ini": "today",
+  "lokasi saya": "my location",
+  "Data bundel Al-Qur'an gagal dimuat.": "Bundled Qur'an data failed to load.",
+  "Data bundel Al-Qur'an tidak lengkap.": "Bundled Qur'an data is incomplete.",
+  "Data arti Inggris gagal dimuat.": "English translation data failed to load.",
+  "Data arti Inggris tidak lengkap.": "English translation data is incomplete.",
+  "Jadwal dari Aladhan kosong. Coba lagi nanti.": "The schedule from Aladhan is empty. Try again later.",
+  "Alarm azan hanya tersedia di aplikasi Android Alqurany.": "The adhan alarm is only available in the Alqurany Android app.",
+  "Murotal latar belakang hanya tersedia di aplikasi Android Alqurany.": "Background recitation is only available in the Alqurany Android app.",
+  "Bagikan native hanya tersedia di aplikasi Android Alqurany.": "Native sharing is only available in the Alqurany Android app.",
+  "Data pencarian gagal dimuat.": "Search data failed to load.",
+  "Data halaman gagal dimuat.": "Page data failed to load.",
+  "Data halaman tidak lengkap.": "Page data is incomplete.",
+  "Database lokal gagal dibuka. Tutup aplikasi lalu buka lagi.": "The local database failed to open. Close the app and open it again.",
+  "Batas juz tidak terbaca dari data": "Juz boundaries could not be read from the data",
+  "Halaman gagal dimuat dari data lokal.": "Page failed to load from local data.",
+  "Ayat gagal dimuat dari data lokal.": "Verses failed to load from local data.",
+  "Lokasi HP mati. Nyalakan lokasi, atau isi manual.": "Phone location is off. Turn location on, or enter it manually.",
+  "Tidak ada provider lokasi yang menyala. Nyalakan lokasi, atau isi manual.": "No location provider is on. Turn location on, or enter it manually.",
+  "Lokasi tidak terbaca dalam 30 detik. Coba di luar ruangan, atau isi manual.": "Location could not be read within 30 seconds. Try outdoors, or enter it manually.",
 };
 
 const PATTERNS: [RegExp, (...groups: string[]) => string][] = [
@@ -234,6 +256,11 @@ const PATTERNS: [RegExp, (...groups: string[]) => string][] = [
   [/^(\d+) jam lagi$/, (h) => `in ${h} h`],
   [/^(\d+) menit lagi$/, (m) => `in ${m} min`],
   [/^(.+), besok$/, (v) => `${translateUiText(v)}, tomorrow`],
+  [/^, besok$/, () => ", tomorrow"],
+  [/^Lokasi saya \((.+)\)$/, (v) => `My location (${v})`],
+  [/^Koordinat (.+) belum terbaca\. Pilih$/, (v) => `Coordinates for ${v} could not be read yet. Choose`],
+  [/^wilayah dulu di menu Salat\.$/, () => "your region in the Prayer menu first."],
+  [/^, menampilkan (\d+) pertama$/, (v) => `, showing the first ${v}`],
   [/^Ukuran huruf Arab, (\d+)px$/, (v) => `Arabic font size, ${v}px`],
   [/^Ukuran terjemahan, (\d+)px$/, (v) => `Translation size, ${v}px`],
   [/^Pengaturan (.+)$/, (v) => `${translateUiText(v)} settings`],
@@ -299,6 +326,11 @@ const WORDS: [RegExp, string][] = [
   [/\bTimur Laut\b/g, "Northeast"], [/\bTimur\b/g, "East"], [/\bBarat\b/g, "West"],
   [/\bUtara\b/g, "North"], [/\bSelatan\b/g, "South"], [/\bderajat\b/g, "degrees"],
   [/\bayat\b/g, "verse"], [/\bHalaman\b/g, "Page"], [/\bhalaman\b/g, "page"],
+  [/\bbesok\b/g, "tomorrow"], [/\bMuharam\b/g, "Muharram"],
+  [/\bRabiul Awal\b/g, "Rabi al-Awwal"], [/\bRabiul Akhir\b/g, "Rabi al-Thani"],
+  [/\bJumadil Awal\b/g, "Jumada al-Awwal"], [/\bJumadil Akhir\b/g, "Jumada al-Akhirah"],
+  [/\bSyawal\b/g, "Shawwal"], [/\bZulkaidah\b/g, "Dhu al-Qa'dah"],
+  [/\bZulhijah\b/g, "Dhu al-Hijjah"],
 ];
 
 export function translateUiText(text: string): string {

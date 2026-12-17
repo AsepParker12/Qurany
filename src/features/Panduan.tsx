@@ -1,11 +1,13 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import {
   PANDUAN_CATEGORIES,
-  filterPanduan,
+  PANDUAN_GUIDES,
   type PanduanGuide,
   type PanduanReading,
   type PanduanSection,
 } from "../lib/panduan";
+import { localizePanduan, panduanText } from "../lib/panduan-en";
+import type { Language } from "../lib/i18n";
 
 function SearchIcon() {
   return (
@@ -121,13 +123,27 @@ export default function Panduan({
   selected,
   onSelect,
   onBack,
+  language,
 }: {
   selected: PanduanGuide | null;
   onSelect: (guide: PanduanGuide | null) => void;
   onBack: () => void;
+  language: Language;
 }) {
   const [query, setQuery] = useState("");
-  const hasil = filterPanduan(query);
+  const en = language === "en";
+  const q = query.trim().toLowerCase();
+  const hasil = PANDUAN_GUIDES.filter((guide) => {
+    if (!q) return true;
+    const shown = localizePanduan(guide, language);
+    return (
+      guide.title.toLowerCase().includes(q) ||
+      guide.category.toLowerCase().includes(q) ||
+      shown.title.toLowerCase().includes(q) ||
+      shown.category.toLowerCase().includes(q)
+    );
+  });
+  const shownSelected = selected ? localizePanduan(selected, language) : null;
   // Posisi scroll daftar disimpan pas kotak diketuk, dipulihkan
   // pas kembali dari isi, jadi tidak balik ke paling atas.
   const listScrollRef = useRef(0);
@@ -138,22 +154,22 @@ export default function Panduan({
     content.scrollTo({ top: selected ? 0 : listScrollRef.current });
   }, [selected]);
 
-  if (selected) {
+  if (selected && shownSelected) {
     return (
-      <section className="page panduan-page" aria-label={selected.title}>
+      <section className="page panduan-page" aria-label={shownSelected.title}>
         <div className="subpage-head panduan-head">
           <button
             type="button"
             className="panduan-back glass"
             onClick={() => onSelect(null)}
-            aria-label="Kembali ke daftar Panduan Shalat"
+            aria-label={en ? "Back to Prayer Guide list" : "Kembali ke daftar Panduan Shalat"}
           >
             <BackIcon />
           </button>
-          <h1 className="page-title salat-title">{selected.title}</h1>
+          <h1 className="page-title salat-title">{shownSelected.title}</h1>
         </div>
 
-        {selected.sections.map((section) => (
+        {shownSelected.sections.map((section) => (
           <SectionBlock key={section.title} section={section} />
         ))}
 
@@ -162,17 +178,17 @@ export default function Panduan({
   }
 
   return (
-    <section className="page panduan-page" aria-label="Panduan Shalat">
+    <section className="page panduan-page" aria-label={en ? "Prayer Guide" : "Panduan Shalat"}>
       <div className="subpage-head panduan-head">
         <button
           type="button"
           className="panduan-back glass"
           onClick={onBack}
-          aria-label="Kembali ke Beranda"
+          aria-label={en ? "Back to Home" : "Kembali ke Beranda"}
         >
           <BackIcon />
         </button>
-        <h1 className="page-title salat-title">Panduan Shalat</h1>
+        <h1 className="page-title salat-title">{en ? "Prayer Guide" : "Panduan Shalat"}</h1>
       </div>
 
       <label className="panduan-search">
@@ -181,14 +197,14 @@ export default function Panduan({
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Cari panduan..."
-          aria-label="Cari panduan"
+          placeholder={en ? "Search guides..." : "Cari panduan..."}
+          aria-label={en ? "Search guides" : "Cari panduan"}
         />
       </label>
 
       {hasil.length === 0 ? (
         <p className="card-text panduan-empty">
-          Tidak ada panduan dengan kata itu.
+          {en ? "No guide matches that word." : "Tidak ada panduan dengan kata itu."}
         </p>
       ) : (
         PANDUAN_CATEGORIES.map((category) => {
@@ -196,7 +212,7 @@ export default function Panduan({
           if (items.length === 0) return null;
           return (
             <div key={category} className="panduan-category">
-              <h2 className="panduan-category-title">{category}</h2>
+              <h2 className="panduan-category-title">{panduanText(category, language)}</h2>
               <div className="panduan-grid">
                 {items.map((guide, index) => (
                   <button
@@ -209,7 +225,7 @@ export default function Panduan({
                       onSelect(guide);
                     }}
                   >
-                    {guide.title}
+                    {panduanText(guide.title, language)}
                   </button>
                 ))}
               </div>
