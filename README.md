@@ -16,6 +16,8 @@ offline. Dibangun dengan React, TypeScript, Vite, dan Capacitor.
 - Jadwal salat, lokasi, arah kiblat, dan alarm azan.
 - Tasbih, target khatam, Panduan Shalat, dan Bersedekah.
 - Tema terang dan gelap. Warna tajwid tidak ikut berubah saat ganti tema.
+- Navigasi bawah dan baris atas halaman baca tembus pandang 70% dengan blur
+  kaca, kecuali Kurangi Transparansi dinyalakan.
 
 Teks Arab, terjemahan, dan tajwid dibundel di aplikasi
 (`public/data`), jadi bisa dibaca tanpa internet.

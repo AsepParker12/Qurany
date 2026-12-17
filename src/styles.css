@@ -6541,3 +6541,88 @@ textarea {
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.45) 42%, #000 78%);
   mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.45) 42%, #000 78%);
 }
+
+/* Koreksi 17 Des 2026 sore: kartu atas Jadwal Shalat utuh di
+   dalam layar. Akar kepotong kiri: aturan kartu Beranda
+   menimpa padding kartu statis jadi nol dan corak membuat
+   isi selebar kartu tanpa bungkus, tanggal panjang meluber
+   ke kiri. Kartu statis sekarang punya padding sendiri,
+   isi rata kiri selebar maksimal kartu, tanggal boleh patah
+   baris, pil label dan hitung mundur selebar isinya. */
+.app .next-prayer-static {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  padding: 14px 16px;
+  align-items: flex-start;
+  gap: 5px;
+  overflow: hidden;
+}
+.app .next-prayer-static > span {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  align-self: flex-start;
+}
+.app .next-prayer-static .next-prayer-date {
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+.app .next-prayer-static .next-prayer-label {
+  width: fit-content;
+  max-width: 100%;
+}
+.app .next-prayer-static .next-prayer-main {
+  font-size: 26px;
+  white-space: nowrap;
+}
+.app .next-prayer-static .next-prayer-count {
+  width: fit-content;
+  white-space: nowrap;
+}
+.app .next-prayer-card {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+.app .next-prayer-top,
+.app .prayer-timeline {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+/* Transparansi 70 persen 17 Des 2026: latar navigasi bawah
+   dan baris atas halaman baca Al-Qur'an tembus pandang 70
+   persen, jadi opasitas latar 0,30, dengan blur kaca supaya
+   isi di belakang kelihatan samar. Pil aktif navigasi tetap
+   pekat dan jelas. Kurangi Transparansi tetap pekat. */
+.bottom-nav,
+.nav-collapsed-button,
+.nav-collapsed-reader,
+.surah-pill,
+.page-strip,
+.toolbar-main,
+.toolbar-float {
+  background: rgba(255, 255, 255, 0.30);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+}
+:root[data-theme="dark"] .bottom-nav,
+:root[data-theme="dark"] .nav-collapsed-button,
+:root[data-theme="dark"] .nav-collapsed-reader,
+:root[data-theme="dark"] .surah-pill,
+:root[data-theme="dark"] .page-strip,
+:root[data-theme="dark"] .toolbar-main,
+:root[data-theme="dark"] .toolbar-float {
+  background: rgba(22, 40, 61, 0.30);
+}
+:root.reduce-transparency .bottom-nav,
+:root.reduce-transparency .nav-collapsed-button,
+:root.reduce-transparency .nav-collapsed-reader,
+:root.reduce-transparency .surah-pill,
+:root.reduce-transparency .page-strip,
+:root.reduce-transparency .toolbar-main,
+:root.reduce-transparency .toolbar-float {
+  background: var(--glass-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
