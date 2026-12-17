@@ -119,7 +119,7 @@ class PaneBoundary extends Component<
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.34.0";
+const APP_VERSION = "0.35.0";
 
 function LogoMark() {
   return (
@@ -1407,7 +1407,7 @@ export default function App() {
   const homeMain =
     tab === "home" && !sedekahOpen && !panduanOpen && !ibadahOpen && !qiblaOpen;
   // Kapsul Alqurany di kiri hanya di Beranda utama, di menu lain
-  // pindah ke kanan. Titik tiga selalu di sisi berlawanan.
+  // pindah ke kanan. Titik tiga hanya di Beranda utama.
   const headerCompact =
     tab !== "home" || qiblaOpen || ibadahOpen || panduanOpen || sedekahOpen;
 
@@ -1432,11 +1432,11 @@ export default function App() {
           <Wordmark />
         </span>
       </header>
-      {!readerOpen ? (
+      {homeMain ? (
         <>
             <button
               type="button"
-              className={`home-menu-button glass${headerCompact ? " dots-left" : " dots-right"}`}
+              className="home-menu-button glass"
               aria-label="Menu aplikasi"
               aria-haspopup="menu"
               aria-expanded={homeMenuOpen}
@@ -1450,7 +1450,7 @@ export default function App() {
                 onClick={() => setHomeMenuOpen(false)}
               >
                 <div
-                  className={`home-menu-panel${headerCompact ? " home-menu-panel-left" : ""}`}
+                  className="home-menu-panel"
                   role="menu"
                   aria-label="Menu aplikasi"
                   onClick={(event) => event.stopPropagation()}

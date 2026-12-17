@@ -5870,3 +5870,35 @@ textarea {
 @media (prefers-reduced-motion: reduce) {
   .mini-player { transition: none; }
 }
+
+/* Titik tiga hanya di Beranda 17 Des 2026: kecil, diam di kanan
+   atas sejajar kapsul Alqurany, tidak melayang dan tidak pindah
+   sisi. Menu lain tidak ada titik tiga. Panel tetap kecil ramping
+   di bawahnya. Aturan sisi berlawanan kemarin diganti aturan ini. */
+.home-menu-button {
+  position: absolute;
+  z-index: 8;
+  top: calc(env(safe-area-inset-top, 0px) + 25px);
+  right: 16px;
+  left: auto;
+  width: 48px;
+  height: 38px;
+  transform: none;
+  transition: background 0.2s ease;
+}
+.home-menu-button:active {
+  transform: scale(0.94);
+}
+.dots-horizontal {
+  gap: 4px;
+}
+.dots-horizontal span {
+  width: 5px;
+  height: 5px;
+}
+.home-menu-panel {
+  top: calc(env(safe-area-inset-top, 0px) + 70px);
+  right: 14px;
+  left: auto;
+  transform-origin: top right;
+}

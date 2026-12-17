@@ -779,3 +779,17 @@ terbukti di HP Yaff: panel kecil tidak menutupi kepala dan kartu
 salat, titik tiga mendatar dan pindah sisi beranimasi halus,
 ikon terbaca beda, label satu baris muat, Beranda tetap satu
 layar di Redmi 10C.
+
+## Titik tiga hanya di Beranda 17 Des 2026
+
+Dari screenshot HP Yaff, titik tiga dikecilkan lagi jadi kapsul
+48x38 dengan titik mendatar kecil, diam di kanan atas Beranda
+sejajar kapsul Alqurany, tidak melayang mengikuti scroll dan
+tidak pindah sisi. Titik tiga hanya ada di Beranda, menu lain
+tidak ada, aturan sisi berlawanan kemarin diganti aturan ini.
+Panel Bagikan aplikasi dan Tentang Aplikasi tetap kecil ramping
+di bawahnya. Kepala Alqurany tetap kecil selama scroll dan besar
+di paling atas, animasi pindah menu tetap. Lint, typecheck, 111
+tes 17 file, dan build web lolos. Belum terbukti di HP Yaff:
+titik tiga kecil pas sejajar kapsul, panel tidak menutupi, dan
+menu lain benar tanpa titik tiga di Redmi 10C.
