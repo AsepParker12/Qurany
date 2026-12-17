@@ -16,6 +16,7 @@ import Panduan from "./features/Panduan";
 import Sedekah from "./features/Sedekah";
 import type { PanduanGuide } from "./lib/panduan";
 import { RECITERS } from "./lib/audio";
+import { checkForUpdate, type UpdateInfo } from "./lib/update";
 import { IZHAR_NOTE, TAJWEED_RULE_INFO } from "./lib/tajweed";
 import {
   getBookmarkList,
@@ -119,7 +120,7 @@ class PaneBoundary extends Component<
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.37.0";
+const APP_VERSION = "0.38.0";
 
 function LogoMark() {
   return (
@@ -552,6 +553,19 @@ export default function App() {
   const sedekahOpenRef = useRef(false);
   sedekahOpenRef.current = sedekahOpen;
   const [homeMenuOpen, setHomeMenuOpen] = useState(false);
+  const [updateInfo, setUpdateInfo] = useState<UpdateInfo | null>(null);
+
+  // Cek update sekali saja pas aplikasi dibuka. Sudah terbaru
+  // atau tidak ada internet, diam saja.
+  useEffect(() => {
+    let hidup = true;
+    void checkForUpdate(APP_VERSION).then((info) => {
+      if (hidup && info) setUpdateInfo(info);
+    });
+    return () => {
+      hidup = false;
+    };
+  }, []);
   const homeMenuOpenRef = useRef(false);
   homeMenuOpenRef.current = homeMenuOpen;
   const [aboutOpen, setAboutOpen] = useState(false);
@@ -1424,6 +1438,41 @@ export default function App() {
           <LogoMark />
         </span>
       </header>
+      {updateInfo ? (
+        <div className="update-backdrop" role="presentation">
+          <section
+            className="update-card"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Update tersedia"
+          >
+            <LogoMark />
+            <h2>Update tersedia</h2>
+            <p>
+              Alqurany {updateInfo.version} sudah tayang. Versi terpasang{" "}
+              {APP_VERSION}.
+            </p>
+            <div className="update-actions">
+              <button
+                type="button"
+                className="update-later"
+                onClick={() => setUpdateInfo(null)}
+              >
+                Nanti
+              </button>
+              <a
+                className="update-download"
+                href={updateInfo.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setUpdateInfo(null)}
+              >
+                Unduh update
+              </a>
+            </div>
+          </section>
+        </div>
+      ) : null}
       {homeMain ? (
         <>
             <button

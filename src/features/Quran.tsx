@@ -100,6 +100,7 @@ type View =
       verse: number;
       mode: ReaderMode;
       page?: number;
+      swipe?: "next" | "prev";
     };
 
 const PAGE_SIZE = 40;
@@ -370,12 +371,14 @@ function Quran({
         translationFontSize={translationFontSize}
         showTranslation={showTranslation}
         onBack={() => setView({ kind: "list" })}
-        onNavigate={(chapterNumber) =>
+        swipeDirection={view.swipe ?? null}
+        onNavigate={(chapterNumber, swipe) =>
           setView({
             kind: "reader",
             chapter: chapterNumber,
             verse: 1,
             mode: view.mode === "halaman" ? "surah" : view.mode,
+            swipe,
           })
         }
         bismillahUnnumbered={view.mode === "juz" && view.chapter === 1}
@@ -897,6 +900,7 @@ function Reader({
   showTranslation,
   onBack,
   onNavigate,
+  swipeDirection: initialSwipeDirection,
   onLastReadChange,
   onMarkReadDone,
   bismillahUnnumbered,
@@ -915,7 +919,8 @@ function Reader({
   translationFontSize: number;
   showTranslation: boolean;
   onBack: () => void;
-  onNavigate: (chapter: number) => void;
+  onNavigate: (chapter: number, swipe?: "next" | "prev") => void;
+  swipeDirection: "next" | "prev" | null;
   onLastReadChange: () => void;
   onMarkReadDone: () => void;
   bismillahUnnumbered: boolean;
@@ -1023,7 +1028,9 @@ function Reader({
   const [currentChapter, setCurrentChapter] = useState(chapterNumber);
   const currentVerseRef = useRef(initialVerse);
   const currentChapterRef = useRef(chapterNumber);
-  const [swipeDirection, setSwipeDirection] = useState<"next" | "prev" | null>(null);
+  const [swipeDirection, setSwipeDirection] = useState<
+    "next" | "prev" | null
+  >(initialSwipeDirection);
   const [dragX, setDragX] = useState(0);
   const touchStartXRef = useRef<number | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -1836,7 +1843,7 @@ function Reader({
     const target = direction === "next" ? chapterNumber + 1 : chapterNumber - 1;
     if (target < 1 || target > 114) return;
     setSwipeDirection(direction);
-    onNavigate(target);
+    onNavigate(target, direction);
   };
 
   const jumpToVerse = () => {
@@ -2047,10 +2054,10 @@ function Reader({
                   onClick={() => {
                     closePicker();
                     if (item.chapter_number !== chapterNumber) {
-                      setSwipeDirection(
-                        item.chapter_number > chapterNumber ? "next" : "prev",
-                      );
-                      onNavigate(item.chapter_number);
+                      const direction =
+                        item.chapter_number > chapterNumber ? "next" : "prev";
+                      setSwipeDirection(direction);
+                      onNavigate(item.chapter_number, direction);
                     }
                   }}
                 >
@@ -2562,7 +2569,7 @@ function Reader({
               type="button"
               className="secondary-button"
               disabled={chapterNumber <= 1}
-              onClick={() => onNavigate(chapterNumber - 1)}
+              onClick={() => onNavigate(chapterNumber - 1, "prev")}
             >
               Surah sebelumnya
             </button>
@@ -2570,7 +2577,7 @@ function Reader({
               type="button"
               className="secondary-button"
               disabled={chapterNumber >= 114}
-              onClick={() => onNavigate(chapterNumber + 1)}
+              onClick={() => onNavigate(chapterNumber + 1, "next")}
             >
               Surah berikutnya
             </button>

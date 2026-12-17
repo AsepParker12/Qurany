@@ -40,7 +40,8 @@ Yang sudah berfungsi:
   recent apps tetap di layar yang sama, dihapus dari recent apps mulai
   lagi dari Beranda. Bismillah tampil di awal setiap surah seperti mushaf, kecuali
   At-Taubah, dan di Al-Fatihah tetap ayat 1 sesuai data. Nama surah di atas
-  bisa digeser dari kanan ke kiri untuk surah berikutnya, ada pemilih 114
+  bisa digeser dari kanan ke kiri untuk surah berikutnya, kapsulnya diam
+  dan hanya tulisan nama surahnya yang bergeser, ada pemilih 114
   surah buat loncat langsung. Toolbar melayang berisi tombol kembali,
   cari ayat, mata untuk menyembunyikan tombol ayat, dan tombol murotal
   berangka ayat. Saat scroll, mata dan murotal memisah tetap melayang,
@@ -808,3 +809,9 @@ isi panduan lain tidak berubah.
 ## Logo tulisan dan UI krem 17 Des 2026
 
 Logo diganti tulisan saja alqurany huruf kecil tebal modern, huruf arang hitam, huruf q kuning cerah ekor miring pendek, dipotong bersih dari acuan pilihan Yaff. Dipakai di ikon launcher persegi latar krem margin aman, splash, kepala Beranda tanpa nama dobel, Tentang, dan Jajan Admin. Tema gelap huruf jadi krem, q tetap kuning cerah. Beranda mengikuti gambar acuan dengan latar krem hangat gelombang lembut, siluet masjid kanan atas, kartu salat arang aksen kuning cerah, kotak akses cepat pastel hangat. Menu lain aksen diselaraskan, titik tiga kecil hanya Beranda dan navigasi tetap.
+
+## Koreksi kepala, ikon, dan notifikasi update 17 Des 2026
+
+Logo tulisan di kepala ikut kapsul bergeser ke kanan di menu selain Beranda, kecil selama scroll dan besar di paling atas. Tulisan di ikon launcher dikecilkan dengan margin aman lebih besar supaya utuh tidak kepotong tepi ikon bulat maupun kotak, splash ikut utuh.
+
+Saat aplikasi dibuka dan ada internet, aplikasi mengecek rilis terbaru di GitHub AsepParker12/Qurany sekali saja. Kalau versinya lebih baru dari yang terpasang, pemberitahuan update tampil di dalam aplikasi dengan tombol Unduh update yang membuka link APK rilis terbaru di browser luar dan tombol Nanti untuk menutup. Sudah versi terbaru atau tidak ada internet, aplikasi diam saja.

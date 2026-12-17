@@ -6091,3 +6091,84 @@ textarea {
 .sedekah-card { background: #f7efdb; color: #29251f; }
 :root[data-theme="dark"] .sedekah-card { background: #3d362b; color: #faf6eb; }
 .sedekah-logo { background: #fffdf6; }
+
+/* Koreksi 17 Des 2026 pagi: logo tulisan ikut kapsul bergeser
+   ke kanan di menu selain Beranda. Aturan padding kapsul
+   sebelumnya tertimpa aturan padding umum sesudahnya, jadi
+   kapsul kosong di kanan dan logo tertinggal di kiri. Logo
+   kecil selama scroll, besar lagi di paling atas. */
+.header .logo-mark {
+  transition:
+    width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.header-inner { padding: 0 24px; }
+.header-compact .header-inner {
+  padding-left: calc(100% - 204px + 24px);
+}
+.header-shrunk .header-inner { padding-left: 19px; }
+.header-compact.header-shrunk .header-inner {
+  padding-left: calc(100% - 154px + 19px);
+}
+.header-shrunk .logo-mark { width: 116px; height: 32px; }
+@media (prefers-reduced-motion: reduce) {
+  .header .logo-mark { transition: none; }
+}
+
+/* Pemberitahuan update dari rilis GitHub, sekali pas dibuka. */
+.update-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(41, 37, 31, 0.42);
+}
+.update-card {
+  width: min(340px, 100%);
+  padding: 24px 22px 20px;
+  border-radius: 26px;
+  background: var(--surface);
+  color: var(--ink);
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+.update-card .logo-mark { width: 170px; height: 45px; margin: 0 auto 8px; }
+.update-card h2 { margin: 6px 0 6px; font-size: 21px; }
+.update-card p { margin: 0 0 18px; color: var(--muted); line-height: 1.55; }
+.update-actions { display: flex; gap: 10px; }
+.update-later,
+.update-download {
+  flex: 1;
+  min-height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.update-later {
+  border: 1px solid var(--glass-border);
+  background: transparent;
+  color: var(--ink);
+}
+.update-download { background: #29251f; color: #ffe600; }
+:root[data-theme="dark"] .update-download { background: #ffe600; color: #29251f; }
+
+/* Koreksi 17 Des 2026: ganti surah dengan geser, kapsul nama
+   surah diam di tempat, hanya tulisan nama surahnya yang
+   bergeser mengikuti jari dan berganti. Akar kapsul ikut gerak:
+   halaman baca dibuat ulang tiap ganti surah, animasi masuk
+   kapsul terulang. Panah dan tombol daftar surah tetap diam. */
+.surah-pill {
+  animation: none;
+  transform: none;
+  overflow: hidden;
+}
+.surah-pill-name {
+  overflow: hidden;
+  will-change: transform, opacity;
+}
