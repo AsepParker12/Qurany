@@ -8,6 +8,8 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./styles.css";
+// Dimuat paling akhir supaya corak Beranda menimpa aturan lama.
+import "./corak-beranda.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
