@@ -835,3 +835,24 @@ lalu enam kotak akses cepat putih kebiruan ornamen geometri
 samar dengan ikon detail berwarna. Navigasi bawah putih,
 aktif pil navy ikon dan tulisan emas, ikon Salat masjid kecil.
 Menu lain diselaraskan navy, emas, dan putih kebiruan.
+
+Koreksi corak 17 Des 2026: corak bintang besar diganti pola
+geometri Islam kecil halus samar di sudut kanan kotak akses
+cepat dan kartu salat saja, tidak menimpa nama menu dan panah.
+Masjid kartu salat digeser ke kanan dan dikecilkan supaya
+tidak menimpa nama salat dan jam, label wilayah dan tulisan
+Terakhir Baca muat utuh tanpa kepotong. Tulisan di ikon
+launcher dikecilkan lagi, margin aman lebih besar, utuh tidak
+ketutup tepi ikon. Logo alqurany hanya di Beranda, menu lain
+tanpa logo dan isinya naik ke atas tanpa ruang kosong.
+Titik tiga Beranda tegak ke bawah tanpa lingkaran putih,
+cukup titiknya saja, area ketuk tetap besar.
+
+Corak disamakan lagi dengan gambar acuan 17 Des 2026: kotak
+akses cepat dan kartu Terakhir Baca Panduan memakai kisi
+bintang delapan kecil berulang, belah ketupat, dan garis
+penghubung biru abu sangat tipis samar di sisi kanan yang
+memudar ke kiri, Terakhir Baca juga ada gugus samar kiri
+bawah seperti acuan. Kartu salat memakai jalinan bintang
+delapan emas garis tipis isian teal samar di tepi kanan.
+Tulisan, ikon, dan panah tetap di atas corak.

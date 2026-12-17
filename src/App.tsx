@@ -120,7 +120,7 @@ class PaneBoundary extends Component<
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.39.0";
+const APP_VERSION = "0.40.0";
 
 function LogoMark() {
   return (
@@ -272,15 +272,66 @@ function NavMosqueIcon() {
   );
 }
 
-// Ornamen geometri Islam samar untuk sudut kartu.
+// Corak geometri Islam seperti gambar acuan Yaff: kisi bintang
+// delapan kecil berulang, belah ketupat, dan garis penghubung
+// sangat tipis biru abu samar. Corak memudar ke kiri supaya
+// tulisan dan panah tetap bersih terbaca.
+function eightPointStar(cx: number, cy: number, r: number) {
+  return Array.from({ length: 16 }, (_, i) => {
+    const angle = (Math.PI / 8) * i - Math.PI / 2;
+    const radius = i % 2 === 0 ? r : r * 0.68;
+    return `${(cx + Math.cos(angle) * radius).toFixed(1)},${(cy + Math.sin(angle) * radius).toFixed(1)}`;
+  }).join(" ");
+}
+
 function OrnamentPattern({ className }: { className: string }) {
+  const xs = [12, 36, 60, 84, 108, 132];
+  const ys = [12, 36, 60, 84, 108];
   return (
-    <svg className={className} viewBox="0 0 120 120" aria-hidden="true">
-      <g fill="none" stroke="currentColor" strokeWidth="1.4">
-        <path d="M60 8l14 22 24-8-8 24 22 14-22 14 8 24-24-8-14 22-14-22-24 8 8-24L8 60l22-14-8-24 24 8Z" />
-        <circle cx="60" cy="60" r="24" />
-        <path d="M60 36l8 16 16 8-16 8-8 16-8-16-16-8 16-8Z" />
-        <circle cx="60" cy="60" r="7" />
+    <svg className={className} viewBox="0 0 144 120" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+      <g fill="none" stroke="currentColor" strokeWidth="0.65">
+        {ys.map((y) =>
+          xs.map((x) => (
+            <g key={`${x}-${y}`}>
+              <polygon points={eightPointStar(x, y, 9.5)} />
+              <polygon points={eightPointStar(x, y, 5.2)} />
+              <path d={`M${x} ${y - 3.2}l3.2 3.2-3.2 3.2-3.2-3.2Z`} />
+            </g>
+          )),
+        )}
+        {ys.slice(0, -1).map((y) =>
+          xs.slice(0, -1).map((x) => (
+            <path
+              key={`d-${x}-${y}`}
+              d={`M${x + 12} ${y + 4}l8 8-8 8-8-8ZM${x + 12} ${y + 9}l3 3-3 3-3-3Z`}
+            />
+          )),
+        )}
+        <path d="M0 24h144M0 48h144M0 72h144M0 96h144M24 0v120M48 0v120M72 0v120M96 0v120M120 0v120" strokeWidth="0.35" />
+      </g>
+    </svg>
+  );
+}
+
+// Ornamen tepi kanan kartu salat seperti acuan: jalinan bintang
+// delapan dan belah ketupat garis emas tipis dengan isian teal
+// samar, memudar ke kiri agar masjid dan tulisan tidak tertutup.
+function PrayerOrnamentPattern({ className }: { className: string }) {
+  const ys = [14, 42, 70, 98, 126, 154];
+  return (
+    <svg className={className} viewBox="0 0 84 168" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+      <g fill="none" stroke="#d9a94f" strokeWidth="0.85">
+        {ys.map((y) => (
+          <g key={y}>
+            <polygon points={eightPointStar(58, y, 17)} fill="rgba(46,125,140,0.20)" />
+            <polygon points={eightPointStar(58, y, 10.5)} />
+            <path d={`M58 ${y - 5}l5 5-5 5-5-5Z`} fill="rgba(217,169,79,0.20)" />
+            <polygon points={eightPointStar(28, y + 14, 11)} fill="rgba(46,125,140,0.13)" />
+            <path d={`M28 ${y + 10}l4 4-4 4-4-4Z`} />
+            <path d={`M41 ${y + 7}l8-7M41 ${y + 21}l8 7`} strokeWidth="0.6" />
+          </g>
+        ))}
+        <path d="M76 0v168M45 0v168" strokeWidth="0.55" />
       </g>
     </svg>
   );
@@ -390,7 +441,7 @@ function PinIcon() {
 
 function DotsIcon() {
   return (
-    <span className="dots-horizontal" aria-hidden="true">
+    <span className="dots-vertical" aria-hidden="true">
       <span />
       <span />
       <span />
@@ -1507,10 +1558,8 @@ export default function App() {
 
   const homeMain =
     tab === "home" && !sedekahOpen && !panduanOpen && !ibadahOpen && !qiblaOpen;
-  // Kapsul Alqurany di kiri hanya di Beranda utama, di menu lain
-  // pindah ke kanan. Titik tiga hanya di Beranda utama.
-  const headerCompact =
-    tab !== "home" || qiblaOpen || ibadahOpen || panduanOpen || sedekahOpen;
+  // Logo alqurany hanya di Beranda utama, menu lain tanpa logo
+  // dan isinya naik ke atas. Titik tiga hanya di Beranda utama.
 
   return (
     <div
@@ -1520,17 +1569,16 @@ export default function App() {
     >
       <div className="backdrop" aria-hidden="true" />
       
-      <header
-        className={`header${headerCompact ? " header-compact" : ""}${
-          readerOpen ? " header-hidden" : ""
-        }${headerShrunk ? " header-shrunk" : ""}`}
-        aria-hidden={readerOpen}
-      >
-        <span className="header-bg glass" aria-hidden="true" />
-        <span className="header-inner">
-          <LogoMark />
-        </span>
-      </header>
+      {homeMain ? (
+        <header
+          className={`header${headerShrunk ? " header-shrunk" : ""}`}
+        >
+          <span className="header-bg glass" aria-hidden="true" />
+          <span className="header-inner">
+            <LogoMark />
+          </span>
+        </header>
+      ) : null}
       {updateInfo ? (
         <div className="update-backdrop" role="presentation">
           <section
@@ -1570,7 +1618,7 @@ export default function App() {
         <>
             <button
               type="button"
-              className="home-menu-button glass"
+              className="home-menu-button"
               aria-label="Menu aplikasi"
               aria-haspopup="menu"
               aria-expanded={homeMenuOpen}
@@ -1883,7 +1931,7 @@ export default function App() {
                   </span>
                 )}
                 <MosqueDetailed className="next-prayer-mosque" />
-                <OrnamentPattern className="next-prayer-ornament" />
+                <PrayerOrnamentPattern className="next-prayer-ornament" />
                 <span className="next-prayer-chevron" aria-hidden="true">
                   <ChevronIcon />
                 </span>
@@ -1921,6 +1969,7 @@ export default function App() {
                 }}
               >
                 <OrnamentPattern className="pill-ornament" />
+                <OrnamentPattern className="pill-ornament pill-ornament-left" />
                 <span className="home-pill-icon">
                   <OpenBookGoldIcon />
                 </span>
@@ -1949,7 +1998,6 @@ export default function App() {
                   <PrayPersonIcon />
                 </span>
                 <span className="home-pill-label">Panduan Shalat</span>
-                <OrnamentPattern className="tile-ornament" />
                 <ChevronIcon />
               </button>
             </div>
