@@ -75,23 +75,23 @@ jobs:
         run: gradle assembleDebug --stacktrace
 
       - name: Siapkan APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk qurany-0.34.0-debug.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk qurany-0.35.0-debug.apk
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: qurany-0.34.0-debug
-          path: qurany-0.34.0-debug.apk
+          name: qurany-0.35.0-debug
+          path: qurany-0.35.0-debug.apk
 
-      - name: Terbitkan ke Release v0.34.0-debug
+      - name: Terbitkan ke Release v0.35.0-debug
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view v0.34.0-debug >/dev/null 2>&1; then
-            gh release upload v0.34.0-debug qurany-0.34.0-debug.apk --clobber
+          if gh release view v0.35.0-debug >/dev/null 2>&1; then
+            gh release upload v0.35.0-debug qurany-0.35.0-debug.apk --clobber
           else
-            gh release create v0.34.0-debug qurany-0.34.0-debug.apk \
+            gh release create v0.35.0-debug qurany-0.35.0-debug.apk \
               --prerelease \
-              --title "Alqurany 0.34.0 Titik Tiga Kecil (APK debug)" \
-              --notes "APK debug 0.34.0: panel titik tiga kecil mendatar pindah sisi berlawanan kapsul, ikon menu beda, legenda tanpa mim mati."
+              --title "Alqurany 0.35.0 Titik Tiga Beranda (APK debug)" \
+              --notes "APK debug 0.35.0: titik tiga kecil diam hanya di Beranda."
           fi
