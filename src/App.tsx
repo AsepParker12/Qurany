@@ -119,20 +119,13 @@ class PaneBoundary extends Component<
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.36.0";
+const APP_VERSION = "0.37.0";
 
 function LogoMark() {
   return (
-    <span className="logo-mark" aria-hidden="true">
-      <img src="/assets/logo.png" alt="" />
-    </span>
-  );
-}
-
-function Wordmark() {
-  return (
-    <span className="wordmark" aria-label="Alqurany">
-      Alquran<span className="wordmark-y">y</span>
+    <span className="logo-mark" role="img" aria-label="Alqurany">
+      <img className="logo-light" src="/assets/logo.png" alt="" />
+      <img className="logo-dark" src="/assets/logo-dark.png" alt="" />
     </span>
   );
 }
@@ -1429,7 +1422,6 @@ export default function App() {
         <span className="header-bg glass" aria-hidden="true" />
         <span className="header-inner">
           <LogoMark />
-          <Wordmark />
         </span>
       </header>
       {homeMain ? (
@@ -1489,6 +1481,7 @@ export default function App() {
                   className="dialog-card about-card"
                   onClick={(event) => event.stopPropagation()}
                 >
+                  <LogoMark />
                   <h3 className="dialog-title">Tentang Alqurany</h3>
                   <p className="card-text">
                     Alqurany adalah aplikasi Al-Qur'an digital yang

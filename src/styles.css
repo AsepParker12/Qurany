@@ -5895,3 +5895,199 @@ textarea {
   left: auto;
   transform-origin: top right;
 }
+
+/* Logo tulisan dan UI krem kuning arang 17 Des 2026: logo
+   alqurany arang q kuning cerah, Beranda seperti acuan tetapi
+   gelombang dan siluet masjid hangat mengikuti logo, bukan
+   lavender. Bacaan dan warna tajwid tidak diubah. */
+:root,
+:root[data-theme="light"] {
+  --bg: #faf6eb;
+  --surface: #fffdf6;
+  --ink: #29251f;
+  --muted: #554c3d;
+  --accent: #7a5c00;
+  --deep: #29251f;
+  --gold: #c99700;
+  --glass-bg: rgba(255, 253, 246, 0.78);
+  --glass-border: rgba(122, 92, 0, 0.2);
+  --glass-solid: #fffaf0;
+  --wordmark: #29251f;
+  --shadow: 0 18px 40px rgba(92, 70, 20, 0.16);
+}
+:root[data-theme="dark"] {
+  --bg: #211d18;
+  --surface: #2e2922;
+  --ink: #faf6eb;
+  --muted: #e2d8c4;
+  --accent: #ffe600;
+  --deep: #ffe600;
+  --gold: #ffe600;
+  --glass-bg: rgba(46, 41, 34, 0.82);
+  --glass-border: rgba(255, 230, 0, 0.28);
+  --glass-solid: #2e2922;
+  --wordmark: #faf6eb;
+  --shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+.backdrop {
+  background: linear-gradient(180deg, #f3e7c8 0%, #faf6eb 36%, #f7efdb 72%, #eeddb4 100%);
+}
+.backdrop::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='840' viewBox='0 0 420 840'%3E%3Cpath d='M0 0h250c-42 34-86 42-128 24C82 8 42 22 0 58Z' fill='%23e8c766' fill-opacity='.5'/%3E%3Cpath d='M0 0h150c-30 26-64 34-96 22C34 14 16 20 0 34Z' fill='%23d9ae3e' fill-opacity='.42'/%3E%3Cpath d='M0 840v-64c62-28 116-8 168 18 58 29 112 22 168-8 30-16 58-20 84-12v66Z' fill='%23ecd28a' fill-opacity='.55'/%3E%3Cpath d='M0 840v-34c70-24 128-2 188 22 72 29 146 16 232-24v36Z' fill='%23dcb954' fill-opacity='.42'/%3E%3C/svg%3E");
+}
+:root[data-theme="dark"] .backdrop {
+  background: linear-gradient(180deg, #332b1e 0%, #211d18 42%, #292219 100%);
+}
+.home-mosque { color: rgba(166, 124, 32, 0.3); }
+:root[data-theme="dark"] .home-mosque { color: rgba(255, 230, 0, 0.16); }
+
+/* Kepala cukup logo tulisan, tanpa ikon dan nama dobel. */
+.header-bg {
+  background: rgba(255, 253, 246, 0.82);
+  border-color: rgba(122, 92, 0, 0.18);
+  box-shadow: 0 12px 30px rgba(92, 70, 20, 0.14);
+}
+:root[data-theme="dark"] .header-bg {
+  background: rgba(46, 41, 34, 0.88);
+  border-color: rgba(255, 230, 0, 0.26);
+}
+.app-home .header-bg { clip-path: inset(0 calc(100% - 204px) 0 0 round 999px); }
+.header-compact .header-bg { clip-path: inset(0 0 0 calc(100% - 204px) round 999px); }
+.header-shrunk .header-bg { clip-path: inset(2px calc(100% - 154px) 2px 0 round 999px); }
+.header-compact.header-shrunk .header-bg { clip-path: inset(2px 0 2px calc(100% - 154px) round 999px); }
+.logo-mark {
+  flex: none;
+  width: 154px;
+  height: 42px;
+  display: block;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+  border-radius: 0;
+}
+.logo-mark img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+.logo-mark .logo-dark { display: none; }
+:root[data-theme="dark"] .logo-mark { background: transparent; }
+:root[data-theme="dark"] .logo-mark .logo-light { display: none; }
+:root[data-theme="dark"] .logo-mark .logo-dark { display: block; }
+.header-inner { padding: 0 24px; }
+.header-compact .header-inner { padding: 0 24px; }
+.about-card .logo-mark { width: 190px; height: 50px; margin: 2px auto 10px; }
+
+.home-menu-button {
+  background: rgba(255, 253, 246, 0.82);
+  border-color: rgba(122, 92, 0, 0.18);
+  box-shadow: 0 12px 30px rgba(92, 70, 20, 0.14);
+  color: #29251f;
+}
+:root[data-theme="dark"] .home-menu-button {
+  background: rgba(46, 41, 34, 0.88);
+  border-color: rgba(255, 230, 0, 0.26);
+  color: #faf6eb;
+}
+.home-menu-button:active { background: rgba(255, 230, 0, 0.42); }
+.home-menu-backdrop { background: rgba(41, 37, 31, 0.16); }
+.home-menu-icon-share { background: #29251f; color: #ffe600; }
+.home-menu-icon-info { background: #ffe600; color: #29251f; }
+.home-menu-icon svg { color: currentColor; }
+:root[data-theme="dark"] .home-menu-icon svg { color: currentColor; }
+.home-menu-item svg,
+.about-source-title,
+.settings-subhead { color: #7a5c00; }
+:root[data-theme="dark"] .home-menu-item svg,
+:root[data-theme="dark"] .about-source-title,
+:root[data-theme="dark"] .settings-subhead { color: #ffe600; }
+
+.home-date, .greeting-sub { color: #554c3d; }
+.home-head .greeting, .home-page .section-title { color: #29251f; }
+:root[data-theme="dark"] .home-date,
+:root[data-theme="dark"] .home-head .greeting,
+:root[data-theme="dark"] .greeting-sub,
+:root[data-theme="dark"] .home-page .section-title { color: #faf6eb; }
+.next-prayer-card,
+:root[data-theme="dark"] .next-prayer-card {
+  background: linear-gradient(115deg, #29251f 0%, #403722 58%, #6b5518 100%);
+  border-color: rgba(255, 230, 0, 0.4);
+  box-shadow: 0 16px 34px rgba(92, 70, 20, 0.3);
+}
+.next-prayer-label { color: #ffe600; }
+.next-prayer-count { color: #f3e7c8; }
+.next-prayer-mosque { color: rgba(255, 230, 0, 0.2); }
+.next-prayer-chevron { background: #ffe600; border-color: #ffe600; color: #29251f; }
+
+.home-pill { color: #29251f; box-shadow: 0 8px 20px rgba(92, 70, 20, 0.1); }
+.home-pill-last { background: #f7e7a8; }
+.home-pill-guide { background: #f3ddc2; }
+.home-pill-icon { color: #7a5c00; }
+.home-pill-guide .home-pill-icon { color: #9a5a24; }
+.home-pill-sub { color: #554c3d; }
+.home-pill .chevron { color: #665a44; }
+:root[data-theme="dark"] .home-pill { color: #faf6eb; }
+:root[data-theme="dark"] .home-pill-last { background: #574a1e; }
+:root[data-theme="dark"] .home-pill-guide { background: #5c422a; }
+:root[data-theme="dark"] .home-pill-icon { color: #ffe600; }
+:root[data-theme="dark"] .home-pill-guide .home-pill-icon { color: #ffc98a; }
+:root[data-theme="dark"] .home-pill-sub,
+:root[data-theme="dark"] .home-pill .chevron { color: #f3e7c8; }
+
+.home-page .home-tile { color: #29251f; box-shadow: 0 8px 20px rgba(92, 70, 20, 0.1); }
+.home-page .home-tile .chevron { color: rgba(41, 37, 31, 0.72); }
+.tile-a { background: #f7e7a8; } .tile-a .home-tile-icon { background: #7a5c00; }
+.tile-b { background: #f3d9b8; } .tile-b .home-tile-icon { background: #9a5a24; }
+.tile-c { background: #dce8d8; } .tile-c .home-tile-icon { background: #47704d; }
+.tile-d { background: #f6d7ce; } .tile-d .home-tile-icon { background: #9a4a3a; color: #ffffff; }
+.tile-f { background: #ffe9a8; } .tile-f .home-tile-icon { background: #b07d00; }
+.tile-e { background: #e8dfca; } .tile-e .home-tile-icon { background: #29251f; color: #ffe600; }
+:root[data-theme="dark"] .home-page .home-tile { color: #faf6eb; }
+:root[data-theme="dark"] .home-page .home-tile .chevron { color: rgba(250, 246, 235, 0.82); }
+:root[data-theme="dark"] .tile-a { background: #574a1e; }
+:root[data-theme="dark"] .tile-b { background: #5c422a; }
+:root[data-theme="dark"] .tile-c { background: #38543e; }
+:root[data-theme="dark"] .tile-d { background: #633a30; }
+:root[data-theme="dark"] .tile-f { background: #66520f; }
+:root[data-theme="dark"] .tile-e { background: #4a4234; }
+:root[data-theme="dark"] .tile-d .home-tile-icon { background: #d99a86; color: #3d1d16; }
+
+.bottom-nav { background: rgba(255, 253, 246, 0.86); border-color: rgba(122, 92, 0, 0.18); }
+.nav-indicator { background: #29251f; }
+.bottom-nav .nav-item { color: #554c3d; }
+.bottom-nav .nav-item.nav-active { color: #ffe600; }
+:root[data-theme="dark"] .bottom-nav { background: rgba(46, 41, 34, 0.9); border-color: rgba(255, 230, 0, 0.26); }
+:root[data-theme="dark"] .nav-indicator { background: #ffe600; }
+:root[data-theme="dark"] .bottom-nav .nav-item { color: #e2d8c4; }
+:root[data-theme="dark"] .bottom-nav .nav-item.nav-active { color: #29251f; }
+.nav-collapsed-reader {
+  background: rgba(255, 253, 246, 0.92);
+  border-color: rgba(122, 92, 0, 0.24);
+  color: #7a5c00;
+  box-shadow: 0 14px 34px rgba(92, 70, 20, 0.22);
+}
+:root[data-theme="dark"] .nav-collapsed-reader {
+  background: rgba(46, 41, 34, 0.94);
+  border-color: rgba(255, 230, 0, 0.32);
+  color: #ffe600;
+}
+.primary-button { background: #29251f; color: #ffe600; }
+:root[data-theme="dark"] .primary-button { background: #ffe600; color: #29251f; }
+.switch-on { background: #29251f; }
+.switch-on .switch-thumb { background: #ffe600; }
+:root[data-theme="dark"] .switch-on { background: #ffe600; }
+:root[data-theme="dark"] .switch-on .switch-thumb { background: #29251f; }
+.panduan-tone-0 { background: #f7e7a8; }
+.panduan-tone-1 { background: #f3d9b8; }
+.panduan-tone-2 { background: #dce8d8; }
+.panduan-tone-3 { background: #ffe9a8; }
+.panduan-tone-4 { background: #f6d7ce; }
+:root[data-theme="dark"] .panduan-tone-0 { background: #574a1e; }
+:root[data-theme="dark"] .panduan-tone-1 { background: #5c422a; }
+:root[data-theme="dark"] .panduan-tone-2 { background: #38543e; }
+:root[data-theme="dark"] .panduan-tone-3 { background: #66520f; }
+:root[data-theme="dark"] .panduan-tone-4 { background: #633a30; }
+.sedekah-card { background: #f7efdb; color: #29251f; }
+:root[data-theme="dark"] .sedekah-card { background: #3d362b; color: #faf6eb; }
+.sedekah-logo { background: #fffdf6; }

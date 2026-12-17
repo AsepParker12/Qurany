@@ -6,27 +6,27 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=overlays-content"
     />
-    <meta name="theme-color" content="#f7f7f1" />
+    <meta name="theme-color" content="#faf6eb" />
     <title>Alqurany</title>
     <style>
       /* Pembuka: latar putih dan logo tampil sebelum JavaScript
          jalan, jadi tidak ada layar hitam kosong. React mengganti isi
          #root begitu aplikasi siap, Beranda tampil lebih dulu. */
-      html, body { margin: 0; height: 100%; background: #f7f7f1; }
+      html, body { margin: 0; height: 100%; background: #faf6eb; }
       .boot {
         height: 100%;
         display: grid;
         place-items: center;
-        background: #f7f7f1;
+        background: #faf6eb;
         color: #0a0a0a;
         font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
       }
       .boot-inner { text-align: center; }
       .boot-mark {
-        width: 112px; height: 112px; margin: 0 auto 10px;
-        border-radius: 28px; overflow: hidden; background: #ffffff;
+        width: 260px; height: 68px; margin: 0 auto 10px;
+        overflow: visible; background: transparent;
       }
-      .boot-mark img { width: 100%; height: 100%; display: block; }
+      .boot-mark img { width: 100%; height: 100%; display: block; object-fit: contain; }
       .boot-word { font-size: 34px; font-weight: 800; letter-spacing: -0.03em; }
       .boot-word span { color: #0a0a0a; }
       .boot-tag { margin-top: 6px; font-size: 13px; font-weight: 600; color: #6f7780; }
@@ -39,7 +39,6 @@
           <div class="boot-mark" aria-hidden="true">
             <img src="/assets/logo.png" alt="" />
           </div>
-          <div class="boot-word">Alquran<span>y</span></div>
           <div class="boot-tag">Closer to the Quran, Every Day.</div>
         </div>
       </div>

@@ -9,7 +9,7 @@ dirancang untuk bisa dipakai offline. Dibangun dengan React, TypeScript, Vite,
 dan Capacitor, dengan desain Liquid Glass yang tenang: kaca hanya di lapisan
 navigasi dan kontrol, area baca selalu solid dan kontras tinggi.
 
-Namanya Alqurany sejak 15 Des 2026, logo kubah kuning di atas rehal merah
+Namanya Alqurany sejak 15 Des 2026, logo tulisan alqurany arang dengan q kuning cerah
 dengan bulan bintang di latar putih. Tema Yaff: putih tulang #F7F7F1, hitam #0A0A0A, abu, dan aksen
 khaki sedang #9A8A70, tidak gelap tidak terang. Latar putih tulang
 dengan bentuk organik melengkung khaki dan hitam di pojok pojok,
@@ -804,3 +804,7 @@ Judul sumber tebal, isi di bawahnya, dialog bisa scroll, versi
 dan tombol Tutup tetap. Tulisan Sumber kecil di akhir tiap isi
 Panduan Shalat dihapus karena sudah ada di Tentang Aplikasi,
 isi panduan lain tidak berubah.
+
+## Logo tulisan dan UI krem 17 Des 2026
+
+Logo diganti tulisan saja alqurany huruf kecil tebal modern, huruf arang hitam, huruf q kuning cerah ekor miring pendek, dipotong bersih dari acuan pilihan Yaff. Dipakai di ikon launcher persegi latar krem margin aman, splash, kepala Beranda tanpa nama dobel, Tentang, dan Jajan Admin. Tema gelap huruf jadi krem, q tetap kuning cerah. Beranda mengikuti gambar acuan dengan latar krem hangat gelombang lembut, siluet masjid kanan atas, kartu salat arang aksen kuning cerah, kotak akses cepat pastel hangat. Menu lain aksen diselaraskan, titik tiga kecil hanya Beranda dan navigasi tetap.

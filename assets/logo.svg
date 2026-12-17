@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="200" viewBox="0 0 640 200">
-  <rect width="640" height="200" fill="#ffffff"/>
+  <rect width="640" height="200" fill="#faf6eb"/>
   <text x="320" y="132" text-anchor="middle"
         font-family="'Plus Jakarta Sans', Arial, sans-serif"
         font-size="104" font-weight="800" letter-spacing="-3">
-    <tspan fill="#111111">alquran</tspan><tspan fill="#c9a227">y</tspan>
+    <tspan fill="#29251f">al</tspan><tspan fill="#ffe600">q</tspan><tspan fill="#29251f">urany</tspan>
   </text>
 </svg>
