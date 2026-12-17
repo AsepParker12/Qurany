@@ -1297,6 +1297,34 @@ button.next-prayer-card:active {
 :root[data-theme="dark"] .tj-izhar_halqi { color: #c4b5fd; }
 :root[data-theme="dark"] .tj-maddah_mark { color: #fdba74; }
 :root[data-theme="dark"] .tj-ruku_mark { color: #5eead4; }
+/* Hukum tajwid tambahan */
+.tj-izhar_syafawi { color: #7c3aed; }
+.tj-idghaam_mutamatsilayn { color: #9333ea; }
+.tj-lam_qamariyyah { color: #0369a1; }
+.tj-madd_badal { color: #c2410c; }
+.tj-madd_iwadh { color: #b45309; }
+.tj-madd_lin { color: #a16207; }
+.tj-madd_shilah_qashirah { color: #be185d; }
+.tj-madd_shilah_thawilah { color: #9d174d; }
+.tj-madd_tamkin { color: #86198f; }
+.tj-ra_tafkhim { color: #991b1b; }
+.tj-ra_tarqiq { color: #0e7490; }
+.tj-lam_jalalah_tafkhim { color: #92400e; }
+.tj-lam_jalalah_tarqiq { color: #155e75; }
+:root[data-theme="dark"] .tj-izhar_syafawi { color: #c4b5fd; }
+:root[data-theme="dark"] .tj-idghaam_mutamatsilayn { color: #d8b4fe; }
+:root[data-theme="dark"] .tj-lam_qamariyyah { color: #7dd3fc; }
+:root[data-theme="dark"] .tj-madd_badal { color: #fdba74; }
+:root[data-theme="dark"] .tj-madd_iwadh { color: #fcd34d; }
+:root[data-theme="dark"] .tj-madd_lin { color: #fde047; }
+:root[data-theme="dark"] .tj-madd_shilah_qashirah { color: #f9a8d4; }
+:root[data-theme="dark"] .tj-madd_shilah_thawilah { color: #f472b6; }
+:root[data-theme="dark"] .tj-madd_tamkin { color: #f0abfc; }
+:root[data-theme="dark"] .tj-ra_tafkhim { color: #fca5a5; }
+:root[data-theme="dark"] .tj-ra_tarqiq { color: #67e8f9; }
+:root[data-theme="dark"] .tj-lam_jalalah_tafkhim { color: #fbbf24; }
+:root[data-theme="dark"] .tj-lam_jalalah_tarqiq { color: #a5f3fc; }
+
 
 /* Rombak UI 15 Des 2026 atas daftar Yaff. Animasi transform dan opacity,
    Kurangi Animasi dan Kurangi Transparansi tetap dihormati aturan di atas. */

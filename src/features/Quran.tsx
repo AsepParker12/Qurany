@@ -27,6 +27,7 @@ import {
 } from "../lib/db";
 import {
   applyColorSpans,
+  findAdditionalTajweedSpans,
   findExtraMarkSpans,
   findIzharSpans,
   findSuperscriptAlefSpans,
@@ -1104,13 +1105,18 @@ function Reader({
   const extraSpansOf = useCallback(
     (verse: Verse): ColorSpan[] => {
       const existing = (tajweed?.verses[verse.verse_key] ?? []).map(
-        ([start, end]) => ({ start, end }),
+        ([start, end, ruleIndex]) => ({
+          start,
+          end,
+          rule: tajweed?.rules[ruleIndex] ?? "",
+        }),
       );
       return [
         ...findWaqfSpans(verse.text_uthmani),
         ...findIzharSpans(verse.text_uthmani, existing),
         ...findSuperscriptAlefSpans(verse.text_uthmani, existing),
         ...findExtraMarkSpans(verse.text_uthmani, existing),
+        ...findAdditionalTajweedSpans(verse.text_uthmani, existing),
       ];
     },
     [tajweed],

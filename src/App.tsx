@@ -120,7 +120,7 @@ class PaneBoundary extends Component<
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.42.0";
+const APP_VERSION = "0.43.0";
 
 function LogoMark() {
   return (
@@ -1684,7 +1684,7 @@ export default function App() {
                   <p className="card-text">
                     Alqurany mengutamakan kenyamanan membaca, kemudahan
                     penggunaan, dan keakuratan sumber data dengan dukungan
-                    akses offline untuk fitur yang telah diunduh. Versi{' '}
+                    akses offline untuk bacaan yang terbundel di aplikasi. Versi{' '}
                     {APP_VERSION}.
                   </p>
                   <h4 className="about-source-title">Sumber Data</h4>
@@ -1706,8 +1706,8 @@ export default function App() {
                     <div>
                       <dt>Tajwid</dt>
                       <dd>
-                        Anotasi tajwid dan sistem pewarnaan berdasarkan
-                        pedoman tajwid LPMQ.
+                        Anotasi cpfair/quran-tajweed, warna tanda berhenti
+                        mengikuti pedoman tajwid LPMQ.
                       </dd>
                     </div>
                     <div>
@@ -1882,8 +1882,8 @@ export default function App() {
                 />
               ) : (
                 <p className="card-text">
-                  Koordinat {settings.prayerCity} belum terbaca. Buka menu
-                  Salat, lalu kembali ke sini.
+                  Koordinat {settings.prayerCity} belum terbaca. Pilih
+                  wilayah dulu di menu Salat.
                 </p>
               )}
             </div>
@@ -2662,19 +2662,19 @@ export default function App() {
               <p className="card-text">Sistem mengikuti tema terang atau gelap HP kamu.</p>
             <Toggle
                 label="Navigasi bawah"
-                description="Matikan untuk menyembunyikan navigasi bawah. Menu tetap bisa dibuka dari Akses cepat Beranda, dan tombol Beranda muncul di menu lain."
+                description="Menu tetap bisa dibuka dari Akses cepat Beranda."
                 checked={settings.showBottomNav}
                 onChange={(showBottomNav) => update({ showBottomNav })}
               />
               <Toggle
                 label="Kurangi Transparansi"
-                description="Permukaan kaca dibuat solid supaya teks lebih kontras."
+                description="Latar kaca jadi pekat, teks lebih jelas."
                 checked={settings.reduceTransparency}
                 onChange={(value) => update({ reduceTransparency: value })}
               />
               <Toggle
                 label="Kurangi Animasi"
-                description="Gerakan dan transisi dibuat seminimal mungkin."
+                description="Gerakan layar dikurangi."
                 checked={settings.reduceMotion}
                 onChange={(value) => update({ reduceMotion: value })}
               />
@@ -2745,14 +2745,12 @@ export default function App() {
               </label>
             <Toggle
                 label="Tampilkan arti"
-                description="Matikan untuk membaca huruf Arab saja tanpa terjemahan."
+                description="Matikan untuk membaca Arab saja."
                 checked={settings.showTranslation}
                 onChange={(showTranslation) => update({ showTranslation })}
               />
                             <h3 className="settings-subhead">Murotal</h3>
-              <p className="card-text">
-                Qari murotal, streaming online dari EQuran.id.
-              </p>
+              <p className="card-text">Streaming dari EQuran.id, perlu internet.</p>
               <div className="reciter-list" role="radiogroup" aria-label="Qari murotal">
                 {RECITERS.map((reciter) => (
                   <button
@@ -2770,7 +2768,7 @@ export default function App() {
                             <h3 className="settings-subhead">Tajwid</h3>
               <Toggle
                 label="Tajwid berwarna"
-                description="Warna hukum tajwid di halaman baca, ketuk bagian berwarna untuk penjelasan."
+                description="Ketuk bagian berwarna di ayat untuk penjelasan."
                 checked={settings.tajweedEnabled}
                 onChange={(tajweedEnabled) => update({ tajweedEnabled })}
               />
@@ -2785,8 +2783,8 @@ export default function App() {
               {legendOpen ? (
                 <div className="tajweed-legend">
                   <p className="card-text">
-                    Ketuk nama hukum untuk penjelasan. Di halaman baca, ketuk
-                    langsung bagian berwarna di ayat juga bisa.
+                    Ketuk nama hukum di bawah ini, atau ketuk bagian
+                    berwarna di ayat, untuk melihat penjelasannya.
                   </p>
                   <ul className="legend-list">
                     {Object.entries(TAJWEED_RULE_INFO).map(([rule, info]) => (

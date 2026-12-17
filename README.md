@@ -34,7 +34,12 @@ dibuat oleh `scripts/generate-logo.mjs` saat build.
   lewat EQuran.id API v2, diambil sekali oleh `scripts/fetch-bundle.mjs`.
 - Batas juz dan halaman mushaf: metadata Tanzil Project (CC BY).
 - Tajwid berwarna: anotasi cpfair/quran-tajweed (CC BY 4.0), dipetakan ke
-  teks Kemenag oleh `scripts/build-tajweed.mjs`.
+  teks Kemenag oleh `scripts/build-tajweed.mjs`. Hukum yang tidak ada di
+  data itu, termasuk izhar syafawi, idgham mutamatsilain, alif lam
+  qamariyah, mad badal, iwadh, lin, shilah, tamkin, ra tafkhim tarqiq, dan
+  lam jalalah, ditandai dari huruf dan harakat teks bundel di
+  `src/lib/tajweed.ts`. Warna tanda berhenti mengikuti pedoman tajwid
+  warna LPMQ.
 - Jadwal salat dan tanggal Hijriah: Aladhan, metode Kemenag RI.
 
 Kredit lengkap ada di layar Tentang Aplikasi.

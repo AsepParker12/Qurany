@@ -157,6 +157,71 @@ export const TAJWEED_RULE_INFO: Record<string, TajweedRuleInfo> = {
     explanation:
       "Tanda gelombang di atas huruf ini artinya vokal dipanjangkan lebih dari 2 ketukan. Panjang pastinya mengikuti hukum mad pada kata itu.",
   },
+  izhar_syafawi: {
+    name: "Izhar syafawi",
+    explanation:
+      "Mim mati bertemu huruf selain mim dan ba. Bunyi mim dibaca jelas, tanpa dengung. Contoh: عَلَيْهِمْ غَيْرِ dibaca alaihim ghairi.",
+  },
+  idghaam_mutamatsilayn: {
+    name: "Idgham mutamatsilain",
+    explanation:
+      "Dua huruf yang sama bertemu, huruf pertama mati. Huruf pertama melebur ke huruf kedua. Contoh: بَلْ لَّهُمْ dibaca bal-lahum.",
+  },
+  lam_qamariyyah: {
+    name: "Alif lam qamariyah",
+    explanation:
+      "Alif lam bertemu huruf qamariyah, lam-nya dibaca jelas. Contoh: الْحَمْدُ dibaca al-hamdu.",
+  },
+  madd_badal: {
+    name: "Mad badal",
+    explanation:
+      "Hamzah bertemu huruf mad dalam satu kata. Bunyi panjangnya 2 ketukan. Contoh: اٰمَنَ dibaca aamana.",
+  },
+  madd_iwadh: {
+    name: "Mad iwadh",
+    explanation:
+      "Kalau berhenti di kata bertanwin fathah ini, tanwinnya diganti bunyi a panjang 2 ketukan. Contoh: عَلِيمًا saat berhenti dibaca aliimaa.",
+  },
+  madd_lin: {
+    name: "Mad lin",
+    explanation:
+      "Waw atau ya mati sesudah fathah, lalu berhenti di huruf sesudahnya. Bunyinya dipanjangkan 2, 4, atau 6 ketukan. Contoh: قُرَيْشٍ saat berhenti dibaca quraaisy.",
+  },
+  madd_shilah_qashirah: {
+    name: "Mad shilah qashirah",
+    explanation:
+      "Ha kata ganti berharakat dammah atau kasrah di antara dua huruf berharakat. Bunyi ha dipanjangkan 2 ketukan. Contoh: بِهٖ dibaca bihii.",
+  },
+  madd_shilah_thawilah: {
+    name: "Mad shilah thawilah",
+    explanation:
+      "Ha kata ganti bertemu hamzah di kata berikutnya. Bunyi ha dipanjangkan 4 atau 5 ketukan. Contoh: بِهٖٓ اِلَّا dibaca bihiii illaa.",
+  },
+  madd_tamkin: {
+    name: "Mad tamkin",
+    explanation:
+      "Ya mad bertemu ya bertasydid. Bunyi ya pertama ditegaskan dan dipanjangkan 2 ketukan, jangan sampai hilang. Contoh: النَّبِيّٖنَ dibaca an-nabiyyiina.",
+  },
+  ra_tafkhim: {
+    name: "Ra tafkhim",
+    explanation:
+      "Ra ini dibaca tebal. Ra berharakat fathah atau dammah, dan ra mati sesudah fathah atau dammah, dibaca tebal.",
+  },
+  ra_tarqiq: {
+    name: "Ra tarqiq",
+    explanation:
+      "Ra ini dibaca tipis. Ra berharakat kasrah, dan ra mati sesudah kasrah asli, dibaca tipis.",
+  },
+  lam_jalalah_tafkhim: {
+    name: "Lam jalalah tafkhim",
+    explanation:
+      "Lam pada lafaz Allah ini dibaca tebal karena huruf sebelumnya berharakat fathah atau dammah.",
+  },
+  lam_jalalah_tarqiq: {
+    name: "Lam jalalah tarqiq",
+    explanation:
+      "Lam pada lafaz Allah ini dibaca tipis karena huruf sebelumnya berharakat kasrah. Contoh: بِسْمِ اللّٰهِ dibaca bismillaahi.",
+  },
   ruku_mark: {
     name: "Tanda ruku",
     explanation:
@@ -284,6 +349,8 @@ export interface ColorSpan {
   start: number;
   end: number;
   rule: string;
+  /** Hukum yang lebih khusus menang atas warna umum di tempat sama. */
+  priority?: number;
 }
 
 /** Sama seperti applyTajweedSpans, tetapi span membawa nama hukumnya. */
@@ -291,16 +358,41 @@ export function applyColorSpans(
   text: string,
   spans: ColorSpan[],
 ): TajweedSegment[] {
-  const rules: string[] = [];
-  const indexed: TajweedSpan[] = spans.map((span) => {
-    let index = rules.indexOf(span.rule);
-    if (index < 0) {
-      rules.push(span.rule);
-      index = rules.length - 1;
+  const valid = spans.filter(
+    (span) => span.start >= 0 && span.end > span.start && span.end <= text.length,
+  );
+  if (valid.length === 0) return [{ text, rule: null }];
+  const boundaries = new Set<number>([0, text.length]);
+  for (const span of valid) {
+    boundaries.add(span.start);
+    boundaries.add(span.end);
+  }
+  const points = [...boundaries].sort((a, b) => a - b);
+  const segments: TajweedSegment[] = [];
+  for (let i = 0; i < points.length - 1; i++) {
+    const start = points[i];
+    const end = points[i + 1];
+    if (end <= start) continue;
+    let winner: ColorSpan | null = null;
+    for (const span of valid) {
+      if (span.start > start || span.end < end) continue;
+      if (
+        !winner ||
+        (span.priority ?? 0) > (winner.priority ?? 0) ||
+        ((span.priority ?? 0) === (winner.priority ?? 0) &&
+          (span.start > winner.start ||
+            (span.start === winner.start && span.end < winner.end)))
+      ) {
+        winner = span;
+      }
     }
-    return [span.start, span.end, index];
-  });
-  return applyTajweedSpans(text, indexed, rules);
+    const rule = winner?.rule ?? null;
+    const piece = text.slice(start, end);
+    const previous = segments[segments.length - 1];
+    if (previous && previous.rule === rule) previous.text += piece;
+    else segments.push({ text: piece, rule });
+  }
+  return segments;
 }
 
 // Tanda waqaf yang sudah tertulis di teks Kemenag bundel, diwarnai per
@@ -343,6 +435,7 @@ interface LetterUnit {
   start: number;
   end: number;
   marks: string[];
+  word: number;
 }
 
 // Pecah teks jadi huruf beserta tanda bacanya. Spasi dan tanda waqaf
@@ -351,8 +444,10 @@ interface LetterUnit {
 function letterUnits(text: string): LetterUnit[] {
   const units: LetterUnit[] = [];
   let i = 0;
+  let word = 0;
   while (i < text.length) {
     const char = text[i];
+    if (char === " ") word++;
     if (/\p{L}/u.test(char)) {
       let end = i + 1;
       const marks: string[] = [];
@@ -362,7 +457,7 @@ function letterUnits(text: string): LetterUnit[] {
         }
         end++;
       }
-      units.push({ letter: char, start: i, end, marks });
+      units.push({ letter: char, start: i, end, marks, word });
       i = end;
     } else {
       i++;
@@ -419,7 +514,7 @@ export function findIzharSpans(
 }
 
 export const IZHAR_NOTE =
-  "Warna tanda berhenti mengikuti pedoman tajwid warna LPMQ. Izhar halqi ikut diwarnai sebagai tambahan supaya gampang dikenali.";
+  "Warna tanda berhenti mengikuti pedoman tajwid warna LPMQ.";
 
 /**
  * Alif kecil tegak (U+0670) adalah tanda mad asli dua harakat dari
@@ -479,6 +574,264 @@ export function findExtraMarkSpans(
       (span) => span.start <= i && i < span.end,
     );
     if (!covered) spans.push({ start: i, end: i + 1, rule });
+  }
+  return spans;
+}
+
+// Hukum tambahan yang ditandai dari teks bundel sendiri, seperti izhar
+// halqi di atas. Aturannya dari huruf dan harakat yang tertulis:
+// - Izhar syafawi: mim sukun, huruf bunyi berikutnya bukan mim atau ba.
+//   Hamzah washal dilewati karena tidak dibunyikan saat disambung.
+// - Idgham mutamatsilain: dua huruf sama, pertama sukun, kedua
+//   berharakat. Nun dan mim dilewati karena sudah ada hukum khususnya,
+//   huruf mad dilewati karena itu wilayah mad tamkin dan sejenisnya.
+// - Alif lam qamariyah: lam sukun sesudah alif hamzah washal yang
+//   ditandai data cpfair, huruf berikutnya huruf qamariyah. Tanpa tanda
+//   washal itu alif lam bisa huruf asal kata, jadi tidak ditebak.
+// - Mad badal: hamzah bertemu huruf mad sakinah dalam satu kata, atau
+//   alif bertanda tegak yang memang hamzah bertemu mad, atau آ.
+// - Mad iwadh dan mad lin hanya di tempat berhenti yang jelas: akhir
+//   ayat atau tepat sebelum tanda waqaf. Di tengah bacaan sambung
+//   keduanya tidak berlaku, jadi tidak diwarnai di sana.
+// - Mad shilah dari tanda kecil pada ha kata ganti: dammah terbalik
+//   atau alif kecil bawah. Ada tanda maddah berarti thawilah, tanpa
+//   maddah qashirah.
+// - Mad tamkin: ya bertasydid bertanda alif kecil bawah, atau ya
+//   bertasydid kasrah bertemu ya sukun.
+// - Ra tafkhim dan tarqiq dari harakat ra sendiri, atau harakat
+//   sebelumnya bila ra sukun atau ra di akhir ayat yang berhenti.
+//   Ra sukun sesudah kasrah bertemu huruf isti'la dibaca tafkhim.
+// - Lam jalalah: lam bertasydid bertanda tegak sebelum ha pada lafaz
+//   Allah, tebal atau tipis mengikuti harakat huruf sebelumnya.
+// Yang ragu tidak diwarnai. Span diberi priority supaya hukum khusus
+// ini menang atas warna umum, misalnya mad badal atas mad asli.
+const FATHA = "\u064e";
+const KASRA = "\u0650";
+const DAMMA = "\u064f";
+const SHADDA = "\u0651";
+const SUPERSCRIPT_ALEF = "\u0670";
+const QAMARIYYAH = new Set([..."ءبغحجكوخف عقيمه".replace(" ", "")]);
+const ISTILA = new Set([..."خصضغطقظ"]);
+
+type Vowel = "a" | "i" | "u" | "an" | "in" | "un";
+
+function vowelOf(unit: LetterUnit): Vowel | null {
+  if (unit.marks.includes(FATHA)) return "a";
+  if (unit.marks.includes(KASRA)) return "i";
+  if (unit.marks.includes(DAMMA)) return "u";
+  if (unit.marks.includes("\u064b")) return "an";
+  if (unit.marks.includes("\u064d")) return "in";
+  if (unit.marks.includes("\u064c")) return "un";
+  return null;
+}
+
+function isHamzah(unit: LetterUnit): boolean {
+  return (
+    "ءأإؤئ".includes(unit.letter) ||
+    unit.marks.includes("\u0654") ||
+    unit.marks.includes("\u0655")
+  );
+}
+
+export function findAdditionalTajweedSpans(
+  text: string,
+  existing: ColorSpan[] = [],
+): ColorSpan[] {
+  const units = letterUnits(text);
+  const spans: ColorSpan[] = [];
+  const add = (start: number, end: number, rule: string, priority = 2) => {
+    spans.push({ start, end, rule, priority });
+  };
+  const hasRule = (rule: string, unit: LetterUnit) =>
+    existing.some(
+      (span) =>
+        span.rule === rule && span.start < unit.end && unit.start < span.end,
+    );
+  const previousVowel = (index: number): Vowel | null => {
+    for (let i = index - 1; i >= 0; i--) {
+      const vowel = vowelOf(units[i]);
+      if (vowel) return vowel;
+    }
+    return null;
+  };
+  const atStop = (lastUnit: LetterUnit, nextIndex: number): boolean => {
+    if (nextIndex >= units.length) return true;
+    if (units[nextIndex].word === lastUnit.word) return false;
+    const tail = text.slice(lastUnit.end, lastUnit.end + 4);
+    return [...tail].some((char) => WAQF_MARKS[char]);
+  };
+
+  for (let index = 0; index < units.length; index++) {
+    const unit = units[index];
+    const next = units[index + 1];
+    const prev = units[index - 1];
+
+    // Izhar syafawi.
+    if (unit.letter === "م" && unit.marks.includes(SUKUN) && next) {
+      let sounded = next;
+      if (
+        sounded.letter === "ا" &&
+        hasRule("hamzat_wasl", sounded) &&
+        units[index + 2]
+      ) {
+        sounded = units[index + 2];
+      }
+      if (sounded.letter !== "م" && sounded.letter !== "ب") {
+        add(unit.start, unit.end, "izhar_syafawi");
+      }
+    }
+
+    // Idgham mutamatsilain.
+    if (
+      next &&
+      unit.letter === next.letter &&
+      unit.marks.includes(SUKUN) &&
+      vowelOf(next) &&
+      !"نميوا ى".includes(unit.letter)
+    ) {
+      add(unit.start, unit.end, "idghaam_mutamatsilayn", 3);
+    }
+
+    // Alif lam qamariyah.
+    if (
+      unit.letter === "ل" &&
+      unit.marks.includes(SUKUN) &&
+      prev?.letter === "ا" &&
+      prev.word === unit.word &&
+      hasRule("hamzat_wasl", prev) &&
+      next?.word === unit.word &&
+      QAMARIYYAH.has(next.letter)
+    ) {
+      add(unit.start, unit.end, "lam_qamariyyah");
+    }
+
+    // Mad badal.
+    if (unit.letter === "آ") {
+      add(unit.start, unit.end, "madd_badal");
+    } else if (
+      unit.letter === "ا" &&
+      unit.marks.includes(SUPERSCRIPT_ALEF)
+    ) {
+      add(unit.start, unit.end, "madd_badal");
+    } else if (isHamzah(unit) && next?.word === unit.word) {
+      const vowel = vowelOf(unit);
+      const madd =
+        (vowel === "a" &&
+          (next.letter === "ا" || next.letter === "ى") &&
+          !vowelOf(next)) ||
+        (vowel === "u" &&
+          next.letter === "و" &&
+          next.marks.includes(SUKUN)) ||
+        (vowel === "i" &&
+          next.letter === "ي" &&
+          next.marks.includes(SUKUN));
+      if (madd) add(next.start, next.end, "madd_badal");
+    }
+
+    // Mad iwadh, hanya di tempat berhenti yang jelas.
+    if (unit.marks.includes("\u064b") && unit.letter !== "ة") {
+      let last = unit;
+      let nextIndex = index + 1;
+      while (
+        units[nextIndex]?.letter === "ا" &&
+        !vowelOf(units[nextIndex]) &&
+        units[nextIndex].word === unit.word
+      ) {
+        last = units[nextIndex];
+        nextIndex++;
+      }
+      if (atStop(last, nextIndex)) {
+        add(unit.start, last.end, "madd_iwadh");
+      }
+    }
+
+    // Mad lin, hanya di tempat berhenti yang jelas.
+    if (
+      (unit.letter === "و" || unit.letter === "ي") &&
+      unit.marks.includes(SUKUN) &&
+      prev &&
+      vowelOf(prev) === "a" &&
+      next?.word === unit.word &&
+      atStop(next, index + 2)
+    ) {
+      add(unit.start, unit.end, "madd_lin");
+    }
+
+    // Mad shilah qashirah dan thawilah.
+    if (
+      unit.letter === "ه" &&
+      (unit.marks.includes("\u0657") || unit.marks.includes("\u0656"))
+    ) {
+      const thawilah =
+        unit.marks.includes("\u0653") || unit.marks.includes("\u06e4");
+      add(
+        unit.start,
+        unit.end,
+        thawilah ? "madd_shilah_thawilah" : "madd_shilah_qashirah",
+      );
+    }
+
+    // Mad tamkin.
+    if (
+      unit.letter === "ي" &&
+      unit.marks.includes(SHADDA) &&
+      unit.marks.includes("\u0656")
+    ) {
+      add(unit.start, unit.end, "madd_tamkin");
+    } else if (
+      unit.letter === "ي" &&
+      unit.marks.includes(SHADDA) &&
+      vowelOf(unit) === "i" &&
+      next?.letter === "ي" &&
+      next.marks.includes(SUKUN)
+    ) {
+      add(unit.start, next.end, "madd_tamkin");
+    }
+
+    // Ra tafkhim dan tarqiq.
+    if (unit.letter === "ر") {
+      const vowel = vowelOf(unit);
+      const final = index === units.length - 1;
+      if (unit.marks.includes(SUPERSCRIPT_ALEF)) {
+        // Ra bertanda tegak dibaca raa, fathah panjang, jadi tebal.
+        add(unit.start, unit.end, "ra_tafkhim");
+      } else if (!final && (vowel === "a" || vowel === "u" || vowel === "an" || vowel === "un")) {
+        add(unit.start, unit.end, "ra_tafkhim");
+      } else if (!final && (vowel === "i" || vowel === "in")) {
+        add(unit.start, unit.end, "ra_tarqiq");
+      } else if (unit.marks.includes(SUKUN) || final) {
+        const before = previousVowel(index);
+        if (before === "a" || before === "u" || before === "an" || before === "un") {
+          add(unit.start, unit.end, "ra_tafkhim");
+        } else if (before === "i" || before === "in") {
+          const waslKasrah =
+            prev?.letter === "ا" &&
+            vowelOf(prev) === "i" &&
+            units[index - 2]?.word !== unit.word;
+          if (waslKasrah || (next && ISTILA.has(next.letter) && !final)) {
+            add(unit.start, unit.end, "ra_tafkhim");
+          } else {
+            add(unit.start, unit.end, "ra_tarqiq");
+          }
+        }
+      }
+    }
+
+    // Lam jalalah tafkhim dan tarqiq.
+    if (
+      unit.letter === "ل" &&
+      unit.marks.includes(SHADDA) &&
+      unit.marks.includes(SUPERSCRIPT_ALEF) &&
+      next?.letter === "ه"
+    ) {
+      const before = previousVowel(index);
+      if (before === "i" || before === "in") {
+        add(unit.start, unit.end, "lam_jalalah_tarqiq");
+      } else {
+        // Fathah, dammah, atau awal ayat: dibaca tebal.
+        add(unit.start, unit.end, "lam_jalalah_tafkhim");
+      }
+    }
   }
   return spans;
 }

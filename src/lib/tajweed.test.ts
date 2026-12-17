@@ -5,6 +5,7 @@ import {
   applyColorSpans,
   applyTajweedSpans,
   buildLegend,
+  findAdditionalTajweedSpans,
   findExtraMarkSpans,
   findIzharSpans,
   findSuperscriptAlefSpans,
@@ -178,9 +179,9 @@ describe("warna izhar ekstra", () => {
     expect(spans.some((span) => span.rule === "izhar_halqi")).toBe(true);
   });
 
-  it("mim sukun tidak diwarnai, itu bacaan normal", () => {
-    // Al-Fatihah 1:2, mim sukun bertemu dal. Tidak diwarnai; yang
-    // istimewa hanya ketemu mim atau ba, dari data cpfair.
+  it("mim sukun bukan izhar halqi", () => {
+    // Al-Fatihah 1:2, mim sukun bertemu dal itu izhar syafawi,
+    // ditandai findAdditionalTajweedSpans, bukan di sini.
     expect(findIzharSpans(verseText.get("1:2")!)).toEqual([]);
   });
 
@@ -306,13 +307,105 @@ describe("tanda maddah, mad kecil, dan tanda ruku", () => {
   });
 });
 
-describe("legenda tajwid tanpa mim mati", () => {
-  it("tidak ada entri mim mati atau izhar syafawi, idgham mimi dan ikhfa syafawi tetap", () => {
+describe("hukum tajwid tambahan dari teks bundel", () => {
+  const existingOf = (key: string) =>
+    (tajweed.verses[key] ?? []).map(([start, end, ruleIndex]) => ({
+      start,
+      end,
+      rule: tajweed.rules[ruleIndex],
+    }));
+  const rulesOf = (key: string) =>
+    findAdditionalTajweedSpans(verseText.get(key)!, existingOf(key)).map(
+      (span) => span.rule,
+    );
+
+  it("contoh ayat nyata untuk tiap hukum baru", () => {
+    expect(rulesOf("1:7")).toContain("izhar_syafawi");
+    expect(rulesOf("2:16")).toContain("idghaam_mutamatsilayn");
+    expect(rulesOf("1:2")).toContain("lam_qamariyyah");
+    expect(rulesOf("2:8")).toContain("madd_badal");
+    expect(rulesOf("4:1")).toContain("madd_iwadh");
+    expect(rulesOf("106:1")).toContain("madd_lin");
+    expect(rulesOf("2:22")).toContain("madd_shilah_qashirah");
+    expect(rulesOf("2:26")).toContain("madd_shilah_thawilah");
+    expect(rulesOf("2:61")).toContain("madd_tamkin");
+    expect(rulesOf("1:1")).toContain("ra_tafkhim");
+    expect(rulesOf("1:7")).toContain("ra_tarqiq");
+    expect(rulesOf("2:7")).toContain("lam_jalalah_tafkhim");
+    expect(rulesOf("1:1")).toContain("lam_jalalah_tarqiq");
+  });
+
+  it("jumlah tiap hukum di seluruh bundel tercatat", () => {
+    const counts = new Map<string, number>();
+    for (const [key, text] of verseText) {
+      for (const span of findAdditionalTajweedSpans(text, existingOf(key))) {
+        counts.set(span.rule, (counts.get(span.rule) ?? 0) + 1);
+        expect(span.start).toBeGreaterThanOrEqual(0);
+        expect(span.end).toBeLessThanOrEqual(text.length);
+      }
+      const joined = applyColorSpans(
+        text,
+        findAdditionalTajweedSpans(text, existingOf(key)),
+      )
+        .map((segment) => segment.text)
+        .join("");
+      expect(joined).toBe(text);
+    }
+    expect(Object.fromEntries(counts)).toEqual({
+      izhar_syafawi: 6160,
+      idghaam_mutamatsilayn: 124,
+      lam_qamariyyah: 4075,
+      madd_badal: 1750,
+      madd_iwadh: 1118,
+      madd_lin: 68,
+      madd_shilah_qashirah: 1936,
+      madd_shilah_thawilah: 243,
+      madd_tamkin: 22,
+      ra_tafkhim: 9620,
+      ra_tarqiq: 2782,
+      lam_jalalah_tafkhim: 1992,
+      lam_jalalah_tarqiq: 712,
+    });
+  });
+
+  it("hukum khusus menang atas warna umum di tempat sama", () => {
+    const segments = applyColorSpans("abcd", [
+      { start: 0, end: 4, rule: "madd_2" },
+      { start: 1, end: 3, rule: "madd_badal", priority: 2 },
+    ]);
+    expect(segments).toEqual([
+      { text: "a", rule: "madd_2" },
+      { text: "bc", rule: "madd_badal" },
+      { text: "d", rule: "madd_2" },
+    ]);
+  });
+});
+
+describe("legenda tajwid", () => {
+  it("hukum baru masuk legenda, tanpa entri mim mati", () => {
     const names = Object.values(TAJWEED_RULE_INFO).map((info) => info.name);
     expect(names).not.toContain("Mim mati");
-    expect(names).not.toContain("Izhar syafawi");
-    expect(names).toContain("Idgham mimi");
-    expect(names).toContain("Ikhfa syafawi");
-    expect(IZHAR_NOTE).not.toContain("Mim mati");
+    for (const name of [
+      "Izhar syafawi",
+      "Idgham mutamatsilain",
+      "Alif lam qamariyah",
+      "Mad badal",
+      "Mad iwadh",
+      "Mad lin",
+      "Mad shilah qashirah",
+      "Mad shilah thawilah",
+      "Mad tamkin",
+      "Ra tafkhim",
+      "Ra tarqiq",
+      "Lam jalalah tafkhim",
+      "Lam jalalah tarqiq",
+      "Idgham mimi",
+      "Ikhfa syafawi",
+    ]) {
+      expect(names).toContain(name);
+    }
+    expect(IZHAR_NOTE).toBe(
+      "Warna tanda berhenti mengikuti pedoman tajwid warna LPMQ.",
+    );
   });
 });
