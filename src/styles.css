@@ -6813,3 +6813,33 @@ textarea {
   background: #e8bd67;
   color: #173d63;
 }
+
+/* Tentang Alqurany khusus web, tulisan kecil di tengah bawah
+   akses cepat Beranda sebelum navigasi. Di APK tidak tampil
+   karena sudah ada titik tiga. Ringkas supaya Beranda tetap
+   satu layar. */
+.web-about-link {
+  align-self: center;
+  min-height: 36px;
+  margin-top: -3px;
+  padding: 6px 14px;
+  border: 0;
+  background: transparent;
+  color: #41576e;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.web-about-link:active {
+  color: #173d63;
+}
+:root[data-theme="dark"] .web-about-link {
+  color: #c3d2e2;
+}
+:root[data-theme="dark"] .web-about-link:active {
+  color: #e8bd67;
+}

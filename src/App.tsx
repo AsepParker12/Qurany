@@ -2087,6 +2087,16 @@ export default function App() {
               </button>
             </div>
 
+            {!Capacitor.isNativePlatform() ? (
+              <button
+                type="button"
+                className="web-about-link"
+                onClick={() => setAboutOpen(true)}
+              >
+                Tentang Alqurany
+              </button>
+            ) : null}
+
             {continueOpen ? (
               <div
                 className={`dialog-backdrop${continueClosing ? " dialog-closing" : ""}`}

@@ -125,4 +125,8 @@ Beranda, Al-Qur'an, Salat, Pengaturan utuh terbaca di web dan
 Android. Versi web ada tombol Unduh aplikasi di kanan atas Beranda,
 membuka rilis APK terbaru di tab baru, tidak tampil di Android.
 Titik tiga Beranda hanya tampil di APK Android, di versi web
-dihilangkan.
+dihilangkan. Khusus web, di bawah kotak akses cepat Beranda ada
+tulisan kecil Tentang Alqurany di tengah sebelum navigasi, ketuk
+membuka dialog Tentang yang sama seperti aplikasi berisi sumber
+data, ikut bahasa Indonesia dan English. Di APK tulisan itu tidak
+tampil karena Tentang sudah ada di titik tiga.
