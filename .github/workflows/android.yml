@@ -75,23 +75,23 @@ jobs:
         run: gradle assembleDebug --stacktrace
 
       - name: Siapkan APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk qurany-1.47-debug.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk qurany-1.48-debug.apk
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: qurany-1.47-debug
-          path: qurany-1.47-debug.apk
+          name: qurany-1.48-debug
+          path: qurany-1.48-debug.apk
 
-      - name: Terbitkan ke Release v1.47-debug
+      - name: Terbitkan ke Release v1.48-debug
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view v1.47-debug >/dev/null 2>&1; then
-            gh release upload v1.47-debug qurany-1.47-debug.apk --clobber
+          if gh release view v1.48-debug >/dev/null 2>&1; then
+            gh release upload v1.48-debug qurany-1.48-debug.apk --clobber
           else
-            gh release create v1.47-debug qurany-1.47-debug.apk \
+            gh release create v1.48-debug qurany-1.48-debug.apk \
               --prerelease \
-              --title "Alqurany 1.47 (APK debug)" \
-              --notes "APK debug 1.47: versi web, tulisan lokasi dibenarkan."
+              --title "Alqurany 1.48 (APK debug)" \
+              --notes "APK debug 1.48: peringatan update versi dua angka."
           fi
