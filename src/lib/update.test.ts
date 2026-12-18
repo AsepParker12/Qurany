@@ -14,6 +14,52 @@ describe("cek update", () => {
     expect(isNewerVersion("v1.0.0", "0.37.0")).toBe(true);
   });
 
+  it("versi dua angka terbaca dan tampil apa adanya", () => {
+    expect(isNewerVersion("v1.47-debug", "0.47.0")).toBe(true);
+    expect(isNewerVersion("v1.47-debug", "1.47")).toBe(false);
+    expect(isNewerVersion("v1.47-debug", "1.47.0")).toBe(false);
+    expect(isNewerVersion("v1.48-debug", "1.47")).toBe(true);
+    expect(isNewerVersion("v0.47.0-debug", "1.47")).toBe(false);
+
+    const info = updateFromRelease(
+      {
+        tag_name: "v1.47-debug",
+        html_url: "https://github.com/AsepParker12/Qurany/releases/tag/v1.47-debug",
+        assets: [
+          {
+            name: "qurany-1.47-debug.apk",
+            browser_download_url:
+              "https://github.com/AsepParker12/Qurany/releases/download/v1.47-debug/qurany-1.47-debug.apk",
+          },
+        ],
+      },
+      "0.47.0",
+    );
+    expect(info?.version).toBe("1.47");
+    expect(info?.url).toContain("qurany-1.47-debug.apk");
+    expect(
+      updateFromReleases(
+        [
+          {
+            tag_name: "v1.47-debug",
+            draft: false,
+            prerelease: true,
+            html_url: "https://github.com/AsepParker12/Qurany/releases/tag/v1.47-debug",
+            assets: [],
+          },
+          {
+            tag_name: "v0.47.0-debug",
+            draft: false,
+            prerelease: true,
+            html_url: "https://github.com/AsepParker12/Qurany/releases/tag/v0.47.0-debug",
+            assets: [],
+          },
+        ],
+        "0.47.0",
+      )?.version,
+    ).toBe("1.47");
+  });
+
   it("ambil link APK rilis terbaru", () => {
     const info = updateFromRelease(
       {

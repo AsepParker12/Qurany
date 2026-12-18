@@ -129,7 +129,7 @@ class PaneBoundary extends Component<
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "1.47";
+const APP_VERSION = "1.48";
 
 function LogoMark() {
   return (

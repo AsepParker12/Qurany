@@ -5,10 +5,14 @@ export interface UpdateInfo {
   url: string;
 }
 
+// Versi boleh dua angka (1.47) atau tiga angka (0.47.0). Panjang
+// hasil dibiarkan apa adanya supaya tampilan tetap 1.47, bukan 1.47.0.
 export function parseVersion(value: string): number[] | null {
-  const match = value.trim().match(/^v?(\d+)\.(\d+)\.(\d+)/);
+  const match = value.trim().match(/^v?(\d+)\.(\d+)(?:\.(\d+))?/);
   if (!match) return null;
-  return [Number(match[1]), Number(match[2]), Number(match[3])];
+  const parts = [Number(match[1]), Number(match[2])];
+  if (match[3] !== undefined) parts.push(Number(match[3]));
+  return parts;
 }
 
 export function isNewerVersion(latest: string, current: string): boolean {
@@ -16,7 +20,9 @@ export function isNewerVersion(latest: string, current: string): boolean {
   const b = parseVersion(current);
   if (!a || !b) return false;
   for (let i = 0; i < 3; i += 1) {
-    if (a[i] !== b[i]) return a[i] > b[i];
+    const latestPart = a[i] ?? 0;
+    const currentPart = b[i] ?? 0;
+    if (latestPart !== currentPart) return latestPart > currentPart;
   }
   return false;
 }
