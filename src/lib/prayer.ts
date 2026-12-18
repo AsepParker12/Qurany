@@ -120,7 +120,7 @@ export function parsePrayerDay(
 ): PrayerDay {
   const timings = payload.data?.timings;
   if (!timings) {
-    throw new Error("Aladhan tidak mengirim jadwal. Cek nama kota dan koneksimu.");
+    throw new Error("Aladhan tidak mengirim jadwal. Cek wilayah dan koneksimu.");
   }
   const times: PrayerTime[] = [];
   for (const item of ORDER) {
@@ -295,7 +295,7 @@ export async function fetchPrayerDay(
   const cleanCity = city.trim();
   const cleanCountry = country.trim() || "Indonesia";
   if (!cleanCity) {
-    throw new Error("Isi nama kota dulu di menu Salat.");
+    throw new Error("Pilih wilayah dulu di menu Salat.");
   }
   if (!force) {
     const cached = readCache(cleanCity, cleanCountry, date);

@@ -54,6 +54,25 @@ describe("translateUiText", () => {
     );
   });
 
+  it("pesan lokasi mengarah ke ikon pin, bukan manual di bawah", () => {
+    expect(
+      translateUiText(
+        "Izin lokasi ditolak. Ketuk ikon pin untuk pilih wilayah.",
+      ),
+    ).toBe(
+      "Location permission denied. Tap the pin icon to choose your region.",
+    );
+    expect(translateUiText("Unduh aplikasi")).toBe("Download app");
+    expect(translateUiText("Pilih wilayah dulu.")).toBe(
+      "Choose your region first.",
+    );
+    expect(
+      translateUiText(
+        "Jadwal belum tampil. Ketuk ikon lokasi saya, atau ikon pin untuk pilih wilayah.",
+      ),
+    ).toContain("pin icon");
+  });
+
   it("nama surah dan teks yang tidak dikenal tidak diubah", () => {
     expect(translateUiText("Al-Baqarah")).toBe("Al-Baqarah");
     expect(SURAH_MEANING_EN).toHaveLength(114);

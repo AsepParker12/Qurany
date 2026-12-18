@@ -114,3 +114,14 @@ npm run test
 - `android/`: proyek Android Capacitor.
 
 Notifikasi update: aplikasi Android mengecek daftar rilis GitHub sekali saat dibuka, termasuk rilis prerelease, dan menampilkan dialog Unduh update bila ada versi lebih baru. Versi web tidak menampilkan dialog itu.
+
+Pesan lokasi mengarahkan ke ikon pin di atas untuk pilih wilayah,
+bukan isi manual di bawah. Kartu salat Beranda saat wilayah belum
+dipilih menulis "Pilih wilayah dulu." dan pilnya dibatasi supaya
+tidak masuk ke bawah tombol panah emas. Kartu Jadwal Shalat saat
+jadwal belum tampil ringkas setinggi isinya.
+Navigasi bawah memakai tinggi viewport kecil (100svh) supaya label
+Beranda, Al-Qur'an, Salat, Pengaturan utuh terbaca di web dan
+Android. Versi web ada tombol Unduh aplikasi di kanan atas Beranda
+dekat titik tiga, membuka rilis APK terbaru di tab baru, tidak
+tampil di Android.

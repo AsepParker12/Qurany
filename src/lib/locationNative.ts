@@ -24,15 +24,15 @@ const nativePlugin = registerPlugin<LocationPlugin>("Location");
 export function locationErrorMessage(code: string | undefined): string {
   switch (code) {
     case "PERMISSION_DENIED":
-      return "Izin lokasi ditolak. Isi wilayah manual di bawah.";
+      return "Izin lokasi ditolak. Ketuk ikon pin untuk pilih wilayah.";
     case "LOCATION_OFF":
-      return "Lokasi HP mati. Nyalakan lokasi, atau isi manual.";
+      return "Lokasi HP mati. Nyalakan lokasi, atau ketuk ikon pin untuk pilih wilayah.";
     case "NO_PROVIDER":
-      return "Tidak ada provider lokasi yang menyala. Nyalakan lokasi, atau isi manual.";
+      return "Tidak ada provider lokasi yang menyala. Nyalakan lokasi, atau ketuk ikon pin untuk pilih wilayah.";
     case "TIMEOUT":
-      return "Lokasi tidak terbaca dalam 30 detik. Coba di luar ruangan, atau isi manual.";
+      return "Lokasi tidak terbaca dalam 30 detik. Coba di luar ruangan, atau ketuk ikon pin untuk pilih wilayah.";
     default:
-      return "Lokasi tidak terbaca. Coba lagi, atau isi manual.";
+      return "Lokasi tidak terbaca. Coba lagi, atau ketuk ikon pin untuk pilih wilayah.";
   }
 }
 

@@ -130,9 +130,9 @@ const TEXT: Record<string, string> = {
   Berhenti: "Stop", Jeda: "Pause", "Jeda murotal": "Pause recitation",
   "Terjemahan ayat ini tidak ada di data bundel.": "This verse's translation is not in the bundled data.",
   "Tutup penjelasan tajwid": "Close tajweed explanation",
-  "Jadwal belum tersedia. Ketuk untuk mengatur kota.": "Schedule not available yet. Tap to set your city.",
-  "Jadwal belum tampil. Pakai ikon lokasi saya, atau ikon pin untuk pilih negara dan isi wilayah manual.":
-    "No schedule yet. Use the my-location icon, or the pin icon to choose a country and enter your region manually.",
+  "Jadwal belum tersedia. Ketuk untuk pilih wilayah.": "Schedule not available yet. Tap to choose your region.",
+  "Jadwal belum tampil. Ketuk ikon lokasi saya, atau ikon pin untuk pilih wilayah.":
+    "No schedule yet. Tap the my-location icon, or the pin icon to choose your region.",
   "Buka jadwal salat lengkap": "Open full prayer times", "Jadwal bulanan": "Monthly schedule",
   "Jadwal Bulanan": "Monthly Schedule", "Memuat jadwal dari Aladhan...": "Loading schedule from Aladhan...",
   "Memuat jadwal bulanan...": "Loading monthly schedule...", "Bulan Depan ›": "Next Month ›",
@@ -191,18 +191,18 @@ const TEXT: Record<string, string> = {
     "Worship guide material based on references from the Indonesian Ministry of Religious Affairs and MUI.",
   "Tautan menuju situs resmi lembaga sosial dan kemanusiaan.":
     "Links go to the official sites of social and humanitarian institutions.",
-  "Aladhan tidak mengirim jadwal. Cek nama kota dan koneksimu.":
-    "Aladhan did not send a schedule. Check the city name and your connection.",
+  "Aladhan tidak mengirim jadwal. Cek wilayah dan koneksimu.":
+    "Aladhan did not send a schedule. Check your region and your connection.",
   "Aladhan tidak mengirim jadwal bulanan.": "Aladhan did not send the monthly schedule.",
   "Jadwal salat gagal dimuat.": "Prayer times failed to load.",
   "Jadwal bulanan gagal dimuat.": "Monthly schedule failed to load.",
   "Isi nama wilayah dulu.": "Enter a region name first.",
-  "Isi nama kota dulu di menu Salat.": "Enter a city name in the Prayer menu first.",
-  "Pilih lokasi saya atau isi wilayah manual dulu.": "Use my location or enter your region manually first.",
+  "Pilih wilayah dulu.": "Choose your region first.",
+  "Unduh aplikasi": "Download app",
   "Lokasi saya": "My location", "Meminta izin lokasi...": "Requesting location permission...",
   "Mencari lokasi...": "Finding location...",
-  "Izin lokasi ditolak. Isi wilayah manual di bawah.": "Location permission denied. Enter your region manually below.",
-  "Lokasi tidak terbaca. Coba lagi, atau isi manual.": "Location could not be read. Try again, or enter it manually.",
+  "Izin lokasi ditolak. Ketuk ikon pin untuk pilih wilayah.": "Location permission denied. Tap the pin icon to choose your region.",
+  "Lokasi tidak terbaca. Coba lagi, atau ketuk ikon pin untuk pilih wilayah.": "Location could not be read. Try again, or tap the pin icon to choose your region.",
   "Data negara gagal dimuat. Isi wilayah manual di bawah ini.":
     "Country data failed to load. Enter your region manually below.",
   "Audio gagal diputar. Murotal streaming dari EQuran.id, jadi perlu internet.":
@@ -246,9 +246,9 @@ const TEXT: Record<string, string> = {
   "Batas juz tidak terbaca dari data": "Juz boundaries could not be read from the data",
   "Halaman gagal dimuat dari data lokal.": "Page failed to load from local data.",
   "Ayat gagal dimuat dari data lokal.": "Verses failed to load from local data.",
-  "Lokasi HP mati. Nyalakan lokasi, atau isi manual.": "Phone location is off. Turn location on, or enter it manually.",
-  "Tidak ada provider lokasi yang menyala. Nyalakan lokasi, atau isi manual.": "No location provider is on. Turn location on, or enter it manually.",
-  "Lokasi tidak terbaca dalam 30 detik. Coba di luar ruangan, atau isi manual.": "Location could not be read within 30 seconds. Try outdoors, or enter it manually.",
+  "Lokasi HP mati. Nyalakan lokasi, atau ketuk ikon pin untuk pilih wilayah.": "Phone location is off. Turn location on, or tap the pin icon to choose your region.",
+  "Tidak ada provider lokasi yang menyala. Nyalakan lokasi, atau ketuk ikon pin untuk pilih wilayah.": "No location provider is on. Turn location on, or tap the pin icon to choose your region.",
+  "Lokasi tidak terbaca dalam 30 detik. Coba di luar ruangan, atau ketuk ikon pin untuk pilih wilayah.": "Location could not be read within 30 seconds. Try outdoors, or tap the pin icon to choose your region.",
 };
 
 const PATTERNS: [RegExp, (...groups: string[]) => string][] = [

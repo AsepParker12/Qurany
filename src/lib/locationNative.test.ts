@@ -3,8 +3,8 @@ import { locationErrorMessage } from "./locationNative";
 
 describe("locationErrorMessage", () => {
   it("izin ditolak pesannya jelas dan singkat", () => {
-    expect(locationErrorMessage("PERMISSION_DENIED")).toContain(
-      "Izin lokasi ditolak",
+    expect(locationErrorMessage("PERMISSION_DENIED")).toBe(
+      "Izin lokasi ditolak. Ketuk ikon pin untuk pilih wilayah.",
     );
   });
 
@@ -19,5 +19,7 @@ describe("locationErrorMessage", () => {
 
   it("kode lain atau kosong jadi pesan umum", () => {
     expect(locationErrorMessage(undefined)).toContain("tidak terbaca");
+    expect(locationErrorMessage(undefined)).toContain("ikon pin");
+    expect(locationErrorMessage("TIMEOUT")).not.toContain("di bawah");
   });
 });

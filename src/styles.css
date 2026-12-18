@@ -6727,3 +6727,89 @@ textarea {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+
+/* Koreksi web 18 Des 2026 dari screenshot Yaff. */
+
+/* Pil tulisan kartu salat Beranda tidak boleh masuk ke bawah
+   tombol panah emas di kanan: lebarnya dibatasi menyisakan
+   ruang panah, tulisan boleh patah baris. Aturan corak yang
+   memaksa satu baris tanpa batas lebar dikalahkan di sini. */
+.app .next-prayer-card:not(.next-prayer-static) .next-prayer-count {
+  max-width: calc(100% - 88px);
+}
+.app .next-prayer-empty {
+  white-space: normal;
+  overflow-wrap: break-word;
+  text-align: left;
+}
+
+/* Kartu Jadwal Shalat saat jadwal belum tampil: ringkas
+   setinggi isinya, tulisan di atas, bukan kartu kosong besar
+   dengan tulisan melayang di tengah. */
+.app .salat-page .prayer-list-empty {
+  flex: none;
+  justify-content: flex-start;
+  padding: 18px 20px;
+}
+.app .salat-page .prayer-list-empty .card-text {
+  margin: 0;
+  line-height: 1.55;
+}
+
+/* Navigasi bawah web: label utuh terbaca. Tinggi aplikasi
+   pakai viewport kecil, di Chrome HP 100dvh bisa lebih tinggi
+   dari area yang kelihatan sehingga navigasi turun melewati
+   tepi layar dan labelnya kepotong. 100svh selalu muat di
+   area kelihatan, di Android WebView sama saja, dvh tetap
+   jadi cadangan untuk browser lama. */
+.app {
+  height: 100dvh;
+  height: 100svh;
+}
+.app .bottom-nav {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+  padding: 6px;
+}
+.app .bottom-nav .nav-item {
+  min-height: 58px;
+  padding: 8px 0;
+  gap: 3px;
+  line-height: 1.25;
+  justify-content: center;
+}
+.app .nav-collapsed-button,
+.app .nav-collapsed-reader {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+}
+.app .content-fit {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 112px);
+}
+
+/* Tombol Unduh aplikasi khusus versi web, kecil di kanan atas
+   Beranda dekat titik tiga, tidak tampil di Android. */
+.web-download-app {
+  position: absolute;
+  z-index: 8;
+  top: calc(env(safe-area-inset-top, 0px) + 30px);
+  right: 62px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #173d63;
+  color: #f0d08a;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 10px 24px rgba(23, 61, 99, 0.22);
+}
+.web-download-app:active {
+  transform: scale(0.96);
+}
+:root[data-theme="dark"] .web-download-app {
+  background: #e8bd67;
+  color: #173d63;
+}

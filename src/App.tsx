@@ -1538,7 +1538,7 @@ export default function App() {
         setLocationMessage(
           err instanceof Error
             ? err.message
-            : "Lokasi tidak terbaca. Coba lagi, atau isi manual.",
+            : "Lokasi tidak terbaca. Coba lagi, atau ketuk ikon pin untuk pilih wilayah.",
         );
       } finally {
         setLocationBusy(false);
@@ -1634,6 +1634,16 @@ export default function App() {
       ) : null}
       {homeMain ? (
         <>
+            {!Capacitor.isNativePlatform() ? (
+              <a
+                className="web-download-app"
+                href="https://github.com/AsepParker12/Qurany/releases"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Unduh aplikasi
+              </a>
+            ) : null}
             <button
               type="button"
               className="home-menu-button"
@@ -1952,8 +1962,8 @@ export default function App() {
                     {!settingsLoaded || prayerLoading
                       ? "Memuat jadwal dari Aladhan..."
                       : !hasPrayerLocation
-                        ? "Pilih lokasi saya atau isi wilayah manual dulu."
-                        : (prayerError ?? "Jadwal belum tersedia. Ketuk untuk mengatur kota.")}
+                        ? "Pilih wilayah dulu."
+                        : (prayerError ?? "Jadwal belum tersedia. Ketuk untuk pilih wilayah.")}
                   </span>
                 )}
                 <MosqueDetailed className="next-prayer-mosque" />
@@ -2342,13 +2352,12 @@ export default function App() {
               </div>
             ) : null}
 
-            <div className="card prayer-list-card">
+            <div className={`card prayer-list-card${upcoming ? "" : " prayer-list-empty"}`}>
               {!settingsLoaded || prayerLoading ? (
                 <p className="card-text">Memuat jadwal dari Aladhan...</p>
               ) : !hasPrayerLocation ? (
                 <p className="card-text">
-                  Jadwal belum tampil. Pakai ikon lokasi saya, atau ikon
-                  pin untuk pilih negara dan isi wilayah manual.
+                  {"Jadwal belum tampil. Ketuk ikon lokasi saya, atau ikon pin untuk pilih wilayah."}
                 </p>
               ) : prayerError ? (
                 <>
