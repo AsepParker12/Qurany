@@ -3,6 +3,8 @@
 // dikecilkan lalu ditanam sebagai data URI supaya terbundel offline
 // dan repo tetap hanya menyimpan file teks. Jajan Admin belum ada
 // Saweria, url null, logonya logo Alqurany sendiri.
+import { assetPath } from "./assetPath";
+
 export interface SedekahItem {
   id: string;
   name: string;
@@ -370,6 +372,6 @@ export const SEDEKAH_ITEMS: SedekahItem[] = [
     name: "Jajan Admin",
     initials: "JA",
     url: null,
-    logo: "/assets/logo.png",
+    logo: assetPath("assets/logo.png"),
   },
 ];

@@ -1,4 +1,5 @@
 import { App as CapacitorApp } from "@capacitor/app";
+import { Capacitor } from "@capacitor/core";
 import {
   Component,
   useCallback,
@@ -15,6 +16,7 @@ import Ibadah from "./features/Ibadah";
 import Panduan from "./features/Panduan";
 import Sedekah from "./features/Sedekah";
 import type { PanduanGuide } from "./lib/panduan";
+import { assetPath } from "./lib/assetPath";
 import { RECITERS } from "./lib/audio";
 import { checkForUpdate, type UpdateInfo } from "./lib/update";
 import { IZHAR_NOTE, TAJWEED_RULE_INFO } from "./lib/tajweed";
@@ -132,8 +134,8 @@ const APP_VERSION = "0.47.0";
 function LogoMark() {
   return (
     <span className="logo-mark" role="img" aria-label="Alqurany">
-      <img className="logo-light" src="/assets/logo.png" alt="" />
-      <img className="logo-dark" src="/assets/logo-dark.png" alt="" />
+      <img className="logo-light" src={assetPath("assets/logo.png")} alt="" />
+      <img className="logo-dark" src={assetPath("assets/logo-dark.png")} alt="" />
     </span>
   );
 }
@@ -692,6 +694,9 @@ export default function App() {
   // Cek update sekali saja pas aplikasi dibuka. Sudah terbaru
   // atau tidak ada internet, diam saja.
   useEffect(() => {
+    // Dialog update APK hanya di Android. Versi web selalu yang
+    // terbaru dari GitHub Pages, tidak perlu dialog unduh APK.
+    if (!Capacitor.isNativePlatform()) return;
     let hidup = true;
     void checkForUpdate(APP_VERSION).then((info) => {
       if (hidup && info) setUpdateInfo(info);
@@ -1549,6 +1554,9 @@ export default function App() {
       void shareNative.share("Alqurany", text).catch(() => {});
     } else if (navigator.share) {
       void navigator.share({ title: "Alqurany", text }).catch(() => {});
+    } else {
+      // Browser tanpa lembar bagikan: salin teksnya saja.
+      void navigator.clipboard?.writeText(text).catch(() => {});
     }
   };
 

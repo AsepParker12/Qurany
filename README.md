@@ -4,8 +4,8 @@
 
 <p align="center"><strong>Closer to the Quran, Every Day.</strong></p>
 
-Alqurany adalah aplikasi Al-Qur'an Android (APK) yang ringan dan bisa dipakai
-offline. Dibangun dengan React, TypeScript, Vite, dan Capacitor.
+Alqurany adalah aplikasi Al-Qur'an Android (APK) dan web yang ringan.
+Dibangun dengan React, TypeScript, Vite, dan Capacitor dari kode yang sama.
 
 ## Fitur
 
@@ -74,6 +74,29 @@ APK ada di `android/app/build/outputs/apk/debug/app-debug.apk`.
 Build otomatis berjalan di GitHub Actions (`.github/workflows/android.yml`)
 dan APK terbit di Releases.
 
+## Versi web
+
+Alamat awal: https://asepparker12.github.io/Qurany/
+
+Deploy otomatis tiap push ke `main` lewat
+`.github/workflows/pages.yml` (GitHub Pages). Base path build diambil
+dari env `VITE_BASE_PATH`: `/Qurany/` untuk GitHub Pages proyek, `/`
+untuk Android dan domain sendiri. Build web lokal:
+
+```bash
+npm run build:web
+```
+
+Nanti ganti domain sendiri bisa: ubah `VITE_BASE_PATH` di
+`.github/workflows/pages.yml` jadi `/`, tambah file `public/CNAME`
+berisi domainnya, lalu arahkan DNS domain ke GitHub Pages. Kode tidak
+perlu diubah.
+
+Di web, bookmark dan tanda terakhir baca tersimpan di browser
+(SQLite web jeep-sqlite). Alarm azan dan murotal latar belakang hanya
+di Android, kompas memakai sensor browser bila ada, lokasi memakai
+izin lokasi browser, dialog update APK tidak tampil di web.
+
 ## Pemeriksaan
 
 ```bash
@@ -90,4 +113,4 @@ npm run test
 - `scripts/`: pembuat logo, azan, font, dan data saat build.
 - `android/`: proyek Android Capacitor.
 
-Notifikasi update: aplikasi mengecek daftar rilis GitHub sekali saat dibuka, termasuk rilis prerelease, dan menampilkan dialog Unduh update bila ada versi lebih baru.
+Notifikasi update: aplikasi Android mengecek daftar rilis GitHub sekali saat dibuka, termasuk rilis prerelease, dan menampilkan dialog Unduh update bila ada versi lebih baru. Versi web tidak menampilkan dialog itu.

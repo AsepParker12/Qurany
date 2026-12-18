@@ -10,6 +10,8 @@
 // hasil applyTajweedSpans menghasilkan teks ayat yang sama persis. Itu
 // dibuktikan di tajweed.test.ts.
 
+import { assetPath } from "./assetPath";
+
 export interface TajweedSegment {
   text: string;
   /** Nama hukum dari data cpfair, misalnya "ghunnah". Null untuk teks biasa. */
@@ -240,7 +242,7 @@ let bundlePromise: Promise<TajweedBundle | null> | null = null;
 
 /** Muat data tajwid bundel sekali. Gagal muat berarti tanpa warna, bukan error. */
 export function loadTajweedBundle(): Promise<TajweedBundle | null> {
-  bundlePromise ??= fetch("/data/tajweed-bundle.json")
+  bundlePromise ??= fetch(assetPath("data/tajweed-bundle.json"))
     .then(async (response) => {
       if (!response.ok) return null;
       const data = (await response.json()) as TajweedBundle;

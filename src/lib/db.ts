@@ -4,6 +4,7 @@ import {
   SQLiteConnection,
   type SQLiteDBConnection,
 } from "@capacitor-community/sqlite";
+import { assetPath } from "./assetPath";
 import type { Chapter, SyncCounts, Verse } from "./quran";
 import { parseVerseMapping, type VerseRange } from "./quran";
 
@@ -197,7 +198,7 @@ async function seedBundleIfNeeded(db: SQLiteDBConnection): Promise<void> {
     return;
   }
 
-  const res = await fetch(`${import.meta.env.BASE_URL}data/quran-bundle.json`);
+  const res = await fetch(assetPath("data/quran-bundle.json"));
   if (!res.ok) throw new Error("Data bundel Al-Qur'an gagal dimuat.");
   const bundle = (await res.json()) as QuranBundle;
   if (bundle.chapters.length !== 114 || bundle.juz.length !== 30) {
@@ -320,9 +321,7 @@ async function seedEnglishIfNeeded(db: SQLiteDBConnection): Promise<void> {
     [ENGLISH_TRANSLATION_ID],
   );
   if (Number(counts.values?.[0]?.total ?? 0) === 6236) return;
-  const res = await fetch(
-    `${import.meta.env.BASE_URL}data/translation-en.json`,
-  );
+  const res = await fetch(assetPath("data/translation-en.json"));
   if (!res.ok) throw new Error("Data arti Inggris gagal dimuat.");
   const data = (await res.json()) as { chapters: string[][] };
   if (!Array.isArray(data.chapters) || data.chapters.length !== 114) {
@@ -369,7 +368,7 @@ async function openDatabase(): Promise<SQLiteDBConnection> {
     defineCustomElements(window);
     if (!document.querySelector("jeep-sqlite")) {
       const element = document.createElement("jeep-sqlite");
-      element.setAttribute("wasmPath", "/assets");
+      element.setAttribute("wasmPath", assetPath("assets"));
       element.style.display = "none";
       document.body.appendChild(element);
     }

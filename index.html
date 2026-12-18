@@ -30,6 +30,15 @@
       .boot-word { font-size: 34px; font-weight: 800; letter-spacing: -0.03em; }
       .boot-word span { color: #0a0a0a; }
       .boot-tag { margin-top: 6px; font-size: 13px; font-weight: 600; color: #41576e; }
+      /* Font Arab di sini supaya alamatnya ikut base path build:
+         "/" di Android dan domain sendiri, "/Qurany/" di GitHub Pages. */
+      @font-face {
+        font-family: "LPMQ Isep Misbah";
+        src: url("%BASE_URL%fonts/lpmq-isep-misbah.ttf") format("truetype");
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+      }
     </style>
   </head>
   <body>
@@ -37,7 +46,7 @@
       <div class="boot" aria-label="Alqurany">
         <div class="boot-inner">
           <div class="boot-mark" aria-hidden="true">
-            <img src="/assets/logo.png" alt="" />
+            <img src="%BASE_URL%assets/logo.png" alt="" />
           </div>
           <div class="boot-tag">Closer to the Quran, Every Day.</div>
         </div>

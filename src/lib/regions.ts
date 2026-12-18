@@ -4,6 +4,7 @@
 // dialog dan README), diunduh saat build oleh
 // scripts/fetch-regions.mjs dan dibundel ke APK. Indonesia tetap
 // memakai 38 provinsi dan ibu kotanya dari provinces.ts.
+import { assetPath } from "./assetPath";
 import { PROVINCES } from "./provinces";
 
 export interface CountryOption {
@@ -74,7 +75,7 @@ export function parseRegionsData(payload: {
 let cache: Promise<RegionsData> | null = null;
 
 export function loadRegions(): Promise<RegionsData> {
-  cache ??= fetch("/data/regions.json")
+  cache ??= fetch(assetPath("data/regions.json"))
     .then((response) => {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return response.json() as Promise<{
