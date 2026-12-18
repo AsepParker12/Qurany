@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   checkForUpdate,
+  fallbackApkUrl,
   isNewerVersion,
+  latestApkDownloadUrl,
+  latestApkFromReleases,
   updateFromRelease,
   updateFromReleases,
 } from "./update";
@@ -121,6 +124,76 @@ describe("cek update", () => {
     expect(urlDiminta).toContain("/releases?per_page=");
     expect(urlDiminta).not.toContain("/releases/latest");
     expect(info?.url).toContain("qurany-0.43.0-debug.apk");
+  });
+
+  it("unduh aplikasi langsung file APK rilis terbaru", async () => {
+    const daftar = [
+      {
+        tag_name: "v1.49-debug",
+        draft: true,
+        prerelease: true,
+        assets: [
+          {
+            name: "qurany-1.49-debug.apk",
+            browser_download_url:
+              "https://github.com/AsepParker12/Qurany/releases/download/v1.49-debug/qurany-1.49-debug.apk",
+          },
+        ],
+      },
+      {
+        tag_name: "v1.48-debug",
+        draft: false,
+        prerelease: true,
+        assets: [
+          {
+            name: "qurany-1.48-debug.apk",
+            browser_download_url:
+              "https://github.com/AsepParker12/Qurany/releases/download/v1.48-debug/qurany-1.48-debug.apk",
+          },
+        ],
+      },
+      {
+        tag_name: "v1.47-debug",
+        draft: false,
+        prerelease: true,
+        assets: [
+          {
+            name: "qurany-1.47-debug.apk",
+            browser_download_url:
+              "https://github.com/AsepParker12/Qurany/releases/download/v1.47-debug/qurany-1.47-debug.apk",
+          },
+        ],
+      },
+    ];
+    expect(latestApkFromReleases(daftar)?.url).toContain(
+      "qurany-1.48-debug.apk",
+    );
+    const fetcher = (async () => ({
+      ok: true,
+      json: async () => daftar,
+    })) as unknown as typeof fetch;
+    await expect(latestApkDownloadUrl("1.47", fetcher)).resolves.toContain(
+      "qurany-1.48-debug.apk",
+    );
+  });
+
+  it("API gagal, unduh aplikasi pakai file versi aplikasi", async () => {
+    expect(fallbackApkUrl("1.48")).toBe(
+      "https://github.com/AsepParker12/Qurany/releases/download/v1.48-debug/qurany-1.48-debug.apk",
+    );
+    const gagal = (async () => {
+      throw new Error("offline");
+    }) as unknown as typeof fetch;
+    await expect(latestApkDownloadUrl("1.48", gagal)).resolves.toBe(
+      fallbackApkUrl("1.48"),
+    );
+    const kosong = (async () => ({
+      ok: true,
+      json: async () => [],
+    })) as unknown as typeof fetch;
+    await expect(latestApkDownloadUrl("1.48", kosong)).resolves.toBe(
+      fallbackApkUrl("1.48"),
+    );
   });
 
   it("sudah terbaru atau gagal jaringan diam saja", async () => {

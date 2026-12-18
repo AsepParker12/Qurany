@@ -70,10 +70,9 @@ export function updateFromReleases(
   return best;
 }
 
-export async function checkForUpdate(
-  currentVersion: string,
-  fetcher: typeof fetch = fetch,
-): Promise<UpdateInfo | null> {
+async function fetchReleases(
+  fetcher: typeof fetch,
+): Promise<GithubRelease[] | null> {
   try {
     const response = await fetcher(
       "https://api.github.com/repos/AsepParker12/Qurany/releases?per_page=10",
@@ -81,9 +80,55 @@ export async function checkForUpdate(
     );
     if (!response.ok) return null;
     const releases = (await response.json()) as GithubRelease[];
-    if (!Array.isArray(releases)) return null;
-    return updateFromReleases(releases, currentVersion);
+    return Array.isArray(releases) ? releases : null;
   } catch {
     return null;
   }
+}
+
+export async function checkForUpdate(
+  currentVersion: string,
+  fetcher: typeof fetch = fetch,
+): Promise<UpdateInfo | null> {
+  const releases = await fetchReleases(fetcher);
+  return releases ? updateFromReleases(releases, currentVersion) : null;
+}
+
+// Alamat file APK langsung untuk versi yang diketahui, dipakai
+// tombol Unduh aplikasi web sebelum API menjawab atau kalau API
+// gagal, supaya ketukan tetap langsung mengunduh file.
+export function fallbackApkUrl(version: string): string {
+  return `https://github.com/AsepParker12/Qurany/releases/download/v${version}-debug/qurany-${version}-debug.apk`;
+}
+
+// APK rilis paling baru termasuk prerelease, draft dilewati, rilis
+// tanpa file APK dilewati. Hanya alamat file, tidak pernah halaman
+// rilis.
+export function latestApkFromReleases(
+  releases: GithubRelease[],
+): UpdateInfo | null {
+  let best: UpdateInfo | null = null;
+  for (const release of releases) {
+    if (release.draft) continue;
+    const parsed = parseVersion(release.tag_name ?? "");
+    if (!parsed) continue;
+    const apk = (release.assets ?? []).find(
+      (asset) =>
+        asset.name?.toLowerCase().endsWith(".apk") &&
+        asset.browser_download_url,
+    );
+    if (!apk?.browser_download_url) continue;
+    const info = { version: parsed.join("."), url: apk.browser_download_url };
+    if (!best || isNewerVersion(info.version, best.version)) best = info;
+  }
+  return best;
+}
+
+export async function latestApkDownloadUrl(
+  currentVersion: string,
+  fetcher: typeof fetch = fetch,
+): Promise<string> {
+  const releases = await fetchReleases(fetcher);
+  const latest = releases ? latestApkFromReleases(releases) : null;
+  return latest?.url ?? fallbackApkUrl(currentVersion);
 }

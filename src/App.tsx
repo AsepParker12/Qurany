@@ -18,7 +18,12 @@ import Sedekah from "./features/Sedekah";
 import type { PanduanGuide } from "./lib/panduan";
 import { assetPath } from "./lib/assetPath";
 import { RECITERS } from "./lib/audio";
-import { checkForUpdate, type UpdateInfo } from "./lib/update";
+import {
+  checkForUpdate,
+  fallbackApkUrl,
+  latestApkDownloadUrl,
+  type UpdateInfo,
+} from "./lib/update";
 import { IZHAR_NOTE, TAJWEED_RULE_INFO } from "./lib/tajweed";
 import {
   applyLanguage,
@@ -690,6 +695,21 @@ export default function App() {
   sedekahOpenRef.current = sedekahOpen;
   const [homeMenuOpen, setHomeMenuOpen] = useState(false);
   const [updateInfo, setUpdateInfo] = useState<UpdateInfo | null>(null);
+  // Tombol Unduh aplikasi web langsung ke file APK. Awalnya file
+  // versi ini, lalu diganti APK rilis terbaru dari API GitHub.
+  const [downloadAppUrl, setDownloadAppUrl] = useState(() =>
+    fallbackApkUrl(APP_VERSION),
+  );
+  useEffect(() => {
+    if (Capacitor.isNativePlatform()) return;
+    let hidup = true;
+    void latestApkDownloadUrl(APP_VERSION).then((url) => {
+      if (hidup) setDownloadAppUrl(url);
+    });
+    return () => {
+      hidup = false;
+    };
+  }, []);
 
   // Cek update sekali saja pas aplikasi dibuka. Sudah terbaru
   // atau tidak ada internet, diam saja.
@@ -1635,12 +1655,7 @@ export default function App() {
       {homeMain ? (
         <>
             {!Capacitor.isNativePlatform() ? (
-              <a
-                className="web-download-app"
-                href="https://github.com/AsepParker12/Qurany/releases"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <a className="web-download-app" href={downloadAppUrl}>
                 Unduh aplikasi
               </a>
             ) : null}
