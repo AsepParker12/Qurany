@@ -4,7 +4,7 @@ import { locationErrorMessage } from "./locationNative";
 describe("locationErrorMessage", () => {
   it("izin ditolak pesannya jelas dan singkat", () => {
     expect(locationErrorMessage("PERMISSION_DENIED")).toBe(
-      "Izin lokasi ditolak. Ketuk ikon pin untuk pilih wilayah.",
+      "Izin lokasi ditolak. Ketuk ikon lokasi di atas, atau ikon pin untuk pilih wilayah.",
     );
   });
 
@@ -14,7 +14,7 @@ describe("locationErrorMessage", () => {
 
   it("timeout dan provider mati menyebut sebabnya", () => {
     expect(locationErrorMessage("TIMEOUT")).toContain("30 detik");
-    expect(locationErrorMessage("NO_PROVIDER")).toContain("provider");
+    expect(locationErrorMessage("NO_PROVIDER")).toContain("Provider lokasi mati");
   });
 
   it("kode lain atau kosong jadi pesan umum", () => {

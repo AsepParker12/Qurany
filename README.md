@@ -122,6 +122,7 @@ tidak masuk ke bawah tombol panah emas. Kartu Jadwal Shalat saat
 jadwal belum tampil ringkas setinggi isinya.
 Navigasi bawah memakai tinggi viewport kecil (100svh) supaya label
 Beranda, Al-Qur'an, Salat, Pengaturan utuh terbaca di web dan
-Android. Versi web ada tombol Unduh aplikasi di kanan atas Beranda
-dekat titik tiga, membuka rilis APK terbaru di tab baru, tidak
-tampil di Android.
+Android. Versi web ada tombol Unduh aplikasi di kanan atas Beranda,
+membuka rilis APK terbaru di tab baru, tidak tampil di Android.
+Titik tiga Beranda hanya tampil di APK Android, di versi web
+dihilangkan.

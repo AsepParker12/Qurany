@@ -54,13 +54,13 @@ describe("translateUiText", () => {
     );
   });
 
-  it("pesan lokasi mengarah ke ikon pin, bukan manual di bawah", () => {
+  it("pesan lokasi singkat mengarah ke ikon lokasi di atas dan ikon pin", () => {
     expect(
       translateUiText(
-        "Izin lokasi ditolak. Ketuk ikon pin untuk pilih wilayah.",
+        "Izin lokasi ditolak. Ketuk ikon lokasi di atas, atau ikon pin untuk pilih wilayah.",
       ),
     ).toBe(
-      "Location permission denied. Tap the pin icon to choose your region.",
+      "Location permission denied. Tap the location icon above, or the pin icon to choose your region.",
     );
     expect(translateUiText("Unduh aplikasi")).toBe("Download app");
     expect(translateUiText("Pilih wilayah dulu.")).toBe(
@@ -68,9 +68,9 @@ describe("translateUiText", () => {
     );
     expect(
       translateUiText(
-        "Jadwal belum tampil. Ketuk ikon lokasi saya, atau ikon pin untuk pilih wilayah.",
+        "Jadwal belum tampil. Ketuk ikon lokasi di atas, atau ikon pin untuk pilih wilayah.",
       ),
-    ).toContain("pin icon");
+    ).toContain("location icon above");
   });
 
   it("nama surah dan teks yang tidak dikenal tidak diubah", () => {

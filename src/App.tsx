@@ -129,7 +129,7 @@ class PaneBoundary extends Component<
 type Tab = "home" | "quran" | "salat" | "settings";
 const TABS: Tab[] = ["home", "quran", "salat", "settings"];
 
-const APP_VERSION = "0.47.0";
+const APP_VERSION = "1.47";
 
 function LogoMark() {
   return (
@@ -1538,7 +1538,7 @@ export default function App() {
         setLocationMessage(
           err instanceof Error
             ? err.message
-            : "Lokasi tidak terbaca. Coba lagi, atau ketuk ikon pin untuk pilih wilayah.",
+            : "Lokasi tidak terbaca. Coba lagi, atau ketuk ikon pin.",
         );
       } finally {
         setLocationBusy(false);
@@ -1644,17 +1644,19 @@ export default function App() {
                 Unduh aplikasi
               </a>
             ) : null}
-            <button
-              type="button"
-              className="home-menu-button"
-              aria-label="Menu aplikasi"
-              aria-haspopup="menu"
-              aria-expanded={homeMenuOpen}
-              onClick={() => setHomeMenuOpen((value) => !value)}
-            >
-              <DotsIcon />
-            </button>
-            {homeMenuOpen ? (
+            {Capacitor.isNativePlatform() ? (
+              <button
+                type="button"
+                className="home-menu-button"
+                aria-label="Menu aplikasi"
+                aria-haspopup="menu"
+                aria-expanded={homeMenuOpen}
+                onClick={() => setHomeMenuOpen((value) => !value)}
+              >
+                <DotsIcon />
+              </button>
+            ) : null}
+            {Capacitor.isNativePlatform() && homeMenuOpen ? (
               <div
                 className="home-menu-backdrop"
                 onClick={() => setHomeMenuOpen(false)}
@@ -2357,7 +2359,7 @@ export default function App() {
                 <p className="card-text">Memuat jadwal dari Aladhan...</p>
               ) : !hasPrayerLocation ? (
                 <p className="card-text">
-                  {"Jadwal belum tampil. Ketuk ikon lokasi saya, atau ikon pin untuk pilih wilayah."}
+                  {"Jadwal belum tampil. Ketuk ikon lokasi di atas, atau ikon pin untuk pilih wilayah."}
                 </p>
               ) : prayerError ? (
                 <>

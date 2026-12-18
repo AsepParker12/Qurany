@@ -6786,12 +6786,12 @@ textarea {
 }
 
 /* Tombol Unduh aplikasi khusus versi web, kecil di kanan atas
-   Beranda dekat titik tiga, tidak tampil di Android. */
+   Beranda, tidak tampil di Android. Titik tiga hanya di APK. */
 .web-download-app {
   position: absolute;
   z-index: 8;
   top: calc(env(safe-area-inset-top, 0px) + 30px);
-  right: 62px;
+  right: 16px;
   display: inline-flex;
   align-items: center;
   min-height: 38px;

@@ -131,8 +131,8 @@ const TEXT: Record<string, string> = {
   "Terjemahan ayat ini tidak ada di data bundel.": "This verse's translation is not in the bundled data.",
   "Tutup penjelasan tajwid": "Close tajweed explanation",
   "Jadwal belum tersedia. Ketuk untuk pilih wilayah.": "Schedule not available yet. Tap to choose your region.",
-  "Jadwal belum tampil. Ketuk ikon lokasi saya, atau ikon pin untuk pilih wilayah.":
-    "No schedule yet. Tap the my-location icon, or the pin icon to choose your region.",
+  "Jadwal belum tampil. Ketuk ikon lokasi di atas, atau ikon pin untuk pilih wilayah.":
+    "No schedule yet. Tap the location icon above, or the pin icon to choose your region.",
   "Buka jadwal salat lengkap": "Open full prayer times", "Jadwal bulanan": "Monthly schedule",
   "Jadwal Bulanan": "Monthly Schedule", "Memuat jadwal dari Aladhan...": "Loading schedule from Aladhan...",
   "Memuat jadwal bulanan...": "Loading monthly schedule...", "Bulan Depan ›": "Next Month ›",
@@ -201,8 +201,8 @@ const TEXT: Record<string, string> = {
   "Unduh aplikasi": "Download app",
   "Lokasi saya": "My location", "Meminta izin lokasi...": "Requesting location permission...",
   "Mencari lokasi...": "Finding location...",
-  "Izin lokasi ditolak. Ketuk ikon pin untuk pilih wilayah.": "Location permission denied. Tap the pin icon to choose your region.",
-  "Lokasi tidak terbaca. Coba lagi, atau ketuk ikon pin untuk pilih wilayah.": "Location could not be read. Try again, or tap the pin icon to choose your region.",
+  "Izin lokasi ditolak. Ketuk ikon lokasi di atas, atau ikon pin untuk pilih wilayah.": "Location permission denied. Tap the location icon above, or the pin icon to choose your region.",
+  "Lokasi tidak terbaca. Coba lagi, atau ketuk ikon pin.": "Location could not be read. Try again, or tap the pin icon.",
   "Data negara gagal dimuat. Isi wilayah manual di bawah ini.":
     "Country data failed to load. Enter your region manually below.",
   "Audio gagal diputar. Murotal streaming dari EQuran.id, jadi perlu internet.":
@@ -246,9 +246,9 @@ const TEXT: Record<string, string> = {
   "Batas juz tidak terbaca dari data": "Juz boundaries could not be read from the data",
   "Halaman gagal dimuat dari data lokal.": "Page failed to load from local data.",
   "Ayat gagal dimuat dari data lokal.": "Verses failed to load from local data.",
-  "Lokasi HP mati. Nyalakan lokasi, atau ketuk ikon pin untuk pilih wilayah.": "Phone location is off. Turn location on, or tap the pin icon to choose your region.",
-  "Tidak ada provider lokasi yang menyala. Nyalakan lokasi, atau ketuk ikon pin untuk pilih wilayah.": "No location provider is on. Turn location on, or tap the pin icon to choose your region.",
-  "Lokasi tidak terbaca dalam 30 detik. Coba di luar ruangan, atau ketuk ikon pin untuk pilih wilayah.": "Location could not be read within 30 seconds. Try outdoors, or tap the pin icon to choose your region.",
+  "Lokasi HP mati. Nyalakan lokasi, atau ketuk ikon pin.": "Phone location is off. Turn location on, or tap the pin icon.",
+  "Provider lokasi mati. Nyalakan lokasi, atau ketuk ikon pin.": "Location provider is off. Turn location on, or tap the pin icon.",
+  "Lokasi tidak terbaca dalam 30 detik. Coba di luar ruangan, atau ketuk ikon pin.": "Location could not be read within 30 seconds. Try outdoors, or tap the pin icon.",
 };
 
 const PATTERNS: [RegExp, (...groups: string[]) => string][] = [
