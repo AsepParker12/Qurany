@@ -130,3 +130,13 @@ tulisan kecil Tentang Alqurany di tengah sebelum navigasi, ketuk
 membuka dialog Tentang yang sama seperti aplikasi berisi sumber
 data, ikut bahasa Indonesia dan English. Di APK tulisan itu tidak
 tampil karena Tentang sudah ada di titik tiga.
+
+## Lisensi
+
+Kode Alqurany dilisensikan di bawah [MIT License](LICENSE).
+
+Lisensi itu hanya berlaku untuk kode buatan pengembang Alqurany. Data
+ayat Al-Qur'an, terjemahan Kemenag, terjemahan Inggris Saheeh
+International, font LPMQ Isep Misbah, anotasi tajwid, dan audio murotal
+tetap mengikuti syarat dan lisensi sumbernya masing-masing, dan tidak
+ikut dilisensikan di bawah MIT.
