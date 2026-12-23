@@ -76,7 +76,7 @@ dan APK terbit di Releases.
 
 ## Versi web
 
-Alamat awal: https://asepparker12.github.io/Qurany/
+Alamat: https://alqurany.pages.dev/
 
 Deploy otomatis tiap push ke `main` lewat
 `.github/workflows/pages.yml` (GitHub Pages). Base path build diambil
